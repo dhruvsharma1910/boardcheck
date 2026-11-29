@@ -11,6 +11,7 @@ from PIL import Image
 from bench import synth
 from boardcheck.decide import Model
 from boardcheck.imaging import BadPhoto, load_image
+from boardcheck.kinds import SHOWN, KindModel, guess
 from boardcheck.pipeline import Reference, check_photo, visibility
 from boardcheck.suggest import find_parts, suggest_box
 
@@ -185,6 +186,44 @@ class Click(unittest.TestCase):
 def iou(a, b):
     ix = max(0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])) * max(0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
     return ix / (a[2] * a[3] + b[2] * b[3] - ix)
+
+
+class Kinds(unittest.TestCase):
+    """Find all parts names each box by its kind ("Resistor 3") when it is sure."""
+
+    def test_names_parts_by_kind(self):
+        named = right = boxed = 0
+        for seed, mask in ((821, "green"), (822, "black"), (823, "white"), (824, "purple")):  # not training boards
+            b = synth.make_board(seed, mask=mask)
+            photo = synth.capture(synth.render(b), synth.LEVELS["line"], seed)[0]
+            found = find_parts(photo)
+            for box, (name, _) in zip(found, guess(photo, found)):
+                best = max(b.parts, key=lambda p: iou(p.box, box))
+                if iou(best.box, box) > .5:
+                    boxed += 1
+                    named += name is not None
+                    right += name == SHOWN[best.kind]
+        print(f"\n  part kinds: {named}/{boxed} boxed parts named, {right} of them right")
+        self.assertGreater(named / boxed, .7)
+        self.assertGreater(right / named, .93)
+
+    def test_not_sure_means_no_name(self):
+        m = KindModel.load()
+        flat = np.full((1, len(m.b2)), 1 / len(m.b2))
+        self.assertEqual(m.names(flat)[0][0], None)
+
+    def test_a_box_on_bare_board_gets_no_name(self):
+        b = synth.make_board(825, mask="blue")
+        photo = synth.render(b)
+        found = find_parts(photo)
+        empty = []
+        for x in range(80, b.w - 120, 90):  # squares of bare board, away from every part
+            box = (x, b.h - 58, 40, 40)
+            if not any(iou(p.box, box) > 0 or (p.y + p.h > b.h - 70) for p in b.parts):
+                empty.append(box)
+        self.assertTrue(empty)
+        names = [n for n, _ in guess(photo, empty, found)]
+        self.assertLessEqual(sum(n is not None for n in names), len(names) // 4, names)
 
 
 class FindAll(unittest.TestCase):

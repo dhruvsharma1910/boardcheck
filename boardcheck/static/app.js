@@ -280,13 +280,18 @@ function nextName() {
   while (used.has((last[1] + n).toLowerCase())) n++;
   return last[1] + n;
 }
+function freshName(kind, used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()))) {
+  let n = 1;
+  while (used.has(`${kind} ${n}`.toLowerCase())) n++;
+  return `${kind} ${n}`;
+}
 let ui = {};
 function viewName() {
   const st = new Stage({ edit: true, label: "Photo of the good board" });
   S.stage = st;
   ui = { hint: h("div", { class: "hint" }, "Click a part, or drag a box around it"), list: h("ul", { class: "list" }),
     next: h("button", { class: "btn main", onclick: () => go(3) }, "Check photos"), count: h("p", {}),
-    find: h("button", { class: "btn small", onclick: findAll, title: "Box and number every part the app can see. Remove any box that is not a part." }, "Find all parts"),
+    find: h("button", { class: "btn small", onclick: findAll, title: "Box every part the app can see and name it by its kind (Resistor, Chip, ...) when it is sure. Remove any box that is not a part." }, "Find all parts"),
     pins: h("button", { class: "btn small", onclick: () => labelPins(), title: "Split the selected connector into its pins, each named by what it means" }, "Label pins") };
   st.el.append(ui.hint);
   ui.head = h("header", {}, h("h2", {}, "Parts on this board"), ui.count, h("div", { class: "row tools" }, ui.find, ui.pins));
@@ -300,17 +305,17 @@ function viewName() {
     closeNamer();
     const box = clampBox({ x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) });
     S.rubber = box; paint();
-    if (done) { if (box.w >= 6 && box.h >= 6) openNamer(box); else { S.rubber = null; paint(); toast("That box is too small. Drag a bigger one."); } }
+    if (done) { if (box.w >= 6 && box.h >= 6) { openNamer(box); guessKind(box); } else { S.rubber = null; paint(); toast("That box is too small. Drag a bigger one."); } }
   };
   st.on.point = async ([x, y]) => {
     closeNamer();
     if (x < 0 || y < 0 || x > S.board.width || y > S.board.height) { S.sel = null; return paint(); }
     try {
       await flush();
-      const { box } = await api(`/boards/${S.board.id}/suggest`, { method: "POST", json: { x, y } });
+      const { box, kind } = await api(`/boards/${S.board.id}/suggest`, { method: "POST", json: { x, y } });
       if (S.stage !== st) return;
       if (!box) return toast("No clear part there. Drag a box around it instead.");
-      S.rubber = clampBox(box); paint(); openNamer(S.rubber);
+      S.rubber = clampBox(box); paint(); openNamer(S.rubber, kind);
     } catch (e) { oops(e); }
   };
   let before = null;
@@ -371,7 +376,7 @@ function rows() {
       oninput: (e) => { p.name = e.target.value; changed(); }, onkeydown: (e) => { if (e.key === "Enter") e.target.blur(); } }),
     h("span", { class: "tag", hidden: true, "data-tag": p.id }),
     h("button", { class: "x", title: `Remove ${p.name}`, "aria-label": `Remove ${p.name}`, onclick: (e) => { e.stopPropagation(); removePart(p.id); } }, "×")))
-    : [h("div", { class: "empty" }, "Click the first part on the photo. A box appears around it and you type its name. Or press Find all parts and the app boxes and numbers them for you.")]));
+    : [h("div", { class: "empty" }, "Click the first part on the photo. A box appears around it and you type its name. Or press Find all parts and the app boxes them and names them by what they look like.")]));
 }
 function tags() {
   for (const t of document.querySelectorAll("[data-tag]")) {
@@ -391,14 +396,15 @@ async function findAll() {
     if (!boxes.length) { status(""); return toast(S.parts.length ? "No more parts found. Click or drag to add the rest." : "No parts found. Click a part, or drag a box around it."); }
     remember();
     const used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()));
-    let n = 1;
-    for (const box of boxes) {
-      while (used.has(`part ${n}`)) n++;
-      used.add(`part ${n}`);
-      S.parts.push({ id: "p" + Math.random().toString(36).slice(2, 10), name: `Part ${n}`, ...clampBox(box) });
+    for (const { kind, ...box } of boxes) {
+      const name = freshName(kind || "Part", used);
+      used.add(name.toLowerCase());
+      S.parts.push({ id: "p" + Math.random().toString(36).slice(2, 10), name, ...clampBox(box) });
     }
     S.sel = null; rows(); changed();
-    toast(`Found ${boxes.length} parts. Click any box that is not a part and press Delete. Click a name to rename it.`,
+    const typed = boxes.filter((b) => b.kind).length;
+    toast(`Found ${boxes.length} parts${typed ? ` and named ${typed} by what they look like (a guess: click a name to change it)` : ""}. ` +
+      "Click any box that is not a part and press Delete.",
       { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
   } catch (e) { oops(e); status(""); } finally { ui.find.disabled = false; }
 }
@@ -505,8 +511,8 @@ function removePart(id) {
   toast(`${p.name} removed`, { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
 }
 let namer = null;
-function openNamer(box) {
-  const input = h("input", { placeholder: "Part name, e.g. R1", maxLength: 40, "aria-label": "Part name", value: nextName() });
+function openNamer(box, kind) {
+  const input = h("input", { placeholder: "Part name, e.g. R1", maxLength: 40, "aria-label": "Part name", value: kind ? freshName(kind) : nextName() });
   const err = h("div", { class: "err", hidden: true });
   const ok = () => {
     const name = input.value.trim();
@@ -517,7 +523,7 @@ function openNamer(box) {
     S.parts.push({ id, name, ...box }); S.sel = id; closeNamer(); rows(); changed();
     ui.list.lastElementChild?.scrollIntoView({ block: "nearest" }); S.stage.el.focus({ preventScroll: true });
   };
-  namer = { box, el: h("form", { class: "namer", onsubmit: (e) => { e.preventDefault(); ok(); } }, input,
+  namer = { box, input, el: h("form", { class: "namer", onsubmit: (e) => { e.preventDefault(); ok(); } }, input,
     h("button", { class: "btn main" }, "Add"), h("button", { class: "btn", type: "button", onclick: () => closeNamer() }, "Cancel"), err) };
   input.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") closeNamer(); });
   S.stage.el.append(namer.el); placeNamer(); input.focus(); input.select();
@@ -528,6 +534,14 @@ function placeNamer() {
   let y = (b.y + b.h) * st.k + st.y + 10;
   if (y + hh > r.height - 34) y = Math.max(8, b.y * st.k + st.y - hh - 10);
   namer.el.style.left = Math.max(8, Math.min(r.width - w - 8, b.x * st.k + st.x)) + "px"; namer.el.style.top = y + "px";
+}
+// A box drawn by hand: ask what kind of part it is, and use that name unless the user has typed already.
+async function guessKind(box) {
+  const first = namer?.input.value;
+  try {
+    const { kind } = await api(`/boards/${S.board.id}/kind`, { method: "POST", json: box });
+    if (kind && namer?.box === box && namer.input.value === first) { namer.input.value = freshName(kind); namer.input.select(); }
+  } catch { /* keep the typed name */ }
 }
 function closeNamer() { namer?.el.remove(); namer = null; S.rubber = null; if (S.step === 2) paint(); }
 

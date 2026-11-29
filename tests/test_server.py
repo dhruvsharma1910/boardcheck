@@ -125,6 +125,16 @@ class Server(unittest.TestCase):
         self.assertGreater(len(r["boxes"]), len(self.board.parts) // 2)
         for q in r["boxes"]:  # the part already named is not offered again
             self.assertFalse(q["x"] < p.x + p.w / 2 < q["x"] + q["w"] and q["y"] < p.y + p.h / 2 < q["y"] + q["h"])
+        kinds = [q["kind"] for q in r["boxes"]]
+        self.assertGreater(sum(k is not None for k in kinds), len(kinds) // 2, kinds)  # most are named by kind
+
+    def test_kind_of_one_box(self):
+        b = self.new_board(named=False)
+        part = next(p for p in self.board.parts if p.kind == "header")
+        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=part.x, y=part.y, w=part.w, h=part.h))
+        self.assertEqual((code, r["kind"]), (200, "Header"))
+        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=1, y=1, w=0, h=5))
+        self.assertEqual(code, 422)
 
     def test_pinouts(self):
         code, boards, _ = self.call("GET", "/api/pinouts")

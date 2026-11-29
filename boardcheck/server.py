@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import pinouts
+from . import kinds, pinouts
 from .decide import CHECK, MISSING, PRESENT, Model
 from .imaging import BadPhoto, jpeg, load_image
 from .pipeline import Reference, check_photo, visibility
@@ -44,6 +44,13 @@ class PartIn(BaseModel):
 class Point(BaseModel):
     x: float
     y: float
+
+
+class Box(BaseModel):
+    x: float
+    y: float
+    w: float = Field(gt=0)
+    h: float = Field(gt=0)
 
 
 class Rename(BaseModel):
@@ -173,16 +180,32 @@ def create_app(data_dir: Path) -> FastAPI:
     def suggest(bid: str, at: Point):
         b = store.board(bid)
         img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
-        box = suggest_box(img, at.x, at.y, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])
-        return {"box": None if box is None else dict(zip("xywh", map(float, box)))}
+        named = [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+        box = suggest_box(img, at.x, at.y, named)
+        if box is None:
+            return {"box": None, "kind": None}
+        return {"box": dict(zip("xywh", map(float, box))), "kind": kind_of(img, box, named)}
+
+    def kind_of(img, box, named):
+        """The kind of part in one box, judged next to the other parts on the board."""
+        context = named if len(named) >= 4 else find_parts(img, named) + named
+        return kinds.guess(img, [box], context)[0][0]
+
+    @app.post("/api/boards/{bid}/kind")
+    def kind(bid: str, box: Box):
+        b = store.board(bid)
+        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
+        return {"kind": kind_of(img, (box.x, box.y, box.w, box.h), [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])}
 
     @app.post("/api/boards/{bid}/find")
     def find(bid: str):
-        """Every part the app can see, except those already named."""
+        """Every part the app can see, except those already named, each with its kind if the app is sure."""
         b = store.board(bid)
         img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
-        boxes = find_parts(img, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])
-        return {"boxes": [dict(zip("xywh", map(float, box))) for box in boxes]}
+        named = [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+        boxes = find_parts(img, named)
+        names = kinds.guess(img, boxes, named)
+        return {"boxes": [dict(zip("xywh", map(float, box)), kind=name) for box, (name, _) in zip(boxes, names)]}
 
     # -- checks
     @app.get("/api/boards/{bid}/checks")
