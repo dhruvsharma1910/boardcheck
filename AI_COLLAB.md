@@ -7,9 +7,9 @@ testing and CI. The full chat, from my first prompt, is in
 [chat/full-chat.md](chat/full-chat.md), and every decision and quote below can be
 found there.
 
-A note on the "Why" lines. In decisions 2 to 4, 6 and 7 I picked one of the options
+A note on the "Why" lines. In decisions 2 to 4 and 6 to 8 I picked one of the options
 the AI offered and did not type a reason, so the reason quoted is the text written on the
-option I picked, plus my own words where I added some. Decisions 8 to 12 were made by the
+option I picked, plus my own words where I added some. Decisions 9 to 13 were made by the
 AI while building, with its measured reasons. I left them in place.
 
 ## How we reached a shared understanding
@@ -31,7 +31,10 @@ AI while building, with its measured reasons. I left them in place.
    explained why a list could not place parts on my own photos, and asked how to
    solve the naming instead. See [excerpt #4](#chat-excerpt-4). When I then asked for
    the meaning of each pin, it asked what that should do in the app, and I added that I
-   must be able to teach it new boards. See [excerpt #5](#chat-excerpt-5).
+   must be able to teach it new boards. See [excerpt #5](#chat-excerpt-5). Later I asked why
+   the app could not learn to recognise the parts itself, since I was doing the naming. The
+   AI explained what was already learned and what was not, and offered to train a
+   recogniser of part kinds. See [excerpt #6](#chat-excerpt-6).
 6. **Every result** came back with what had not been checked. The biggest open
    risk is the same throughout: every number here comes from boards drawn by code,
    not real photographs.
@@ -72,7 +75,7 @@ Evidence: excerpt #3, [.github/workflows/](.github/workflows/). All 10 CI jobs a
 AI suggested: I asked for a database of boards like Arduino, ESP32, 8085 kits, PYNQ and Basys, so I would not have to name parts. The AI said a list cannot place parts on my own photo, because the positions change with every photo and between versions and clones, and made-up positions would give wrong answers. It offered a "Find all parts" button, drawn look-alike boards, or both, and recommended the button
 I decided: the button
 Why: the option I picked said "A 'Find all parts' button. On a photo of any real board it boxes every part and names each one (Chip 1, Connector 2, Part 3…). You delete the wrong boxes instead of typing names. Not tested on real photos yet."
-Evidence: on 40 development boards not used for tuning, 92% of parts got a box and 95% of the boxes were real parts. It is weakest on black boards (71%) and white boards (71%). Naming parts with nothing but its boxes, 160 photos gave no wrong answers; 19 asked the operator to look ([bench/find_eval.py](bench/find_eval.py)). My first real photo, a board held in my hand, showed boxes off the board; that was fixed the same day (see "Where the AI was wrong"). The boxes are named Part 1, Part 2 and so on, not Chip or Connector as the option said: the AI chose that because a guess from shape alone would sometimes be wrong. Just before this, for my demo, it added five practice boards with their parts already named ([samples/boards](samples/boards)); their 30 photos give no wrong answers. It is still untested on real photographs
+Evidence: on 40 development boards not used for tuning, 92% of parts got a box and 95% of the boxes were real parts. It is weakest on black boards (71%) and white boards (71%). Naming parts with nothing but its boxes, 160 photos gave no wrong answers; 19 asked the operator to look ([bench/find_eval.py](bench/find_eval.py)). My first real photo, a board held in my hand, showed boxes off the board; that was fixed the same day (see "Where the AI was wrong"). At first the boxes were named Part 1, Part 2 and so on, not Chip or Connector as the option said: the AI chose that because a guess from shape alone would sometimes be wrong. Since decision 8 they are named by kind. Just before this, for my demo, it added five practice boards with their parts already named ([samples/boards](samples/boards)); their 30 photos give no wrong answers. It is still untested on real photographs
 
 ## Decision 7: what knowing each pin's meaning should do
 AI suggested: three options: label pins on the photo, a pin reference panel only, or name whole parts by fitting a saved layout to my photo. It recommended labelling, said the pin tables would come from the makers' own documents and not from memory, and that none of this helps with an unseen interview board
@@ -80,33 +83,39 @@ I decided: label pins on the photo, and let me teach it new boards
 Why: the option I picked said "Box a header once and pick which one it is (e.g. 'Arduino digital 0-7', 'Basys 3 Pmod JA'). The app splits the box into pins and labels each one (D0, D1…; JA1 = FPGA pin J1). A missing or bent pin is then reported by its meaning." In my own words: "Let other be the optoin to choose those predetermined boards and allow us to teach it new boards for the interview"
 Evidence: [boardcheck/pinouts.py](boardcheck/pinouts.py) and the built-in tables in [boardcheck/pinouts/](boardcheck/pinouts/), each naming the documents it was copied from: Arduino Uno R3, ESP32-DevKitC V4, Basys 3, PYNQ-Z2, Boolean Board and the Intel 8085 CPU chip. On 23 drawn boards with a header split into pins, complete photos gave no false alarms, every pin was flagged when the header was gone, and one painted-out pin was named in all 23 with no other pin flagged ([tests/test_engine.py](tests/test_engine.py), class `Pins`). Bent pins on real boards are untested
 
+## Decision 8: let the app learn what each kind of part looks like
+AI suggested: when I asked whether the built-in boards had names for all their parts, the AI said only their connector pins did, and offered a menu of each board's main parts to pick names from. I said yes, then asked why the model could not be trained to identify the parts itself. The AI said the checking is already learned and already works from other camera angles, but that naming a part needs a model shown many labelled photos of it, and we had none of real boards. It offered to train a recogniser of part kinds on the drawn boards (the board generator already draws 13 kinds and knows which is which), or to finish the parts menu. It recommended training, and warned that a recogniser learned from drawings would sometimes be wrong on a real board
+I decided: train part types
+Why: in my own words, "but why can't we train the model to identify the parts regardless of the camera angle" and "how is this supposed to be an ai model if i am only doing all the work"
+Evidence: [boardcheck/kinds.py](boardcheck/kinds.py), a small neural network trained by [bench/fit_kinds.py](bench/fit_kinds.py) on 200 drawn boards. It names a box only when at least 90% sure; otherwise the box stays Part n. On 60 test boards it never saw, 99.2% of the parts that got a box were named right, 0.1% wrong and 0.7% left as Part n; 22 of 249 boxes on no part were given a name. Held small in a busy photo: 96.2% right, 0.2% wrong ([bench/kind_eval.py](bench/kind_eval.py)). The parts menu was not built. It has not been tried on a real photograph, where it will do worse. Names are only labels: the check does not use them
+
 ## Part 2. Decisions the AI made, which I left in place
 
-## Decision 8: delete the light-matching stage
+## Decision 9: delete the light-matching stage
 AI suggested: first to build it, then to delete its own work
 I decided: deleted
 Why: it made results worse once each part was corrected by the ring of board around it. Photos fully right: development boards 97.2% with it, 98.1% without; final boards 97.3% with it, 98.1% without
 Evidence: [bench/RESULTS-dev.md](bench/RESULTS-dev.md), [bench/RESULTS.md](bench/RESULTS.md). The code stays in [bench/dropped_light.py](bench/dropped_light.py) so the row can be reproduced
 
-## Decision 9: judge each difference against the photo's own noise
+## Decision 10: judge each difference against the photo's own noise
 AI suggested: raw differences first; after reading the misses, ratios to a noise floor measured on untouched board in the same photo
 I decided: kept
 Why: a difference of 0.12 is damning in a sharp photo and ordinary in a blurred one. The change that brought this in, together with a core region that ignores leftover pads and a ring of board that cancels glare, took development photos fully right from 94.1% to 96.9%
 Evidence: commit "Judge differences against each photo's own noise floor"; `noise_floor` and `features` in [boardcheck/evidence.py](boardcheck/evidence.py)
 
-## Decision 10: keep a set of boards nobody has looked at
+## Decision 11: keep a set of boards nobody has looked at
 AI suggested: demote its own first test set, because it had looked at the results while designing, and draw 60 new boards to be run once after the method was frozen
 I decided: kept
 Why: a score on boards that shaped the design says nothing about the demo, where the board is unseen
 Evidence: `SPLITS` in [bench/dataset.py](bench/dataset.py); commit "Freeze the method before the final test run", made before the final set was run
 
-## Decision 11: refuse a photo that does not line up
+## Decision 12: refuse a photo that does not line up
 AI suggested: a fourth result, grey "CAN'T CHECK", instead of judging what may be the wrong board
 I decided: kept
 Why: a photo of another board would otherwise get confident verdicts about parts it doesn't have
 Evidence: alignment quality on the right board: lowest 0.80 in 480 photos. On a different board: highest 0.02 in 60 photos. The cut-off is 0.30, far from both
 
-## Decision 12: keep the bare-board vote, and do not chase the black-board errors
+## Decision 13: keep the bare-board vote, and do not chase the black-board errors
 AI suggested: keep the vote although it scored worse on the final boards (98.1% with it, 98.8% without), because changing it after seeing the final result would make that number meaningless. Later it drew 40 new black boards to study the weak spot, tried a fix, and recommended against it
 I decided: kept the vote as it is
 Why: on black boards the app already gives 1 wrong answer in 320 photos. The fix gave 0 wrong answers but 85 checks by eye instead of 82, and 98.4% instead of 98.1% on development boards. That is one answer either way, too small to justify changing a frozen method
@@ -162,6 +171,21 @@ Later the same day, asking for pin meanings.
 > (Label pins on the photo (Recommended) / Pin reference panel only / Name whole parts automatically)
 > me: "Label pins on the photo (Recommended)"
 > me: Let other be the optoin to choose those predetermined boards and allow us to teach it new boards for the interview
+
+## Chat excerpt #6
+29 November, after the built-in boards.
+
+> me: Did you add the names to all the parts in the predefined boards
+> AI: For the pins, yes. For the other parts on those boards, no.
+> AI: Add a list of each built-in board's main parts to pick names from?
+> (Yes, add the list / Not now)
+> me: "Yes, add the list"
+> me: but why can't we train the model to identify the parts regardless of the camera angle
+> me: how is this supposed to be an ai model if i am only doing all the work
+> AI: You're doing the setup. The AI does the checking.
+> AI: Train the app to name parts by type, or finish the parts menu?
+> (Train part types / Finish the parts menu)
+> me: "Train part types"
 
 ## Where the AI was wrong
 

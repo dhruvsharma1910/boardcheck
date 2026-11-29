@@ -22,7 +22,8 @@ never imports it.
 
 | I chose | I gave up | Why |
 |---|---|---|
-| Compare with one reference photo | Learning what each part type looks like | The demo board is unseen and there is one good photo of it. There is nothing to train on. |
+| Compare with one reference photo | Learning what each part type looks like, for checking | The demo board is unseen and there is one good photo of it. There is nothing to train on. |
+| A small network that guesses each found part's kind (`kinds.py`), used only for its name | Knowing how often it is right on real boards | It learned from drawn boards, so on a real one it will sometimes guess wrong. A wrong name is only a label; the check compares with the good photo and does not use it. When it is not sure, the part stays "Part n". |
 | Measurements plus a 7-weight model | A neural network's tolerance of odd textures | Runs in well under a second on a CPU, no weights to ship, and every verdict can be explained. A network (DINOv2) was considered but **not measured**; see RESEARCH.md. |
 | Noise floor per photo | Fixed thresholds that are easier to reason about | The same difference is damning in a clean photo and ordinary in a blurred one. |
 | Three answers | The brief's simpler OK / missing | A wrong OK ships a bad board. An honest "look here" costs a glance. OK is only green when nothing is missing and nothing is in doubt. |

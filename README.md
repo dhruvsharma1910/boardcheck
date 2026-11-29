@@ -43,7 +43,7 @@ python3 tools/bundle.py
 ## Use it
 
 1. **Good board.** Drop in a photo with every part fitted. Or click *Try the sample board*, or one of the five *practice boards* whose parts are already named.
-2. **Name parts.** Click a part and a box appears around it; type its name. Or drag a box yourself. Or press **Find all parts**: the app boxes every part it can see and numbers them Part 1, Part 2 and so on. Remove any box that isn't a part, and rename any you like. Boxes move and resize, names are saved as you go.
+2. **Name parts.** Click a part and a box appears around it; type its name. Or drag a box yourself. Or press **Find all parts**: the app boxes every part it can see and names each one by what it looks like (Resistor 1, Chip 2, LED 3 and so on). A part it is not sure about is called Part 1, Part 2 and so on. The names are guesses: rename any you like, and remove any box that isn't a part. A box you click or drag yourself gets a suggested name the same way. Boxes move and resize, names are saved as you go.
    **Label pins.** Select the box around a connector and press *Label pins*. Pick the board
    and the connector, and the corner pin 1 is in. The box is split into pins, each named by
    what it means (`D13 = SPI SCK, built-in LED`), so a missing or bent pin is reported by
@@ -87,6 +87,17 @@ a busy photo (a paper bag, a tiled floor, a hand, a cable), 3 of 591 boxes lande
 board, but only 48% of parts were boxed: small parts are then a few pixels across. For
 your own reference photo, fill the frame with the board. `python -m bench.find_eval 500 540`
 repeats this.
+
+**Naming parts by kind.** Find all parts then names each box with a small neural network
+([boardcheck/kinds.py](boardcheck/kinds.py)) trained on 200 drawn boards (`python -m
+bench.fit_kinds`). On 60 test boards it never saw, of 3,969 parts that got a box, 99.2%
+were named right, 0.1% wrong and 0.7% left as Part n; 22 of 249 boxes that held no part
+were given a name anyway. Held small in a busy photo: 96.2% right, 0.2% wrong. `python
+-m bench.kind_eval 900 960` repeats this. These numbers mostly show that it learned the
+drawings: it has never seen a real board, and real boards have parts the drawings lack
+(displays, switches, jacks). Expect more wrong names and more Part n on a real photo. A
+name is only a label: the check compares each box with the good photo and does not use
+it.
 
 All of this was measured on drawn boards, not real photographs. See
 [RESEARCH.md](RESEARCH.md) for the comparison and its limits.
