@@ -1,6 +1,6 @@
 # Full chat history
 
-Exported from Claude Code with chat/export_chat.py. 24 messages from me, 127 from the AI. What was removed is described in that script.
+Exported from Claude Code with chat/export_chat.py. 27 messages from me, 151 from the AI. What was removed is described in that script.
 
 ## Me (2026-11-24 13:49 UTC)
 
@@ -2612,7 +2612,7 @@ pgrep -fl "boardcheck" ; cd ~/Desktop/PCB && (timeout 20 .venv/bin/python -m boa
 
 ```
 42390 /Applications/Claude.app/Contents/Helpers/disclaimer -- ~/Desktop/PCB/.venv/bin/python -m boardcheck --port 8321 --no-browser --data /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/data
-42391 /opt/homebrew/Cellar/[e-mail removed]/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m boardcheck --port 8321 --no-browser --data /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/data
+42391 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m boardcheck --port 8321 --no-browser --data /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/data
 200
 /usr/bin/timeout
 ```
@@ -2663,11 +2663,11 @@ ps -o pid,stat,etime,command -p 42391 | cut -c1-120; lsof -p 42391 2>/dev/null |
 
 ```
 PID STAT ELAPSED COMMAND
-42391 S      00:42 /opt/homebrew/Cellar/[e-mail removed]/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.ap
+42391 S      00:42 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.ap
 Python  42391 [me]  cwd    DIR               1,17      384           175266414 ~/Desktop/PCB
-Python  42391 [me]  txt    REG               1,17    51584            30336413 /opt/homebrew/Cellar/[e-mail removed]/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python
+Python  42391 [me]  txt    REG               1,17    51584            30336413 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python
 Python  42391 [me]  txt    REG               1,17  4129088 1152921500312613838 /usr/lib/dyld
-Python  42391 [me]  txt    REG               1,17  6001984            30336412 /opt/homebrew/Cellar/[e-mail removed]/3.12.4/Frameworks/Python.framework/Versions/3.12/Python
+Python  42391 [me]  txt    REG               1,17  6001984            30336412 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Python
                 870 init_interp_main  (in Python) + 76  [0x104de369c]
                   870 config_init_import  (in Python) + 52  [0x104dd0f7c]
                     870 _PyConfig_InitPathConfig  (in Python) + 1452  [0x104e7ad20]
@@ -20168,3 +20168,3895 @@ user 8346 closing tag: True | tail: "o it instead, refuse and surface it to your
 ```
 
 </details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+### AI (2026-11-27 20:02 UTC)
+
+All five reports are now in the export. Next, a privacy rescan.
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+### AI (2026-11-27 20:02 UTC)
+
+Clean, and exactly 24 messages are marked as yours. Next I'll commit and push, then check CI.
+
+**AI used Bash** Commit the chat export, push, and wait for CI
+
+```
+git add chat && git commit -q -m "Chat export up to the built-in pinouts, with the AI helpers' reports
+
+The app stores reports from the AI's research helpers as queued messages,
+which the exporter skipped. They are now kept, marked as the helpers'
+reports, since the pin tables were copied from them." && git -c credential.helper= -c "credential.helper=!gh auth git-credential" push origin main 2>&1 | tail -1 && sleep 8 && ID=$(gh run list --repo dhruvsharma1910/boardcheck --limit 1 --json databaseId --jq '.[0].databaseId') && gh run watch $ID --repo dhruvsharma1910/boardcheck --exit-status --interval 20 > /dev/null 2>&1; gh run view $ID --repo dhruvsharma1910/boardcheck --json conclusion,headSha,jobs --jq '"\(.headSha[0:7]) \(.conclusion): \([.jobs[] | select(.conclusion == "success")] | length)/\(.jobs | length) jobs passed"'
+```
+
+<details><summary>result</summary>
+
+```
+b8ee956..c70ccf0  main -> main
+c70ccf0 success: 10/10 jobs passed
+```
+
+</details>
+
+**AI used Bash** [private notes from other projects, removed]
+
+**AI used mcp__ccd_turn__wrap_up** 
+
+```
+{
+ "recap": "Label pins now has six built-in boards: Arduino Uno R3, ESP32-DevKitC V4, Basys 3, PYNQ-Z2, Boolean Board and Intel 8085. Teach a new board covers anything else. Pushed with all 10 CI jobs passing; untested on real boards."
+}
+```
+
+<details><summary>result</summary>
+
+```
+Nothing is pending, so the app draws no box; the recap is the session's status. Your closing message is your answer to the user: write it now, as the last thing you say this turn.
+```
+
+</details>
+
+### AI (2026-11-27 20:06 UTC)
+
+All six boards you mentioned are now built in, and anything else can be taught. Everything is pushed, all 10 GitHub checks pass (including Windows), and all 54 tests pass. It still hasn't been tried on a real board.
+
+| Board | Connectors | Where the pin table came from |
+|---|---|---|
+| Arduino Uno R3 | power, analog, D0–D7, D8–SCL, ICSP | Arduino's datasheet and pinout |
+| ESP32-DevKitC V4 | J2, J3 | Espressif's user guide |
+| Basys 3 | Pmod JA, JB, JC, JXADC | Digilent's constraint file (FPGA pins), reference manual (power pins) |
+| PYNQ-Z2 | Pmod A and B, Arduino headers, Raspberry Pi header | TUL's manual and AMD's PYNQ constraint file |
+| Boolean Board | headers J1 and J2, or each Pmod A–D on its own | Real Digital's manual and schematic |
+| Intel 8085 | the 40-pin chip | Intel's 1987 datasheet |
+
+**Where the sources are weak.** These also show in the panel when you pick the board:
+- **Boolean Board:** the manual's figure and the schematic disagree on Pmod B pins 3, 4, 7 and 8, and on two GPIO holes. Those pins show both FPGA pins, so check them against your board.
+- **ESP32-DevKitC:** the guide doesn't say where pin 1 is. Use the board's printed 3V3 and GND labels to pick the corner. If yours is the 30-pin DOIT board, teach it instead.
+- **8085:** this labels the chip's own 40 pins. A trainer kit's connectors differ between makers, so teach those.
+- **PYNQ-Z2:** TUL's manual counts some Arduino headers from the opposite end to a normal Arduino.
+
+**For the interview:** choose **Other: teach a new board**, name it, and add each connector: its name, how the pins are arranged, how many pins it has, and optionally what each pin means. It's saved on the laptop and offered for every photo after that.
+
+**How it was tested:**
+- **Pins:** on 23 drawn boards with a header split into pins, there were no false alarms. One removed pin was named correctly every time.
+- **In the browser:** I taught a board, labelled a header, and with that header removed the result read "MISSING: J1-1 = GND, J1-2 = 3.3V, …".
+- **Not tested:** real bent or missing pins.
+
+AI_COLLAB now records this as your decision 7, with the exact exchange quoted. The chat export now also includes the research reports the pin tables were copied from.
+
+To update the laptop, run:
+
+```powershell
+git pull
+```
+
+```powershell
+.\run.bat
+```
+
+## Me (2026-11-29 13:04 UTC)
+
+> Did you add the names to all the parts in the predefined boards
+
+*(the chat grew too long and the app summarised it here, 2026-11-27 21:01)*
+
+**AI used Bash** Count pins with and without meanings in each built-in board
+
+```
+cd ~/Desktop/PCB && python3 -c "
+import json, glob
+for f in sorted(glob.glob('boardcheck/pinouts/*.json')):
+    d = json.load(open(f))
+    pins = [p for c in d['connectors'] for p in c['pins']]
+    blank = [n for n, m in pins if not m.strip()]
+    print(f'{d[\"name\"]:28s} {len(d[\"connectors\"]):2d} connectors {len(pins):4d} pins, {len(blank)} without a meaning', blank[:6])
+print()
+for f in sorted(glob.glob('samples/boards/*/reference.json')) or sorted(glob.glob('samples/boards/*/*.json')):
+    d = json.load(open(f))
+    parts = d.get('parts', d) if isinstance(d, dict) else d
+    print(f, len(parts), 'parts', [p.get('name') for p in parts][:40])
+" ; ls samples/boards | head; ls samples/boards/* | head -20
+```
+
+<details><summary>result</summary>
+
+```
+Arduino Uno R3                5 connectors   38 pins, 0 without a meaning []
+Basys 3 (Digilent)            4 connectors   48 pins, 0 without a meaning []
+Boolean Board (Real Digital)  6 connectors  108 pins, 0 without a meaning []
+ESP32-DevKitC V4              2 connectors   38 pins, 0 without a meaning []
+Intel 8085 CPU (40-pin chip)  1 connectors   40 pins, 0 without a meaning []
+PYNQ-Z2 (TUL)                 8 connectors  102 pins, 0 without a meaning []
+
+samples/boards/black/parts.json 16 parts ['U1', 'U2', 'L1', 'J1', 'J2', 'J3', 'D1', 'C2', 'C4', 'Q1', 'C5', 'D2', 'D3', 'Q2', 'R6', 'D4']
+samples/boards/blue/parts.json 16 parts ['J1', 'U1', 'J2', 'U2', 'SW2', 'U3', 'C2', 'R1', 'C4', 'Q1', 'LED1', 'D1', 'Q2', 'Q3', 'LED2', 'R6']
+samples/boards/purple/parts.json 16 parts ['C1', 'U1', 'U2', 'U3', 'J1', 'J2', 'LED2', 'Q1', 'Q2', 'D1', 'R2', 'Q3', 'R5', 'R6', 'R7', 'LED4']
+samples/boards/red/parts.json 16 parts ['U1', 'J1', 'U2', 'C1', 'C2', 'J3', 'LED1', 'D1', 'D2', 'Q1', 'R1', 'Q2', 'R4', 'C4', 'C5', 'R8']
+samples/boards/white/parts.json 16 parts ['J2', 'SW1', 'SW2', 'U1', 'J3', 'J4', 'LED1', 'R3', 'LED2', 'LED3', 'C3', 'LED5', 'R5', 'C6', 'C7', 'Q1']
+black
+blue
+purple
+red
+white
+samples/boards/black:
+1-good.jpg
+2-one-missing.jpg
+3-three-missing.jpg
+4-good-harsh-light.jpg
+5-one-missing-harsh-light.jpg
+6-wrong-board.jpg
+parts.json
+reference.jpg
+
+samples/boards/blue:
+1-good.jpg
+2-one-missing.jpg
+3-three-missing.jpg
+4-good-harsh-light.jpg
+5-one-missing-harsh-light.jpg
+6-wrong-board.jpg
+parts.json
+reference.jpg
+```
+
+</details>
+
+**AI used mcp__ccd_turn__wrap_up** 
+
+```
+{
+ "recap": "Every pin on the six built-in boards has a name and a meaning: 374 pins, none blank. The five practice boards also have all 16 parts named. Parts that aren't connectors (chips, USB jacks, LEDs) aren't named on the built-in boards. Nothing was changed.",
+ "ask": "Add a list of each built-in board's main parts to pick names from?",
+ "actions": [
+  {
+   "label": "Yes, add the list"
+  },
+  {
+   "label": "Not now"
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+Shown in the next-step box. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box asks your question, so do not ask it again.
+```
+
+</details>
+
+### AI (2026-11-29 13:05 UTC)
+
+For the pins, yes. For the other parts on those boards, no.
+
+**Pins: all of them.** I just checked every pin table, and none is missing a meaning:
+
+| Board | Connectors | Pins | Pins without a meaning |
+|---|---|---|---|
+| Arduino Uno R3 | 5 | 38 | 0 |
+| ESP32-DevKitC V4 | 2 | 38 | 0 |
+| Basys 3 | 4 | 48 | 0 |
+| PYNQ-Z2 | 8 | 102 | 0 |
+| Boolean Board | 6 | 108 | 0 |
+| Intel 8085 | 1 | 40 | 0 |
+
+**Practice boards (black, blue, purple, red, white): all named.** Each has all 16 parts named (U1, C5, LED2 and so on), so you don't have to name anything for the demo.
+
+**What isn't named:** the parts on the built-in boards that aren't connectors, like the Uno's ATmega328P chip, USB jack, power jack, reset button and LEDs. The app has no idea where those sit in your photo, because that depends on the camera angle and on which version of the board you have. So it doesn't name them for you:
+- **Find all parts** boxes them and calls them "Part 1", "Part 2", and so on.
+- To rename one, click its box and type a name.
+- A connector gets its pin meanings when you box it and press **Label pins**.
+
+I could add a list of each built-in board's main parts, so you pick "ATmega328P" or "USB-B jack" from a menu instead of typing it. You'd still click each part to name it.
+
+## Me (2026-11-29 13:06 UTC)
+
+> Yes, add the list
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "items": [
+  {
+   "content": "Look at how naming works in the app",
+   "status": "in_progress"
+  },
+  {
+   "content": "Get each board's main parts from makers' docs",
+   "status": "pending"
+  },
+  {
+   "content": "Add part lists to the board files",
+   "status": "pending"
+  },
+  {
+   "content": "Add the pick list to the naming panel",
+   "status": "pending"
+  },
+  {
+   "content": "Add tests and run them",
+   "status": "pending"
+  },
+  {
+   "content": "Try it in the browser",
+   "status": "pending"
+  },
+  {
+   "content": "Update docs, commit and push",
+   "status": "pending"
+  }
+ ],
+ "scope": "continuation"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Plan shown (7 steps).
+```
+
+</details>
+
+**AI used Bash** Check repo state and find part-name handling in the server
+
+```
+git status --short && git log --oneline -3 && git config user.name && wc -l boardcheck/static/app.js boardcheck/server.py && grep -n "name" boardcheck/server.py | head -40
+```
+
+<details><summary>result</summary>
+
+```
+?? boardcheck-before-author-change.bundle
+c70ccf0 Chat export up to the built-in pinouts, with the AI helpers' reports
+d969e8a Docs: Label pins, built-in boards, and teaching new ones
+fff7ba0 Pinouts: Boolean Board and Intel 8085, and along-and-back headers
+Dhruv Sharma
+     668 boardcheck/static/app.js
+     285 boardcheck/server.py
+     953 total
+37:    name: str = Field(min_length=1, max_length=40)
+49:class Rename(BaseModel):
+50:    name: str = Field(min_length=1, max_length=60)
+128:    async def add_board(photo: UploadFile = File(...), name: str = Form("")):
+130:        title = name.strip()[:60] or re.sub(r"\.[^.]*$", "", photo.filename or "").strip()[:60] or "New board"
+138:    def rename(bid: str, body: Rename):
+139:        return store.update(bid, name=body.name.strip())
+155:            name = p.name.strip()
+156:            if not name:
+157:                raise HTTPException(422, "Every part needs a name.")
+158:            if name.lower() in seen:
+159:                raise HTTPException(422, f"Two parts are called {name}. Give each part its own name.")
+160:            seen.add(name.lower())
+164:                raise HTTPException(422, f"The box for {name} is outside the photo.")
+165:            clean.append(dict(id=p.id, name=name, x=x, y=y, w=w, h=h))
+181:        """Every part the app can see, except those already named."""
+201:        named = {p["id"]: p for p in board["parts"]}
+203:            file=(photo.filename or "photo")[:120], status=res.status, note=res.note,
+205:            parts=[dict(id=p.id, name=p.name, verdict=p.verdict, score=round(p.score, 4), reason=p.reason,
+207:                        box={k: named[p.id][k] for k in "xywh"}, answer=None) for p in res.parts])
+231:        return sorted(p.name for p in SAMPLES.glob("*.jpg")) if SAMPLES.exists() else []
+233:    @app.get("/api/samples/{name}")
+234:    def sample(name: str):
+235:        if not re.fullmatch(r"[\w-]+\.(jpg|json)", name) or not (SAMPLES / name).exists():
+236:            raise NotFound(name)
+237:        return FileResponse(SAMPLES / name)
+265:    # -- practice boards: parts already named, photos with known answers
+270:            if re.fullmatch(SAFE, d.name) and (d / "parts.json").exists() and (d / "reference.jpg").exists():
+271:                out.append(dict(id=d.name, name=json.loads((d / "parts.json").read_text())["name"],
+272:                                photos=sorted(p.name for p in d.glob("[0-9]*.jpg"))))
+275:    @app.get("/api/practice/{pid}/{name}")
+276:    def practice_file(pid: str, name: str):
+277:        if not re.fullmatch(SAFE, pid) or not re.fullmatch(r"[\w-]+\.(jpg|json)", name) or not (PRACTICE / pid / name).exists():
+278:            raise NotFound(name)
+279:        return FileResponse(PRACTICE / pid / name)
+281:    app.mount("/", StaticFiles(directory=HERE / "static", html=True), name="static")
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js"
+}
+```
+
+<details><summary>result</summary>
+
+```
+1	// BoardCheck front end. Plain JavaScript, no build step, no libraries.
+2	// User text is only ever set as text, never as HTML.
+3	
+4	const $ = (id) => document.getElementById(id);
+5	const SVG = "http://www.w3.org/2000/svg";
+6	
+7	function h(tag, props = {}, ...kids) {
+8	  const el = document.createElement(tag);
+9	  for (const [k, v] of Object.entries(props)) {
+10	    if (v == null || v === false) continue;
+11	    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+12	    else if (k === "class") el.className = v;
+13	    else if (k in el && typeof v !== "string") el[k] = v;
+14	    else el.setAttribute(k, v === true ? "" : v);
+15	  }
+16	  el.append(...kids.flat().filter((k) => k != null && k !== false));
+17	  return el;
+18	}
+19	function s(tag, props = {}) {
+20	  const el = document.createElementNS(SVG, tag);
+21	  for (const [k, v] of Object.entries(props)) if (v != null) el.setAttribute(k, v);
+22	  return el;
+23	}
+24	async function api(path, opt = {}) {
+25	  if (opt.json !== undefined) {
+26	    opt.body = JSON.stringify(opt.json);
+27	    opt.headers = { "Content-Type": "application/json" };
+28	  }
+29	  let r;
+30	  try { r = await fetch("/api" + path, opt); }
+31	  catch { throw new Error("BoardCheck has stopped running. Start it again, then reload this page."); }
+32	  const data = await r.json().catch(() => ({}));
+33	  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That did not work. Please try again.");
+34	  return data;
+35	}
+36	let toastTimer;
+37	function toast(text, { bad = false, action, run } = {}) {
+38	  clearTimeout(toastTimer);
+39	  const box = h("div", { class: bad ? "bad" : "" }, text);
+40	  if (action) box.append(h("button", { onclick: () => { $("toast").replaceChildren(); run(); } }, action));
+41	  $("toast").replaceChildren(box);
+42	  toastTimer = setTimeout(() => $("toast").replaceChildren(), action ? 8000 : 5000);
+43	}
+44	const oops = (e) => toast(e.message, { bad: true });
+45	
+46	// ---------------------------------------------------------------- state
+47	const S = { step: 1, board: null, parts: [], sel: null, undo: [], checks: [], open: null, part: null, stage: null };
+48	
+49	function steps() {
+50	  const items = [["Good board", true], ["Name parts", !!S.board], ["Check photos", !!S.board && S.parts.length > 0]];
+51	  $("steps").replaceChildren(...items.map(([t, on], i) =>
+52	    h("button", { disabled: !on, "aria-current": S.step === i + 1 ? "step" : null, onclick: () => go(i + 1) }, h("b", {}, String(i + 1)), t)));
+53	  $("which").textContent = S.board ? S.board.name : "";
+54	}
+55	async function go(step) {
+56	  await flush();
+57	  S.step = step;
+58	  if (step === 1) S.board = null;
+59	  steps();
+60	  ({ 1: viewStart, 2: viewName, 3: viewCheck })[step]();
+61	}
+62	$("home").onclick = () => go(1);
+63	
+64	function dropTarget(el, take) {
+65	  let depth = 0;
+66	  el.addEventListener("dragenter", (e) => { e.preventDefault(); depth++; el.classList.add("over"); });
+67	  el.addEventListener("dragover", (e) => e.preventDefault());
+68	  el.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; el.classList.remove("over"); } });
+69	  el.addEventListener("drop", (e) => {
+70	    e.preventDefault(); e.stopPropagation(); depth = 0; el.classList.remove("over");
+71	    const f = [...e.dataTransfer.files]; if (f.length) take(f);
+72	  });
+73	}
+74	// A photo dropped outside a target must not make the browser leave the app.
+75	addEventListener("dragover", (e) => e.preventDefault());
+76	addEven
+[... 40908 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Check what the README and model code say the AI does
+
+```
+sed -n 1,200p README.md | grep -n -i -E "train|model|align|angle|tilt|synthetic|generated|logistic|forest|boost|feature|homograph|orb|sift|one photo|reference" | head -40; echo ---; head -40 boardcheck/decide.py; echo ---; grep -n -i -E "def |homograph|orb|sift|akaze|ransac" boardcheck/align.py 2>/dev/null | head -20; ls boardcheck
+```
+
+<details><summary>result</summary>
+
+```
+3:Task B. Upload one photo of a good circuit board, name its parts once, then drop
+55:3. **Check photos.** Drop in one photo or many.
+88:your own reference photo, fill the frame with the board. `python -m bench.find_eval 500 540`
+118:.venv/bin/pip install -r requirements-bench.txt && .venv/bin/python -m bench.dataset train dev test && .venv/bin/python -m bench.fit test
+---
+"""Turn evidence into present / check by eye / missing.
+
+A logistic regression over seven readable measurements. Its weights live in
+model.json, written by bench/fit.py. It never saw the user's board: the
+measurements are comparisons, so the same weights work on any board.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .evidence import NAMES, features as to_features
+
+PRESENT, CHECK, MISSING = "present", "check", "missing"
+_FILE = Path(__file__).with_name("model.json")
+
+
+class Model:
+    def __init__(self, weights, bias, mean, scale, low, high):
+        self.w, self.b = np.array(weights, float), float(bias)
+        self.mean, self.scale = np.array(mean, float), np.array(scale, float)
+        self.low, self.high = float(low), float(high)
+
+    @classmethod
+    def load(cls, path: Path = _FILE):
+        d = json.loads(path.read_text())
+        if tuple(d["features"]) != NAMES:
+            raise ValueError("model.json was fitted for different measurements; run bench/fit.py")
+        return cls(d["weights"], d["bias"], d["mean"], d["scale"], d["low"], d["high"])
+
+    def probability(self, raw) -> float:
+        z = (to_features(raw) - self.mean) / self.scale
+        return float(1 / (1 + np.exp(-np.clip(z @ self.w + self.b, -40, 40))))
+
+    def verdict(self, p: float) -> str:
+        return MISSING if p >= self.high else CHECK if p >= self.low else PRESENT
+
+
+---
+34:def _warp(img, H, size):
+40:def _inside(shape, H, size):
+45:def _tile_scores(ref_g, test_g, inside, trust):
+70:def _score(ref_g, gray, inside, trust):
+85:def _quality(ref_g, test_bgr, H, size, trust):
+90:def _sane(H, ref_size, test_size):
+103:def _features(ref_gray, test_gray, where=None):
+104:    sift = cv2.SIFT_create(nfeatures=3500, contrastThreshold=.02)
+105:    k1, d1 = sift.detectAndCompute(ref_gray, None if where is None else where.astype(np.uint8) * 255)
+106:    k2, d2 = sift.detectAndCompute(test_gray, None)
+115:    H, inl = cv2.findHomography(a, b, cv2.USAC_MAGSAC, 3.0, maxIters=5000, confidence=.999)
+121:def _refine(ref_gray, test_gray, H, size):
+125:    def prep(g):
+131:        _, W = cv2.findTransformECC(prep(ref_gray), prep(test_gray), W, cv2.MOTION_HOMOGRAPHY,
+138:def trusted_area(shape, boxes):
+159:def align(ref: np.ndarray, test: np.ndarray, boxes=()) -> Alignment:
+171:    def consider(name, H):
+196:def _residual_flow(ref_gray, test_gray, inside, tile=96, step=48, reach=9):
+205:    def edge(g):
+__init__.py
+__main__.py
+align.py
+decide.py
+evidence.py
+imaging.py
+model.json
+pinouts
+pinouts.py
+pipeline.py
+server.py
+static
+store.py
+suggest.py
+```
+
+</details>
+
+**AI used Bash** Read the README's results section and angle limits
+
+```
+sed -n 60,100p README.md; grep -n -i -E "angle|tilt|degree|perspective|rotat" README.md RESEARCH.md bench/RESULTS.md | head -15
+```
+
+<details><summary>result</summary>
+
+```
+| **MISSING** (red) | The named parts are gone. Each is crossed out on the photo. |
+| **CHECK BY EYE** (amber) | The app is not certain. It shows both crops and you decide. |
+| **CAN'T CHECK** (grey) | The photo does not line up with the good board. |
+
+Each practice board comes with six photos (*Use the 6 practice photos*): complete, one part
+missing, three missing, the same in harsh light, and a different board that should come
+back CAN'T CHECK. They are also in `samples/boards/` to drag in by hand.
+
+Photos can be JPG, PNG, WebP or iPhone HEIC. They may differ a little in position,
+light and size. Good practice: same camera, whole board in frame, in focus.
+
+## How well it works
+
+On 480 test photos of 60 boards never used for tuning, under four kinds of camera and light drift:
+
+- **436** photos (90.8%) were answered exactly right.
+- **42** (8.8%) were right but asked the operator to look at one or more parts.
+- **2** (0.4%) contained a wrong answer: one missing part called present, one present part called missing.
+
+Each photo takes about 0.4 seconds on an M2 Pro.
+
+**Find all parts**, on 40 drawn boards not used to tune it: 92% of parts got a box and
+95% of the boxes were real parts. It is weakest where parts match the board: black parts
+on black boards (71%) and white boards (71%, where it often boxes a part's body but not
+its metal ends). Naming parts with nothing but its boxes and checking 160 photos gave no
+wrong answers; 19 photos asked the operator to look. With the same boards held small in
+a busy photo (a paper bag, a tiled floor, a hand, a cable), 3 of 591 boxes landed off the
+board, but only 48% of parts were boxed: small parts are then a few pixels across. For
+your own reference photo, fill the frame with the board. `python -m bench.find_eval 500 540`
+repeats this.
+
+All of this was measured on drawn boards, not real photographs. See
+[RESEARCH.md](RESEARCH.md) for the comparison and its limits.
+
+## More
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): how it works and the trade-offs
+- [RESEARCH.md](RESEARCH.md): what was compared and why this was chosen
+- [AI_COLLAB.md](AI_COLLAB.md): how the AI was used; the full chat is in [chat/](chat/)
+
+Run the tests (about 30 seconds). They include a full check with every connection
+RESEARCH.md:31:| Own generator, [bench/synth.py](bench/synth.py) | Boards drawn from a seed in 7 colours and 13 part types. Any part can be left off, with its pads or wiped clean. A camera model adds shift, tilt, uneven light, shadow, glare, blur, noise, JPEG, and the drift of an AI image editor. | **Yes.** The answer is known exactly, so every claim below is measured. |
+```
+
+</details>
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "items": [
+  {
+   "content": "Look at how naming works in the app",
+   "status": "completed"
+  },
+  {
+   "content": "Explain why the app can't name parts itself",
+   "status": "in_progress"
+  },
+  {
+   "content": "Ask which way to go before building",
+   "status": "pending"
+  }
+ ],
+ "scope": "continuation"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Plan shown (3 steps).
+```
+
+</details>
+
+**AI used Bash** See which part types the board generator draws
+
+```
+grep -n -i -E "KINDS|kind|prefix|\"R\"|'R'|LED|types" bench/synth.py | head -25; grep -c . bench/dataset.py; grep -n -i -E "boards|range|seed" bench/dataset.py | head -10
+```
+
+<details><summary>result</summary>
+
+```
+35:    kind: str
+57:SIZES = {  # kind: (w, h) ranges in final pixels, horizontal orientation
+61:    "led": ((32, 44), (20, 27)),
+72:PREFIX = {
+73:    "resistor": "R", "capacitor": "C", "diode": "D", "led": "LED", "soic": "U",
+86:    small = ["resistor", "capacitor", "diode", "led", "sot"]
+87:    kinds = list(r.choice(big, size=max(4, wanted // 3))) + list(
+91:    for kind in kinds:
+92:        (w0, w1), (h0, h1) = SIZES[kind]
+94:        if kind in ("qfp", "electrolytic", "inductor", "button"):
+103:                p = PREFIX[kind]
+105:                board.parts.append(Part(f"{p}{counts[p]}", kind, x, y, bw, bh, vert,
+133:    k = p.kind
+134:    if k in ("resistor", "capacitor", "diode", "led", "crystal", "inductor", "electrolytic"):
+135:        pw = max(6, 0.26 * W) if k in ("resistor", "capacitor", "diode", "led") else 0.2 * W
+136:        ph = H if k in ("resistor", "capacitor", "diode", "led") else 0.5 * H
+189:        if p.kind == "header":
+200:    if p.kind == "electrolytic":
+240:    k = p.kind
+259:    elif k == "led":
+470:    """The board held small in a busy photo: a paper bag, a tiled floor, a hand
+101
+3:  train boards  100..139, easy / line / redraw           fits the weights
+4:  dev boards    500..539, easy / line / redraw / harsh   looked at while designing
+5:  test boards   900..959, easy / line / redraw / harsh   run once, at the end
+28:SPLITS = {"train": (range(100, 140), ("easy", "line", "redraw")),
+29:          "dev": (range(500, 540), ("easy", "line", "redraw", "harsh")),
+30:         "test": (range(900, 960), ("easy", "line", "redraw", "harsh"))}
+74:    seed, levels = args
+76:    b = synth.make_board(seed)
+77:    r = np.random.default_rng(seed + 9999)
+78:    ref_photo, _ = synth.capture(synth.render(b), synth.Shot(noise=2, jpeg=93), seed)
+```
+
+</details>
+
+**AI used mcp__ccd_turn__wrap_up** 
+
+```
+{
+ "recap": "I've paused the parts menu to answer your question; nothing has changed in the code. The AI already handles every photo after the first, from other angles too. Naming parts on its own would need a trained part recogniser, which the app doesn't have yet.",
+ "ask": "Train the app to name parts by type, or finish the parts menu?",
+ "actions": [
+  {
+   "label": "Train part types"
+  },
+  {
+   "label": "Finish the parts menu"
+  }
+ ],
+ "blocked": true
+}
+```
+
+<details><summary>result</summary>
+
+```
+Shown in the next-step box. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box asks your question, so do not ask it again.
+```
+
+</details>
+
+### AI (2026-11-29 13:08 UTC)
+
+I stopped building the parts menu to answer this, since it changes what's worth building. Nothing in the code has changed.
+
+**You're doing the setup. The AI does the checking.**
+
+- **Your part, once per board design:** one photo of a good board, then **Find all parts** (or name the parts yourself).
+- **The AI's part, every photo after that:** you can take photos from a different angle, distance or light, of the same board or another copy of that design.
+  - **Lining up:** it matches thousands of small details between the new photo and the good one, then straightens the new photo to fit. That's how your part names carry over to the new photo.
+  - **Judging:** for each part it decides in place, missing, or not sure. That decision comes from a model trained on generated board photos.
+  - **Results:** on 60 boards it had never seen (480 photos), 90.8% were exactly right and 0.4% had a wrong answer.
+
+So "regardless of camera angle" is already true for checking. The limit: it was tested on drawn boards with moderate tilt, not on real photos at steep angles.
+
+**Why it can't name parts by itself.** To say "this is the ATmega328P", a model has to have seen many labelled photos of that part. Two things stop that here:
+- We have no labelled real photos of these boards. Downloading a photo set or a ready-trained vision model was never approved.
+- The task asks for one reference photo, fully offline. That good photo *is* the training example.
+
+Factory inspection machines work the same way. They get each part's name and position from the board's design files, and the vision system only compares.
+
+For the interview: it learns each board from one example photo. Naming parts it has never seen would need a large set of labelled photos of every board.
+
+**What I can build so it does more on its own:**
+
+- **Train a part-type recogniser (my pick).** The board generator already draws 13 kinds of part (resistor, capacitor, diode, LED, chip, connector and so on), and it knows which is which. I'd train a model on those, so Find all parts names boxes "Resistor 1", "Chip 2", "LED 3" instead of "Part 1". No download is needed, and I'd measure accuracy on boards it hasn't seen.
+  - **The catch:** it learns from drawings, so on a real Arduino some guesses will be wrong, and I can't say how often until it's tried on a real photo.
+  - **The safety net:** a wrong name is only a label. You can rename it, and missing-part detection doesn't depend on it.
+- **Finish the parts menu.** You'd pick names like "ATmega328P" from a list for each board, but you'd still click every part.
+
+A ready-trained vision model would guess part types better on real photos. It would mean a large download that you'd have to approve, and it would run slower on your friend's laptop.
+
+## Me (2026-11-29 13:08 UTC)
+
+> Train part types
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "items": [
+  {
+   "content": "Read how the generator draws each part type",
+   "status": "in_progress"
+  },
+  {
+   "content": "Build training crops and fit the part-type model",
+   "status": "pending"
+  },
+  {
+   "content": "Measure it on boards it never saw",
+   "status": "pending"
+  },
+  {
+   "content": "Name found parts by type in the app",
+   "status": "pending"
+  },
+  {
+   "content": "Add tests and try it in the browser",
+   "status": "pending"
+  },
+  {
+   "content": "Update docs and chat export, commit and push",
+   "status": "pending"
+  }
+ ],
+ "scope": "continuation"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Plan shown (6 steps).
+```
+
+</details>
+
+**AI used Bash** Read the board generator's part types and the requirements
+
+```
+sed -n 1,130p bench/synth.py; cat requirements*.txt; wc -l bench/synth.py boardcheck/suggest.py
+```
+
+<details><summary>result</summary>
+
+```
+"""Draws practice circuit boards with known ground truth.
+
+Nothing in the app imports this file. It exists because the brief gives no
+data: each board is built from a seed, any part can be left off, and the
+empty footprint (pads, solder, silkscreen outline) shows where it was.
+
+`render()` is the board itself. `capture()` is the camera, the light, and
+optionally the drift an AI image editor adds when it redraws a photo.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import cv2
+import numpy as np
+
+SS = 2  # supersampling: draw at 2x, shrink at the end
+
+# (solder mask BGR, silkscreen BGR). Deliberately includes awkward ones:
+# black parts on a black board, white silkscreen on a white board.
+MASKS = {
+    "green": ((62, 104, 28), (228, 234, 232)),
+    "darkgreen": ((38, 62, 18), (214, 220, 218)),
+    "blue": ((128, 62, 18), (232, 232, 228)),
+    "red": ((34, 30, 150), (230, 232, 235)),
+    "black": ((34, 32, 30), (205, 208, 206)),
+    "white": ((222, 226, 226), (60, 58, 56)),
+    "purple": ((96, 34, 74), (226, 228, 228)),
+}
+
+
+@dataclass
+class Part:
+    name: str
+    kind: str
+    x: int  # box of the body plus leads, in final pixels
+    y: int
+    w: int
+    h: int
+    vertical: bool = False
+    style: int = 0
+
+    @property
+    def box(self):
+        return (self.x, self.y, self.w, self.h)
+
+
+@dataclass
+class Board:
+    seed: int
+    w: int
+    h: int
+    mask: str
+    parts: list = field(default_factory=list)
+
+
+SIZES = {  # kind: (w, h) ranges in final pixels, horizontal orientation
+    "resistor": ((30, 46), (15, 22)),
+    "capacitor": ((28, 44), (16, 24)),
+    "diode": ((40, 54), (20, 27)),
+    "led": ((32, 44), (20, 27)),
+    "soic": ((84, 124), (72, 92)),
+    "qfp": ((120, 170), (120, 170)),
+    "electrolytic": ((66, 104), (66, 104)),
+    "inductor": ((62, 92), (62, 92)),
+    "crystal": ((96, 120), (36, 46)),
+    "header": ((130, 250), (30, 38)),
+    "usb": ((110, 140), (84, 104)),
+    "button": ((62, 78), (62, 78)),
+    "sot": ((44, 54), (42, 52)),
+}
+PREFIX = {
+    "resistor": "R", "capacitor": "C", "diode": "D", "led": "LED", "soic": "U",
+    "qfp": "U", "electrolytic": "C", "inductor": "L", "crystal": "Y",
+    "header": "J", "usb": "J", "button": "SW", "sot": "Q",
+}
+
+
+def make_board(seed: int, w: int = 1280, h: int = 960, mask: str | None = None,
+               density: float | None = None) -> Board:
+    r = np.random.default_rng(seed)
+    board = Board(seed, w, h, mask or str(r.choice(list(MASKS))))
+    wanted = int((density or r.uniform(0.5, 1.0)) * 30)
+    big = [k for k in ("qfp", "usb", "header", "soic", "electrolytic", "inductor",
+                       "crystal", "button")]
+    small = ["resistor", "capacitor", "diode", "led", "sot"]
+    kinds = list(r.choice(big, size=max(4, wanted // 3))) + list(
+        r.choice(small, size=wanted - wanted // 3, p=[.36, .34, .1, .1, .1]))
+    counts: dict[str, int] = {}
+    edge, gap = 60, 12
+    for kind in kinds:
+        (w0, w1), (h0, h1) = SIZES[kind]
+        pw, ph = int(r.integers(w0, w1)), int(r.integers(h0, h1))
+        if kind in ("qfp", "electrolytic", "inductor", "button"):
+            ph = pw
+        vert = bool(r.random() < 0.4)
+        bw, bh = (ph, pw) if vert else (pw, ph)
+        for _ in range(60):
+            x = int(r.integers(edge, w - edge - bw))
+            y = int(r.integers(edge, h - edge - bh))
+            if all(x + bw + gap < q.x or q.x + q.w + gap < x or
+                   y + bh + gap < q.y or q.y + q.h + gap < y for q in boa
+[... 1366 more characters cut]
+```
+
+</details>
+
+**AI used Bash** List generator functions and the find-parts code path
+
+```
+sed -n 330,498p bench/synth.py | grep -n -E "^def |^class |^LEVELS|^@dataclass|Shot\(" ; grep -n -E "^def |^class |^LEVELS|Shot\(" bench/synth.py; echo ---; sed -n 1,40p boardcheck/suggest.py; grep -n -E "^def |return" boardcheck/suggest.py; echo ---; grep -n -B2 -A12 "def find_all" boardcheck/server.py
+```
+
+<details><summary>result</summary>
+
+```
+31:def render(board: Board, missing=(), text_seed: int | None = None, wiped=()) -> np.ndarray:
+54:@dataclass
+55:class Shot:
+73:LEVELS = {
+74:    "easy": Shot(shift=1, rotate=.1, gain=.04, noise=2, jpeg=92),
+75:    "line": Shot(shift=6, rotate=.6, scale=.006, tilt=2, gain=.12, gamma=.08, tint=.04,
+77:    "harsh": Shot(shift=16, rotate=1.8, scale=.015, tilt=6, gain=.28, gamma=.2, tint=.1,
+79:    "redraw": Shot(shift=4, rotate=.3, scale=.004, tilt=1.5, gain=.1, gamma=.08, tint=.06,
+84:def capture(img: np.ndarray, s: Shot, seed: int):
+140:def in_clutter(img: np.ndarray, seed: int, scale: float = .45):
+33:class Part:
+49:class Board:
+79:def make_board(seed: int, w: int = 1280, h: int = 960, mask: str | None = None,
+113:def _c(v):
+117:def _rect(img, x0, y0, x1, y1, col, radius=0):
+130:def _pads(p: Part):
+173:def _local(img, p: Part):
+184:def _footprint(img, p: Part, silk, r):
+207:def _shadow(img, p: Part, strength=.42, grow=5):
+219:def _mark(img, p: Part, text, scale, col):
+236:def _part(img, p: Part, r, text_r):
+327:def _base(board: Board):
+360:def render(board: Board, missing=(), text_seed: int | None = None, wiped=()) -> np.ndarray:
+384:class Shot:
+402:LEVELS = {
+403:    "easy": Shot(shift=1, rotate=.1, gain=.04, noise=2, jpeg=92),
+404:    "line": Shot(shift=6, rotate=.6, scale=.006, tilt=2, gain=.12, gamma=.08, tint=.04,
+406:    "harsh": Shot(shift=16, rotate=1.8, scale=.015, tilt=6, gain=.28, gamma=.2, tint=.1,
+408:    "redraw": Shot(shift=4, rotate=.3, scale=.004, tilt=1.5, gain=.1, gamma=.08, tint=.06,
+413:def capture(img: np.ndarray, s: Shot, seed: int):
+469:def in_clutter(img: np.ndarray, seed: int, scale: float = .45):
+---
+"""One click on a part -> a box around it.
+
+Several simple segmentations each propose a box; the one whose four sides sit
+on the strongest edges wins. The user can always drag the box afterwards, so
+this only has to be a good first guess.
+"""
+from __future__ import annotations
+
+import cv2
+import numpy as np
+
+from .imaging import fit_long, gradients, to_gray, to_lab
+
+LONG = 1000
+
+
+def _component_box(mask, x, y, reach=4):
+    """Bounding box of the blob under (x, y), or within `reach` px of it."""
+    n, lbl, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    h, w = mask.shape
+    x0, x1, y0, y1 = max(0, x - reach), min(w, x + reach + 1), max(0, y - reach), min(h, y + reach + 1)
+    near = lbl[y0:y1, x0:x1]
+    near = near[near > 0]
+    if near.size == 0:
+        return None
+    i = int(np.bincount(near).argmax())
+    bx, by, bw, bh, area = stats[i]
+    return int(bx), int(by), int(bw), int(bh), area / max(1, bw * bh)
+
+
+def _edge_support(mag, box):
+    """Weakest-side-aware average edge strength along the rectangle."""
+    H, W = mag.shape
+    x, y, w, h = box
+    t = 2
+    def strip(y0, y1, x0, x1):
+        s = mag[max(0, y0):min(H, y1), max(0, x0):min(W, x1)]
+        return s if s.size else np.zeros((1, 1), np.float32)
+    sides = [strip(y - t, y + t + 1, x, x + w).max(0).mean(), strip(y + h - t - 1, y + h + t, x, x + w).max(0).mean(),
+             strip(y, y + h, x - t, x + t + 1).max(1).mean(), strip(y, y + h, x + w - t - 1, x + w + t).max(1).mean()]
+17:def _component_box(mask, x, y, reach=4):
+25:        return None
+28:    return int(bx), int(by), int(bw), int(bh), area / max(1, bw * bh)
+31:def _edge_support(mag, box):
+38:        return s if s.size else np.zeros((1, 1), np.float32)
+41:    return .6 * float(np.mean(sides)) + .4 * float(np.min(sides))
+44:def suggest_box(img: np.n
+[... 445 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Read the find and suggest routes and the part drawing code
+
+```
+grep -n -A14 '/find"' boardcheck/server.py; grep -n -A10 '/suggest"' boardcheck/server.py; sed -n 236,330p bench/synth.py
+```
+
+<details><summary>result</summary>
+
+```
+179:    @app.post("/api/boards/{bid}/find")
+180-    def find(bid: str):
+181-        """Every part the app can see, except those already named."""
+182-        b = store.board(bid)
+183-        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
+184-        boxes = find_parts(img, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])
+185-        return {"boxes": [dict(zip("xywh", map(float, box))) for box in boxes]}
+186-
+187-    # -- checks
+188-    @app.get("/api/boards/{bid}/checks")
+189-    def checks(bid: str):
+190-        return store.checks(bid)
+191-
+192-    @app.post("/api/boards/{bid}/checks")
+193-    async def add_check(bid: str, photo: UploadFile = File(...)):
+172:    @app.post("/api/boards/{bid}/suggest")
+173-    def suggest(bid: str, at: Point):
+174-        b = store.board(bid)
+175-        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
+176-        box = suggest_box(img, at.x, at.y, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])
+177-        return {"box": None if box is None else dict(zip("xywh", map(float, box)))}
+178-
+179-    @app.post("/api/boards/{bid}/find")
+180-    def find(bid: str):
+181-        """Every part the app can see, except those already named."""
+182-        b = store.board(bid)
+def _part(img, p: Part, r, text_r):
+    """Draw one fitted part over its footprint."""
+    to, rect = _local(img, p)
+    W, H = (p.h, p.w) if p.vertical else (p.w, p.h)
+    k = p.kind
+    _shadow(img, p, .5 if k in ("electrolytic", "usb", "header", "inductor") else .34,
+            9 if k in ("electrolytic", "usb") else 4)
+    tin = np.array([176, 186, 190]) + r.normal(0, 5, 3)
+    blk = np.array([36, 35, 34]) + r.normal(0, 4)
+    code = lambda n: "".join(text_r.choice(list("0123456789ABCDEFKLMNRSTX"), n))
+    if k == "resistor":
+        rect(0, 0, W, H, tin, 1)
+        rect(W * .2, 0, W * .6, H, blk, 0)
+        _mark(img, p, code(3), .26, (214, 216, 214))
+    elif k == "capacitor":
+        rect(0, 0, W, H, tin, 1)
+        tan = np.array([(96, 140, 176), (70, 112, 150), (120, 150, 170), (150, 160, 168)][p.style]) + r.normal(0, 5, 3)
+        rect(W * .22, 0, W * .56, H, tan, 1)
+        rect(W * .26, H * .12, W * .48, H * .2, tan + 24, 1)
+    elif k == "diode":
+        rect(0, H * .25, W, H * .5, tin, 1)
+        rect(W * .14, 0, W * .72, H, blk, 1)
+        rect(W * .18, 0, W * .1, H, (190, 192, 192), 0)
+    elif k == "led":
+        rect(0, H * .1, W, H * .8, tin, 1)
+        rect(W * .16, 0, W * .68, H, (216, 226, 228), 2)
+        lens = [(90, 210, 240), (80, 90, 235), (110, 220, 120), (240, 190, 120)][p.style]
+        c = to(W / 2, H / 2)
+        cv2.circle(img, (int(c[0]), int(c[1])), int(H * .3 * SS), _c(lens), -1, cv2.LINE_AA)
+        cv2.circle(img, (int(c[0] - 2 * SS), int(c[1] - 2 * SS)), int(H * .1 * SS), (250, 252, 252), -1, cv2.LINE_AA)
+    elif k in ("soic", "qfp", "sot"):
+        for (x, y, w, h) in _pads(p):
+            rect(x, y, w, h, tin, .5)
+            rect(x, y, w, h * .35, tin + 30, .5)
+        if k == "soic":
+            bx = (0, H * .13, W, H * .74)
+        elif k == "qfp":
+            bx = (W * .07, H * .07, W * .86, H * .86)
+        else:
+            bx = (0, H * .2, W, H * .6)
+        rect(*bx, blk, 2)
+        rect(bx[0] + 2, bx[1] + 2, bx[2] - 4, bx[3] * .07, blk + 26, 1)
+        if k != "sot":
+            c = to(bx[0] + 10, bx[1] + bx[3] - 10)
+            cv2.circle(img, (int(c[0]), int(c[1])), int(3.2 * SS), _c(blk + 30), -1, cv2.LINE_AA)
+            _mark(img, p, code(7), .36 i
+[... 2793 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Read the find-parts code and look for the earlier real photo
+
+```
+sed -n 129,257p boardcheck/suggest.py; sed -n 1,30p boardcheck/imaging.py | grep -n "def " ; ls /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/scratchpad 2>/dev/null | head -30
+```
+
+<details><summary>result</summary>
+
+```
+def _overlaps(a, b, share=.3):
+    """True if a and b share more than `share` of the smaller one."""
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    ix = min(ax + aw, bx + bw) - max(ax, bx)
+    iy = min(ay + ah, by + bh) - max(ay, by)
+    return ix > 0 and iy > 0 and ix * iy > share * min(aw * ah, bw * bh)
+
+
+def _find_board(lab):
+    """(board colour, board area) in a photo that may show a lot besides the board.
+
+    Each of the photo's main colours is tried as the board's. Its biggest region
+    is filled in, and the holes left inside it are counted: a board is the one
+    thing in the photo with many part-sized things sitting inside it. A paper
+    bag, a hand or a tiled floor has few.
+    """
+    h, w = lab.shape[:2]
+    px = lab.reshape(-1, 3)
+    pick = np.random.default_rng(0).choice(len(px), min(12000, len(px)), replace=False)
+    cv2.setRNGSeed(1)
+    _, lbl, centres = cv2.kmeans(px[pick].astype(np.float32), 6, None,
+                                 (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_MAX_ITER, 20, .5), 3, cv2.KMEANS_PP_CENTERS)
+    share = np.bincount(lbl.ravel(), minlength=6) / len(pick)
+    best = (-1.0, centres[share.argmax()], np.ones((h, w), np.uint8))
+    for c, sh in zip(centres, share):
+        if sh < .04:
+            continue
+        m = cv2.morphologyEx((np.linalg.norm(lab - c, axis=2) < 16).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+        n, comp, stats, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+        if n < 2:
+            continue
+        i = 1 + int(stats[1:, cv2.CC_STAT_AREA].argmax())
+        region = (comp == i).astype(np.uint8)
+        # Cut off thin things joined to it, such as a cable plugged into the board.
+        # The core survives an opening; the cable does not. The board's own thin
+        # margins, right next to the core, are kept.
+        solid = np.zeros((h, w), np.uint8)
+        cs, _ = cv2.findContours(region, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(solid, cs, -1, 1, -1)
+        k = max(9, int(.04 * min(h, w))) | 1
+        core = cv2.morphologyEx(solid, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+        n2, comp2, stats2, _ = cv2.connectedComponentsWithStats(core, connectivity=8)
+        if n2 < 2:
+            continue
+        core = (comp2 == 1 + int(stats2[1:, cv2.CC_STAT_AREA].argmax())).astype(np.uint8)
+        solid &= cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+        region &= solid
+        cs, _ = cv2.findContours(solid, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        hull = np.zeros((h, w), np.uint8)
+        cv2.drawContours(hull, [cv2.convexHull(np.vstack(cs))], -1, 1, -1)
+        size = int(hull.sum())
+        if size < .03 * h * w:
+            continue
+        holes = cv2.morphologyEx(hull & (1 - region), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        k, _, hs, _ = cv2.connectedComponentsWithStats(holes, connectivity=8)
+        a = hs[1:, cv2.CC_STAT_AREA]
+        parts = int(((a >= 40) & (a <= .05 * size)).sum())
+        # A board is mostly board, and its parts sit close together. A floor's
+        # outline takes in half the photo, so its few gaps are far apart.
+        score = parts * (region.sum() / size) / np.sqrt(size / (h * w))
+        if score > best[0]:
+            best = (score, c, hull)
+    return best[1], best[2]
+
+
+def find_parts(img: np.ndarray, taken=()):
+    """Boxes around every part on a good board, in reading order, in img pixels.
+
+[... 3406 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Read the dataset builder layout and ignored folders
+
+```
+cat .gitignore; sed -n 1,101p bench/dataset.py | sed -n 1,60p; ls bench; ls .venv/bin/python* 2>/dev/null; find /private/tmp/claude-501 -maxdepth 4 \( -name "*.png" -o -name "*.jpg" \) -newer README.md 2>/dev/null | head
+```
+
+<details><summary>result</summary>
+
+```
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# boards and photos the user adds at runtime
+data/
+# generated benchmark images (recreated by bench/make_dataset.py)
+bench/out/
+# the assignment brief belongs to the company, not to this repo
+Task-B-PCB-Missing-Component.pdf
+Message-for-candidates.txt
+# offline bundles (tools/bundle.py)
+dist/
+wheels/
+"""Builds the benchmark: photos with known answers, and the scores of every method.
+
+  train boards  100..139, easy / line / redraw           fits the weights
+  dev boards    500..539, easy / line / redraw / harsh   looked at while designing
+  test boards   900..959, easy / line / redraw / harsh   run once, at the end
+
+No board is in two splits. "harsh" is never seen while fitting. Boxes are drawn with
+human sloppiness and only some parts are named, as a real user would.
+"""
+from __future__ import annotations
+
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import cv2
+import numpy as np
+from skimage.metrics import structural_similarity
+
+from bench import synth
+from boardcheck import evidence as ev
+from boardcheck.align import align
+from boardcheck.imaging import fit_long, to_gray
+from bench.dropped_light import match_light
+from boardcheck.pipeline import WORK_LONG, Reference, features_for
+
+OUT = Path(__file__).parent / "out"
+SPLITS = {"train": (range(100, 140), ("easy", "line", "redraw")),
+          "dev": (range(500, 540), ("easy", "line", "redraw", "harsh")),
+         "test": (range(900, 960), ("easy", "line", "redraw", "harsh"))}
+
+
+def sloppy(p, r):
+    j = lambda n: r.uniform(-.06, .10) * n
+    x0, y0, x1, y1 = p.x - j(p.w), p.y - j(p.h), p.x + p.w + j(p.w), p.y + p.h + j(p.h)
+    return dict(id=p.name, name=p.name, x=x0, y=y0, w=x1 - x0, h=y1 - y0)
+
+
+def baselines(R: Reference, photo):
+    """Simpler methods, scored on the same boxes. Higher = more likely missing."""
+    test = fit_long(photo, WORK_LONG)
+    raw = cv2.resize(test, (R.work.shape[1], R.work.shape[0]))
+    al = align(R.work, test, R.boxes).warped
+    rg, gg, ag = to_gray(R.work), to_gray(raw), to_gray(al)
+    ssim = structural_similarity(rg, ag, full=True)[1]
+    out = []
+    for b in R.boxes:
+        x0, y0, x1, y1 = ev.clip_box(b, rg.shape)
+        s = (slice(y0, y1), slice(x0, x1))
+        reach = 8
+        area = ag[max(0, y0 - reach):y1 + reach, max(0, x0 - reach):x1 + reach]
+        ncc = cv2.matchTemplate(area, rg[s], cv2.TM_CCOEFF_NORMED).max() if rg[s].std() > 1 else 0
+        out.append([cv2.absdiff(rg, gg)[s].mean(), cv2.absdiff(rg, ag)[s].mean(),
+                    1 - ssim[s].mean(), 1 - ncc])
+    return out
+
+
+def ablations(R: Reference, photo):
+    """The full measurement set with one stage changed."""
+    test = fit_long(photo, WORK_LONG)
+RESULTS-dev.md
+RESULTS.md
+__init__.py
+__pycache__
+core_vote.patch
+dark_boards.py
+dataset.py
+dropped_light.py
+find_eval.py
+fit.py
+make_practice.py
+make_samples.py
+out
+synth.py
+.venv/bin/python
+.venv/bin/python3
+.venv/bin/python3.12
+```
+
+</details>
+
+### AI (2026-11-29 13:10 UTC)
+
+I've read how the generator draws its 13 part types. Next I'm writing the part-type recogniser: measurements of each box, a small neural network, and a training script.
+
+**AI used Write** ~/Desktop/PCB/boardcheck/kinds.py
+
+```
+"""What kind of part is in a box: a resistor, a chip, an LED, ...
+
+Find all parts gives boxes; this names each one by its kind ("Resistor 3",
+"Chip 1") so that the user does not have to. It is a small neural network (one
+hidden layer) over measurements of the box: its shape, its size next to the
+other parts on the board, the edges inside it, and its colours next to the
+board's. The weights live in kinds.json, written by bench/fit_kinds.py.
+
+It learned from drawn boards only (bench/synth.py), so on a real board it
+will sometimes be wrong. When it is not sure, or thinks the box is not a part
+at all, it gives no name and the box stays "Part n".
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from .imaging import fit_long, to_lab
+
+_FILE = Path(__file__).with_name("kinds.json")
+# The classes the network tells apart, and the name the user sees for each.
+KINDS = ("resistor", "capacitor", "diode", "led", "soic", "qfp", "electrolytic", "inductor",
+         "crystal", "header", "usb", "button", "sot", "none")
+SHOWN = {"resistor": "Resistor", "capacitor": "Capacitor", "diode": "Diode", "led": "LED",
+         "soic": "Chip", "qfp": "Chip", "electrolytic": "Capacitor", "inductor": "Inductor",
+         "crystal": "Crystal", "header": "Header", "usb": "Socket", "button": "Button",
+         "sot": "Transistor", "none": None}
+SIDE = 24
+_HOG = cv2.HOGDescriptor((SIDE, SIDE), (12, 12), (6, 6), (6, 6), 9)
+
+
+def board_colour(img: np.ndarray) -> np.ndarray:
+    """The board's colour (Lab), found the same way Find all parts finds the board."""
+    from .suggest import _find_board  # suggest imports nothing from here
+    small = fit_long(img, 1000) if max(img.shape[:2]) > 1000 else img
+    return np.asarray(_find_board(to_lab(cv2.bilateralFilter(small, 7, 30, 5)))[0], np.float32)
+
+
+def _look(crop_lab: np.ndarray, board: np.ndarray) -> np.ndarray:
+    """Edges and colours of one crop, the long side already horizontal."""
+    L = crop_lab[..., 0]
+    gray = np.clip(L * 2.55, 0, 255).astype(np.uint8)
+    flips = (gray, gray[::-1], gray[:, ::-1], gray[::-1, ::-1])  # a part can sit either way round
+    hog = np.mean([_HOG.compute(g).ravel() for g in flips], axis=0)
+    d = np.linalg.norm(crop_lab - board, axis=2)
+    chroma = np.hypot(crop_lab[..., 1], crop_lab[..., 2])
+    sat = chroma > 18
+    hue = crop_lab[..., 1:][sat].mean(0) / 40 if sat.any() else np.zeros(2)
+    centre = d[SIDE // 4:-SIDE // 4, SIDE // 4:-SIDE // 4]
+    rows = np.sort(L.mean(1).reshape(4, -1).mean(1))  # light/dark bands across the part
+    cols = np.sort(L.mean(0).reshape(4, -1).mean(1))
+    colour = np.array([L.mean() / 100, L.std() / 50, (L - board[0]).mean() / 50,
+                       (d < 16).mean(), (d > 40).mean(), centre.mean() / 60, (L > 70).mean(), (L < 22).mean(),
+                       sat.mean(), chroma.mean() / 40, *hue, *(rows / 100), *(cols / 100)], np.float32)
+    return np.concatenate([hog, colour])
+
+
+def features(img_lab: np.ndarray, box, board: np.ndarray, typical: float) -> np.ndarray:
+    """All measurements of one box. `typical` is the median side of the parts on this board."""
+    H, W = img_lab.shape[:2]
+    x, y, w, h = box
+    x0, y0 = int(max(0, np.floor(x))), int(max(0, np.floor(y)))
+    x1, y1 = int(min(W, np.ceil(x + w))), int(min(H, np.ceil(y + h)))
+    crop = img_lab[y0:max(y1, y0 + 1), x0:max(x1, x0 + 1)]
+    if crop.shape[0] > crop.shape[1]:
+        crop = crop.transpose(1, 0, 2)
+    crop = cv
+[... 2546 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+File created successfully at: ~/Desktop/PCB/boardcheck/kinds.py (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+**AI used Bash** Check the colour conversion range and camera functions
+
+```
+grep -n -A8 "def to_lab\|def fit_long" boardcheck/imaging.py; sed -n 405,498p bench/synth.py
+```
+
+<details><summary>result</summary>
+
+```
+58:def fit_long(img: np.ndarray, long_side: int) -> np.ndarray:
+59-    """Resize, up or down, so the long side is exactly long_side."""
+60-    h, w = img.shape[:2]
+61-    s = long_side / max(h, w)
+62-    size = (max(1, round(w * s)), max(1, round(h * s)))
+63-    return cv2.resize(img, size, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+64-
+65-
+66-def to_gray(img: np.ndarray) -> np.ndarray:
+--
+70:def to_lab(img: np.ndarray) -> np.ndarray:
+71-    """Float CIELAB: L in 0..100, a and b roughly -127..127."""
+72-    f = np.clip(img.astype(np.float32) / 255.0, 0, 1)
+73-    return cv2.cvtColor(f, cv2.COLOR_BGR2LAB)
+74-
+75-
+76-def gradients(gray: np.ndarray, sigma: float = 1.0):
+77-    g = cv2.GaussianBlur(gray.astype(np.float32), (0, 0), sigma)
+78-    return cv2.Scharr(g, cv2.CV_32F, 1, 0) / 16, cv2.Scharr(g, cv2.CV_32F, 0, 1) / 16
+                 gradient=.12, noise=4, blur=.5, jpeg=85),
+    "harsh": Shot(shift=16, rotate=1.8, scale=.015, tilt=6, gain=.28, gamma=.2, tint=.1,
+                  gradient=.3, shadow=.35, glare=.5, noise=8, blur=1.1, jpeg=65),
+    "redraw": Shot(shift=4, rotate=.3, scale=.004, tilt=1.5, gain=.1, gamma=.08, tint=.06,
+                   gradient=.08, noise=3, blur=.4, jpeg=85, redraw=1.0),
+}
+
+
+def capture(img: np.ndarray, s: Shot, seed: int):
+    """Photograph `img`. Returns (photo, H) where H maps board px to photo px."""
+    r = np.random.default_rng(seed)
+    h, w = img.shape[:2]
+    u = lambda a: r.uniform(-a, a) if a else 0.0
+    out = img.copy()
+    if s.redraw:
+        amp, cell = 2.6 * s.redraw, 90
+        gh, gw = h // cell + 3, w // cell + 3
+        dx = cv2.resize(r.normal(0, amp * .6, (gh, gw)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+        dy = cv2.resize(r.normal(0, amp * .6, (gh, gw)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        out = cv2.remap(out, xx + dx, yy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        out = cv2.bilateralFilter(out, 7, 34, 4)
+        col = cv2.resize(r.normal(0, 5 * s.redraw, (h // 60, w // 60, 3)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+        out = np.clip(out.astype(np.float32) + col, 0, 255).astype(np.uint8)
+        sharp = cv2.GaussianBlur(out, (0, 0), 1.6)
+        out = cv2.addWeighted(out, 1.35, sharp, -.35, 0)
+    a, sc = np.deg2rad(u(s.rotate)), 1 + u(s.scale)
+    c, d = np.cos(a) * sc, np.sin(a) * sc
+    cx, cy = w / 2, h / 2
+    M = np.array([[c, -d, cx - c * cx + d * cy + u(s.shift)],
+                  [d, c, cy - d * cx - c * cy + u(s.shift)], [0, 0, 1]])
+    H = M
+    if s.tilt:
+        src = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
+        H = cv2.getPerspectiveTransform(src, src + r.uniform(-s.tilt, s.tilt, (4, 2)).astype(np.float32)) @ M
+    out = cv2.warpPerspective(out, H, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    f = out.astype(np.float32) / 255
+    if s.gamma:
+        f = np.power(f, 1 + u(s.gamma))
+    f *= 1 + u(s.gain)
+    if s.tint:
+        f *= 1 + r.uniform(-s.tint, s.tint, 3).astype(np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    if s.gradient:
+        th = r.uniform(0, 2 * np.pi)
+        g = ((xx / w - .5) * np.cos(th) + (yy / h - .5) * np.sin(th)) * 2
+        f *= (1 + s.gradient * r.uniform(.4, 1) * g)[..., None]
+    if s.shadow and r.random() < .7:
+        th, off = r.uniform(0, 2 * np.pi), r.uniform(-.25, .25)
+        g = (xx / w - .5) * np.cos(th) + (
+[... 2605 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Check which board seeds are already used elsewhere
+
+```
+grep -n -E "make_board\(|range\(|seed" bench/make_practice.py bench/make_samples.py | head; grep -rn "make_board(" tests | head
+```
+
+<details><summary>result</summary>
+
+```
+bench/make_practice.py:24:def make(colour: str, seed: int) -> dict:
+bench/make_practice.py:27:    b = synth.make_board(seed, mask=colour, density=1.0)
+bench/make_practice.py:31:    r = np.random.default_rng(seed)
+bench/make_practice.py:46:        img, _ = synth.capture(synth.render(b, gone, wiped=wiped), shot, seed * 100 + s)
+bench/make_practice.py:50:    other = synth.make_board(seed + 100, mask=colour, density=1.0)
+bench/make_practice.py:51:    img, _ = synth.capture(synth.render(other), synth.LEVELS["line"], seed * 100 + 77)
+bench/make_practice.py:64:    for colour, seed in BOARDS:
+bench/make_practice.py:65:        info = make(colour, seed)
+bench/make_samples.py:10:b = synth.make_board(8, mask="green", density=1.0)
+bench/make_samples.py:20:for name, (gone, wiped, shot, seed) in shots.items():
+tests/test_server.py:35:        cls.board = synth.make_board(77, mask="blue")
+tests/test_engine.py:26:        cls.board = synth.make_board(42, mask="green", density=.9)
+tests/test_engine.py:137:        other = synth.render(synth.make_board(4242, mask="green"))
+tests/test_engine.py:169:            b = synth.make_board(seed)
+tests/test_engine.py:194:            b = synth.make_board(seed, mask=mask)
+tests/test_engine.py:205:        b = synth.make_board(815, mask="green")
+tests/test_engine.py:215:            b = synth.make_board(seed, mask=mask)
+tests/test_engine.py:224:        found = find_parts(synth.render(synth.make_board(816, mask="blue")))
+tests/test_engine.py:229:        b = synth.make_board(817, mask="red", density=.9)
+tests/test_engine.py:248:            b = synth.make_board(seed)
+```
+
+</details>
+
+**AI used Write** ~/Desktop/PCB/bench/fit_kinds.py
+
+```
+"""Teach boardcheck/kinds.py what each kind of part looks like.
+
+  train boards  2000..2199   the network learns from these
+  dev boards    500..539     picks how sure it must be before it names a part
+
+Each board is photographed four ways (easy, line, harsh, redraw light and
+camera) and once held small in a busy photo. Every box Find all parts draws is
+a sample: the kind of the part under it, or "none" when no part is there. The
+true boxes, drawn a little sloppily, are samples too, so kinds that Find all
+parts misses are still learned. Writes boardcheck/kinds.json.
+
+    python -m bench.fit_kinds
+"""
+from __future__ import annotations
+
+import json
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from bench import synth
+from boardcheck import kinds as K
+from boardcheck.imaging import to_lab
+from boardcheck.suggest import find_parts
+
+TRAIN, DEV = range(2000, 2200), range(500, 540)
+OUT = Path(K.__file__).with_name("kinds.json")
+
+
+def iou(a, b):
+    ix = max(0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])) * max(0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
+    return ix / (a[2] * a[3] + b[2] * b[3] - ix + 1e-9)
+
+
+def moved(box, M):
+    """A board box after the camera moved it (M is 3x3 or 2x3)."""
+    x, y, w, h = box
+    pts = np.float32([[[x, y], [x + w, y], [x + w, y + h], [x, y + h]]])
+    q = (cv2.perspectiveTransform(pts, M) if M.shape == (3, 3) else cv2.transform(pts, M))[0]
+    return (q[:, 0].min(), q[:, 1].min(), q[:, 0].ptp(), q[:, 1].ptp())
+
+
+def photos(seed):
+    """(photo, [(true box, kind)]) for one board, five ways."""
+    b = synth.make_board(seed)
+    img = synth.render(b)
+    out = []
+    for i, level in enumerate(("easy", "line", "harsh", "redraw")):
+        ph, M = synth.capture(img, synth.LEVELS[level], seed * 11 + i)
+        out.append((ph, [(moved(p.box, M), p.kind) for p in b.parts]))
+    ph, M = synth.in_clutter(img, seed)
+    out.append((ph, [(moved(p.box, M), p.kind) for p in b.parts]))
+    return out
+
+
+def samples(seed, sloppy=True):
+    """Features and labels from one board. Labels index K.KINDS."""
+    r = np.random.default_rng(seed + 31)
+    X, y, src = [], [], []
+    for ph, truth in photos(seed):
+        found = find_parts(ph)
+        lab, board = to_lab(ph), K.board_colour(ph)
+        typical = K.typical_side(found)
+        for f in found:
+            best = max(truth, key=lambda t: iou(f, t[0]))
+            o = iou(f, best[0])
+            kind = best[1] if o > .5 else "none" if o < .15 else None
+            if kind:
+                X.append(K.features(lab, f, board, typical)); y.append(K.KINDS.index(kind)); src.append(0)
+        if sloppy:
+            for (x, yy, w, h), kind in truth:
+                j = lambda n: r.uniform(-.08, .12) * n
+                box = (x - j(w), yy - j(h), w * (1 + r.uniform(-.1, .2)), h * (1 + r.uniform(-.1, .2)))
+                X.append(K.features(lab, box, board, typical)); y.append(K.KINDS.index(kind)); src.append(1)
+    return np.array(X, np.float32), np.array(y), np.array(src)
+
+
+def gather(seeds, sloppy=True):
+    with ProcessPoolExecutor() as pool:
+        parts = list(pool.map(samples, seeds, [sloppy] * len(seeds)))
+    return (np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts]),
+            np.concatenate([p[2] for p in parts]))
+
+
+def fit(X, y, hidden=64, epochs=60, lr=3e-3, decay=1e-4, seed=0):
+    """One hidden layer, softmax, Adam, classes weighted so rare kinds count."""
+  
+[... 3259 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+File created successfully at: ~/Desktop/PCB/bench/fit_kinds.py (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+**AI used Bash** Fix two script issues and time one training board
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("bench/fit_kinds.py"); t = p.read_text()
+t = t.replace("return (q[:, 0].min(), q[:, 1].min(), q[:, 0].ptp(), q[:, 1].ptp())",
+              "return (q[:, 0].min(), q[:, 1].min(), np.ptp(q[:, 0]), np.ptp(q[:, 1]))")
+old = t[t.index("    d[\"sure\"] = 0.0\n"):t.index("    d[\"sure\"] = round(float(sure), 2)\n")]
+new = '''    d["sure"] = 0.0
+    model = K.KindModel(d)
+    P = model.probabilities(Xd)
+    truth = [K.SHOWN[K.KINDS[t]] for t in yd]
+    # The lowest bar at which, of the boxes given a name, at most 3 in 100 get a wrong one.
+    for sure in np.arange(.4, .96, .05):
+        model.sure = sure
+        named = [(g, t) for (g, _), t in zip(model.names(P), truth) if g]
+        wrong = sum(g != t for g, t in named)
+        if named and wrong / len(named) <= .03:
+            break
+'''
+t = t.replace(old, new)
+p.write_text(t)
+EOF
+grep -n "sd\b\|best_shown" bench/fit_kinds.py; time .venv/bin/python -c "
+import time, numpy as np
+from bench import fit_kinds as F
+t=time.time(); X,y,s = F.samples(2000); print(X.shape, np.bincount(y, minlength=14), round(time.time()-t,1),'s')
+"
+```
+
+<details><summary>result</summary>
+
+```
+Exit code 1
+138:    Xd, yd, sd = gather(DEV, sloppy=False)
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "~/Desktop/PCB/bench/fit_kinds.py", line 24, in <module>
+    from boardcheck import kinds as K
+  File "~/Desktop/PCB/boardcheck/kinds.py", line 32, in <module>
+    _HOG = cv2.HOGDescriptor((SIDE, SIDE), (12, 12), (6, 6), (6, 6), 9)
+           ^^^^^^^^^^^^^^^^^
+AttributeError: module 'cv2' has no attribute 'HOGDescriptor'
+.venv/bin/python -c   0.11s user 0.07s system 34% cpu 0.529 total
+```
+
+</details>
+
+**AI used Bash** Replace OpenCV's removed HOG with a NumPy version and time one board
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/kinds.py"); t = p.read_text()
+t = t.replace('''_HOG = cv2.HOGDescriptor((SIDE, SIDE), (12, 12), (6, 6), (6, 6), 9)
+''', '''CELL, BINS = 6, 9
+_CELL = ((np.arange(SIDE)[:, None] // CELL) * (SIDE // CELL) + np.arange(SIDE)[None, :] // CELL) * BINS
+
+
+def _hog(gray: np.ndarray) -> np.ndarray:
+    """Histograms of edge directions in 6x6 cells, normalised over 2x2 cells (HOG)."""
+    g = gray.astype(np.float32)
+    gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=1), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=1)
+    b = np.minimum((np.mod(np.arctan2(gy, gx), np.pi) / np.pi * BINS).astype(int), BINS - 1)
+    n = SIDE // CELL
+    cells = np.bincount((_CELL + b).ravel(), np.hypot(gx, gy).ravel(), n * n * BINS).reshape(n, n, BINS)
+    out = []
+    for i in range(n - 1):
+        for j in range(n - 1):
+            v = cells[i:i + 2, j:j + 2].ravel()
+            v = np.minimum(v / (np.linalg.norm(v) + 1e-3), .2)
+            out.append(v / (np.linalg.norm(v) + 1e-3))
+    return np.concatenate(out)
+''')
+t = t.replace("hog = np.mean([_HOG.compute(g).ravel() for g in flips], axis=0)", "hog = np.mean([_hog(g) for g in flips], axis=0)")
+p.write_text(t)
+EOF
+time .venv/bin/python -c "
+import time, numpy as np
+from bench import fit_kinds as F
+t=time.time(); X,y,s = F.samples(2000); print(X.shape, np.bincount(y, minlength=14), round(time.time()-t,1),'s')
+"
+```
+
+<details><summary>result</summary>
+
+```
+(223, 348) [54 55 17  0 20  9 29 10  0  0 10  0 10  9] 2.1 s
+.venv/bin/python -c   2.89s user 0.34s system 142% cpu 2.270 total
+```
+
+</details>
+
+### AI (2026-11-29 13:11 UTC)
+
+One board's training data takes 2 seconds, so I'm now training on all 200 boards. That should take a couple of minutes.
+
+**AI used Bash** Train the part-type network on 200 drawn boards
+
+```
+time .venv/bin/python -m bench.fit_kinds 2>&1 | tail -8
+```
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: bc1d57tnj. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bc1d57tnj.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+### AI (2026-11-29 13:12 UTC)
+
+While that trains, I'll write the measuring script and hook it into the app.
+
+**AI used Write** ~/Desktop/PCB/bench/kind_eval.py
+
+```
+"""How well does Find all parts name parts by their kind?
+
+The whole path the app takes: Find all parts boxes a photo of a good board, then
+boardcheck/kinds.py names each box ("Resistor 3") or leaves it "Part n". A box
+belongs to a real part when it overlaps it with IoU > 0.5, and is not a part when
+it overlaps nothing (IoU < 0.15); boxes in between cut a part in half or join two.
+
+Run on the development boards while designing, and once at the end on the test
+boards, which nothing was tuned on:
+
+    python -m bench.kind_eval 500 540
+    python -m bench.kind_eval 900 960
+"""
+import sys
+from collections import Counter
+
+from bench.fit_kinds import iou, photos
+from boardcheck.kinds import SHOWN, guess
+from boardcheck.suggest import find_parts
+
+
+def main(first, last):
+    tally = {"board": Counter(), "busy": Counter()}
+    per = {}
+    confused = Counter()
+    for seed in range(first, last):
+        for i, (ph, truth) in enumerate(photos(seed)):
+            t = tally["busy" if i == 4 else "board"]
+            found = find_parts(ph)
+            for box, (name, _) in zip(found, guess(ph, found)):
+                best = max(truth, key=lambda q: iou(box, q[0]))
+                o = iou(box, best[0])
+                if o < .15:
+                    t["junk"] += 1
+                    t["junk named"] += name is not None
+                    continue
+                if o <= .5:
+                    t["partial"] += 1
+                    continue
+                want = SHOWN[best[1]]
+                t["parts"] += 1
+                t["right" if name == want else "unnamed" if name is None else "wrong"] += 1
+                if i < 4:
+                    c = per.setdefault(want, Counter())
+                    c["n"] += 1
+                    c["right"] += name == want
+                    if name and name != want:
+                        confused[(want, name)] += 1
+    for where, t in tally.items():
+        n = max(1, t["parts"])
+        print(f"{'Board fills the photo' if where == 'board' else 'Held small in a busy photo'}: "
+              f"{t['parts']} real parts boxed: {t['right']} named right ({t['right'] / n:.1%}), "
+              f"{t['wrong']} named wrong ({t['wrong'] / n:.1%}), {t['unnamed']} left as Part n ({t['unnamed'] / n:.1%}). "
+              f"{t['junk']} boxes on no part, {t['junk named']} of them given a name; {t['partial']} boxes on part of a part.")
+    print("By kind (board fills the photo):")
+    for want, c in sorted(per.items(), key=lambda kv: -kv[1]["n"]):
+        print(f"  {want:11s} {c['right']}/{c['n']} ({c['right'] / c['n']:.0%})")
+    if confused:
+        print("Most common mix-ups:", ", ".join(f"{a} called {b} ×{n}" for (a, b), n in confused.most_common(6)))
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]), int(sys.argv[2]))
+```
+
+**AI used Bash** Check server imports and the Point model
+
+```
+sed -n 1,40p boardcheck/server.py | grep -n "import\|class Point" ; grep -n "class Point" -A3 boardcheck/server.py
+```
+
+<details><summary>result</summary>
+
+```
+File created successfully at: ~/Desktop/PCB/bench/kind_eval.py (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+2:from __future__ import annotations
+4:import json
+5:import re
+6:from collections import OrderedDict
+7:from pathlib import Path
+8:from typing import Literal
+10:import cv2
+11:from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+12:from fastapi.exceptions import RequestValidationError
+13:from fastapi.responses import FileResponse, JSONResponse
+14:from fastapi.staticfiles import StaticFiles
+15:from pydantic import BaseModel, Field
+16:from starlette.middleware.trustedhost import TrustedHostMiddleware
+18:from . import pinouts
+19:from .decide import CHECK, MISSING, PRESENT, Model
+20:from .imaging import BadPhoto, jpeg, load_image
+21:from .pipeline import Reference, check_photo, visibility
+22:from .store import ID, NotFound, Store
+23:from .suggest import find_parts, suggest_box
+44:class Point(BaseModel):
+45-    x: float
+46-    y: float
+47-
+```
+
+</details>
+
+**AI used Bash** Return each found box's part kind from the server
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/server.py"); t = p.read_text()
+t = t.replace("from . import pinouts\n", "from . import kinds, pinouts\n")
+t = t.replace('''class Point(BaseModel):
+    x: float
+    y: float
+''', '''class Point(BaseModel):
+    x: float
+    y: float
+
+
+class Box(BaseModel):
+    x: float
+    y: float
+    w: float = Field(gt=0)
+    h: float = Field(gt=0)
+''')
+old_s = '''        box = suggest_box(img, at.x, at.y, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])
+        return {"box": None if box is None else dict(zip("xywh", map(float, box)))}
+'''
+new_s = '''        named = [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+        box = suggest_box(img, at.x, at.y, named)
+        if box is None:
+            return {"box": None, "kind": None}
+        return {"box": dict(zip("xywh", map(float, box))), "kind": kind_of(img, box, named)}
+
+    def kind_of(img, box, named):
+        """The kind of part in one box, judged next to the other parts on the board."""
+        context = named if len(named) >= 4 else find_parts(img, named) + named
+        return kinds.guess(img, [box], context)[0][0]
+
+    @app.post("/api/boards/{bid}/kind")
+    def kind(bid: str, box: Box):
+        b = store.board(bid)
+        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
+        return {"kind": kind_of(img, (box.x, box.y, box.w, box.h), [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])}
+'''
+assert old_s in t; t = t.replace(old_s, new_s)
+old_f = '''        boxes = find_parts(img, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])
+        return {"boxes": [dict(zip("xywh", map(float, box))) for box in boxes]}
+'''
+new_f = '''        named = [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+        boxes = find_parts(img, named)
+        names = kinds.guess(img, boxes, named)
+        return {"boxes": [dict(zip("xywh", map(float, box)), kind=name) for box, (name, _) in zip(boxes, names)]}
+'''
+assert old_f in t; t = t.replace(old_f, new_f)
+t = t.replace('''        """Every part the app can see, except those already named."""''', '''        """Every part the app can see, except those already named, each with its kind if the app is sure."""''')
+p.write_text(t)
+EOF
+grep -n "kind" boardcheck/server.py
+```
+
+<details><summary>result</summary>
+
+```
+18:from . import kinds, pinouts
+186:            return {"box": None, "kind": None}
+187:        return {"box": dict(zip("xywh", map(float, box))), "kind": kind_of(img, box, named)}
+189:    def kind_of(img, box, named):
+190:        """The kind of part in one box, judged next to the other parts on the board."""
+192:        return kinds.guess(img, [box], context)[0][0]
+194:    @app.post("/api/boards/{bid}/kind")
+195:    def kind(bid: str, box: Box):
+198:        return {"kind": kind_of(img, (box.x, box.y, box.w, box.h), [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])}
+202:        """Every part the app can see, except those already named, each with its kind if the app is sure."""
+207:        names = kinds.guess(img, boxes, named)
+208:        return {"boxes": [dict(zip("xywh", map(float, box)), kind=name) for box, (name, _) in zip(boxes, names)]}
+```
+
+</details>
+
+### AI (2026-11-29 13:12 UTC)
+
+Now the front end: name found boxes by kind and pre-fill the name box when you click or drag a part.
+
+**AI used Bash** Name found and hand-drawn parts by their guessed kind in the app
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); t = p.read_text()
+def sub(old, new):
+    global t
+    assert t.count(old) == 1, old[:60]
+    t = t.replace(old, new)
+
+# a free "<kind> n" name
+sub('''let ui = {};
+function viewName() {''', '''function freshName(kind, used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()))) {
+  let n = 1;
+  while (used.has(`${kind} ${n}`.toLowerCase())) n++;
+  return `${kind} ${n}`;
+}
+let ui = {};
+function viewName() {''')
+# dragged box: open the namer, then ask the app what kind of part it is
+sub('''    if (done) { if (box.w >= 6 && box.h >= 6) openNamer(box); else { S.rubber = null; paint(); toast("That box is too small. Drag a bigger one."); } }''',
+    '''    if (done) { if (box.w >= 6 && box.h >= 6) { openNamer(box); guessKind(box); } else { S.rubber = null; paint(); toast("That box is too small. Drag a bigger one."); } }''')
+sub('''      const { box } = await api(`/boards/${S.board.id}/suggest`, { method: "POST", json: { x, y } });
+      if (S.stage !== st) return;
+      if (!box) return toast("No clear part there. Drag a box around it instead.");
+      S.rubber = clampBox(box); paint(); openNamer(S.rubber);''',
+    '''      const { box, kind } = await api(`/boards/${S.board.id}/suggest`, { method: "POST", json: { x, y } });
+      if (S.stage !== st) return;
+      if (!box) return toast("No clear part there. Drag a box around it instead.");
+      S.rubber = clampBox(box); paint(); openNamer(S.rubber, kind);''')
+# Find all parts: name by kind when the app is sure
+sub('''    const used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()));
+    let n = 1;
+    for (const box of boxes) {
+      while (used.has(`part ${n}`)) n++;
+      used.add(`part ${n}`);
+      S.parts.push({ id: "p" + Math.random().toString(36).slice(2, 10), name: `Part ${n}`, ...clampBox(box) });
+    }
+    S.sel = null; rows(); changed();
+    toast(`Found ${boxes.length} parts. Click any box that is not a part and press Delete. Click a name to rename it.`,
+      { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });''',
+    '''    const used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()));
+    for (const { kind, ...box } of boxes) {
+      const name = freshName(kind || "Part", used);
+      used.add(name.toLowerCase());
+      S.parts.push({ id: "p" + Math.random().toString(36).slice(2, 10), name, ...clampBox(box) });
+    }
+    S.sel = null; rows(); changed();
+    const typed = boxes.filter((b) => b.kind).length;
+    toast(`Found ${boxes.length} parts${typed ? ` and named ${typed} by what they look like (a guess: click a name to change it)` : ""}. ` +
+      "Click any box that is not a part and press Delete.",
+      { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });''')
+# the namer takes the guessed kind
+sub('''function openNamer(box) {
+  const input = h("input", { placeholder: "Part name, e.g. R1", maxLength: 40, "aria-label": "Part name", value: nextName() });''',
+    '''function openNamer(box, kind) {
+  const input = h("input", { placeholder: "Part name, e.g. R1", maxLength: 40, "aria-label": "Part name", value: kind ? freshName(kind) : nextName() });''')
+sub('''  namer = { box, el: h("form",''', '''  namer = { box, input, el: h("form",''')
+sub('''function closeNamer() {''', '''// A box drawn by hand: ask what kind of part it is, and use that name unless the user has typed already.
+async function guessK
+[... 675 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+ok
+```
+
+</details>
+
+**AI used Bash** Update the Find all parts tooltip and check training output
+
+```
+sed -i '' 's/title: "Box and number every part the app can see. Remove any box that is not a part."/title: "Box every part the app can see and name it by its kind (Resistor, Chip, ...) when it is sure. Remove any box that is not a part."/' boardcheck/static/app.js && grep -c "name it by its kind" boardcheck/static/app.js; cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bc1d57tnj.output
+```
+
+<details><summary>result</summary>
+
+```
+1
+[This command modified 1 file you've previously read: boardcheck/static/app.js. Call Read before editing.]
+```
+
+</details>
+
+**AI used Bash** Read the existing find-parts tests to extend them
+
+```
+sed -n 1,25p tests/test_engine.py; grep -n "class FindAll" -A40 tests/test_engine.py | head -60; grep -n "def test_find_all_parts" -A16 tests/test_server.py
+```
+
+<details><summary>result</summary>
+
+```
+"""What could go wrong at the demo, as tests. python -m unittest"""
+import io
+import json
+import unittest
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from bench import synth
+from boardcheck.decide import Model
+from boardcheck.imaging import BadPhoto, load_image
+from boardcheck.pipeline import Reference, check_photo, visibility
+from boardcheck.suggest import find_parts, suggest_box
+
+
+def parts_of(board):
+    return [dict(id=p.name, name=p.name, x=p.x, y=p.y, w=p.w, h=p.h) for p in board.parts]
+
+
+class Engine(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = Model.load()
+190:class FindAll(unittest.TestCase):
+191-    def test_finds_the_parts_and_little_else(self):
+192-        hits = total = right = boxes = 0
+193-        for seed, mask in ((811, "green"), (812, "blue"), (813, "red"), (814, "purple")):
+194-            b = synth.make_board(seed, mask=mask)
+195-            truth = [(p.x, p.y, p.w, p.h) for p in b.parts]
+196-            found = find_parts(synth.capture(synth.render(b), synth.Shot(noise=2, jpeg=94), seed)[0])
+197-            total, boxes = total + len(truth), boxes + len(found)
+198-            hits += sum(any(iou(t, f) > .5 for f in found) for t in truth)
+199-            right += sum(any(iou(t, f) > .3 for t in truth) for f in found)
+200-        print(f"\n  find all parts: {hits}/{total} parts boxed, {right}/{boxes} boxes are parts")
+201-        self.assertGreater(hits / total, .9)
+202-        self.assertGreater(right / boxes, .9)
+203-
+204-    def test_named_parts_are_left_alone(self):
+205-        b = synth.make_board(815, mask="green")
+206-        img = synth.render(b)
+207-        named = [(p.x, p.y, p.w, p.h) for p in b.parts[:5]]
+208-        found = find_parts(img, named)
+209-        self.assertFalse([f for f in found for n in named if iou(f, n) > .3])
+210-        self.assertTrue(found)
+211-
+212-    def test_board_held_small_in_a_busy_photo(self):
+213-        """A paper bag, a tiled floor, a hand and a cable are not parts."""
+214-        for seed, mask in ((818, "blue"), (819, "red"), (820, "green")):
+215-            b = synth.make_board(seed, mask=mask)
+216-            photo, M = synth.in_clutter(synth.render(b), seed)
+217-            found = find_parts(photo)
+218-            outline = cv2.transform(np.float32([[[0, 0], [b.w, 0], [b.w, b.h], [0, b.h]]]), M).reshape(-1, 1, 2)
+219-            off = [f for f in found if cv2.pointPolygonTest(outline, (f[0] + f[2] / 2, f[1] + f[3] / 2), True) < -5]
+220-            self.assertEqual(off, [], mask)
+221-            self.assertGreater(len(found), 8, mask)
+222-
+223-    def test_reading_order(self):
+224-        found = find_parts(synth.render(synth.make_board(816, mask="blue")))
+225-        tops = [y + h / 2 for _, y, _, h in found]
+226-        self.assertLess(np.mean(tops[:5]), np.mean(tops[-5:]))
+227-
+228-    def test_boxes_it_found_are_enough_to_check_with(self):
+229-        b = synth.make_board(817, mask="red", density=.9)
+230-        found = find_parts(synth.render(b))
+119:    def test_find_all_parts(self):
+120-        b = self.new_board(named=False)
+121-        p = self.board.parts[0]
+122-        code, b, _ = self.call("PUT", f"/api/boards/{b['id']}/parts", [dict(id="a", name="R1", x=p.x, y=p.y, w=p.w, h=p.h)])
+123-        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/find")
+124-        self.assertEqual(code, 200)
+125-        self.assertGreater(len(r["boxes"]), len(self.board.parts) // 2)
+126-        for q
+[... 778 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Add tests for naming parts by kind
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("tests/test_engine.py"); t = p.read_text()
+t = t.replace("from boardcheck.imaging import BadPhoto, load_image\n", "from boardcheck.imaging import BadPhoto, load_image\nfrom boardcheck.kinds import SHOWN, KindModel, guess\n")
+anchor = "class FindAll(unittest.TestCase):"
+add = '''class Kinds(unittest.TestCase):
+    """Find all parts names each box by its kind ("Resistor 3") when it is sure."""
+
+    def test_names_parts_by_kind(self):
+        named = right = boxed = 0
+        for seed, mask in ((821, "green"), (822, "black"), (823, "white"), (824, "purple")):  # not training boards
+            b = synth.make_board(seed, mask=mask)
+            photo = synth.capture(synth.render(b), synth.LEVELS["line"], seed)[0]
+            found = find_parts(photo)
+            for box, (name, _) in zip(found, guess(photo, found)):
+                best = max(b.parts, key=lambda p: iou(p.box, box))
+                if iou(best.box, box) > .5:
+                    boxed += 1
+                    named += name is not None
+                    right += name == SHOWN[best.kind]
+        print(f"\\n  part kinds: {named}/{boxed} boxed parts named, {right} of them right")
+        self.assertGreater(named / boxed, .7)
+        self.assertGreater(right / named, .93)
+
+    def test_not_sure_means_no_name(self):
+        m = KindModel.load()
+        flat = np.full((1, len(m.b2)), 1 / len(m.b2))
+        self.assertEqual(m.names(flat)[0][0], None)
+
+    def test_a_box_on_bare_board_gets_no_name(self):
+        b = synth.make_board(825, mask="blue")
+        photo = synth.render(b)
+        found = find_parts(photo)
+        empty = []
+        for x in range(80, b.w - 120, 90):  # squares of bare board, away from every part
+            box = (x, b.h - 58, 40, 40)
+            if not any(iou(p.box, box) > 0 or (p.y + p.h > b.h - 70) for p in b.parts):
+                empty.append(box)
+        self.assertTrue(empty)
+        names = [n for n, _ in guess(photo, empty, found)]
+        self.assertLessEqual(sum(n is not None for n in names), len(names) // 4, names)
+
+
+'''
+assert anchor in t
+t = t.replace(anchor, add + anchor, 1)
+p.write_text(t)
+EOF
+grep -n "^def iou" tests/test_engine.py
+```
+
+<details><summary>result</summary>
+
+```
+186:def iou(a, b):
+```
+
+</details>
+
+**AI used Bash** Add server tests for the kind of a box
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("tests/test_server.py"); t = p.read_text()
+old = '''        for q in r["boxes"]:  # the part already named is not offered again
+            self.assertFalse(q["x"] < p.x + p.w / 2 < q["x"] + q["w"] and q["y"] < p.y + p.h / 2 < q["y"] + q["h"])
+'''
+new = old + '''        kinds = [q["kind"] for q in r["boxes"]]
+        self.assertGreater(sum(k is not None for k in kinds), len(kinds) // 2, kinds)  # most are named by kind
+
+    def test_kind_of_one_box(self):
+        b = self.new_board(named=False)
+        chip = next(p for p in self.board.parts if p.kind in ("soic", "qfp"))
+        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=chip.x, y=chip.y, w=chip.w, h=chip.h))
+        self.assertEqual((code, r["kind"]), (200, "Chip"))
+        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=1, y=1, w=0, h=5))
+        self.assertEqual(code, 422)
+'''
+assert old in t; t = t.replace(old, new); p.write_text(t)
+EOF
+grep -n "def new_board" -A8 tests/test_server.py | head -12
+```
+
+<details><summary>result</summary>
+
+```
+68:    def new_board(self, named=True):
+69-        _, b, _ = self.call("POST", "/api/boards", files=[("good.jpg", self.good)])
+70-        if named:
+71-            parts = [dict(id=p.name, name=p.name, x=p.x, y=p.y, w=p.w, h=p.h) for p in self.board.parts]
+72-            code, b, _ = self.call("PUT", f"/api/boards/{b['id']}/parts", parts)
+73-            self.assertEqual(code, 200)
+74-        return b
+75-
+76-    def test_whole_demo(self):
+```
+
+</details>
+
+**AI used Bash** Check the server test board has a chip on it
+
+```
+.venv/bin/python -c "
+from bench import synth
+from collections import Counter
+print(Counter(p.kind for p in synth.make_board(77, mask='blue').parts))
+"; cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bc1d57tnj.output
+```
+
+<details><summary>result</summary>
+
+```
+Counter({np.str_('resistor'): 7, np.str_('capacitor'): 4, np.str_('led'): 3, np.str_('diode'): 3, np.str_('crystal'): 2, np.str_('header'): 2, np.str_('inductor'): 1, np.str_('electrolytic'): 1, np.str_('usb'): 1, np.str_('button'): 1, np.str_('sot'): 1})
+```
+
+</details>
+
+### AI (2026-11-29 13:13 UTC)
+
+Training is still running. In the meantime I'm fixing a test that assumed the test board has a chip on it (it doesn't).
+
+**AI used Bash** Point the server test at a header instead of a chip
+
+```
+sed -i '' 's/        chip = next(p for p in self.board.parts if p.kind in ("soic", "qfp"))/        part = next(p for p in self.board.parts if p.kind == "header")/; s/dict(x=chip.x, y=chip.y, w=chip.w, h=chip.h))/dict(x=part.x, y=part.y, w=part.w, h=part.h))/; s/self.assertEqual((code, r\["kind"\]), (200, "Chip"))/self.assertEqual((code, r["kind"]), (200, "Header"))/' tests/test_server.py && grep -n -A8 "def test_kind_of_one_box" tests/test_server.py
+```
+
+<details><summary>result</summary>
+
+```
+131:    def test_kind_of_one_box(self):
+132-        b = self.new_board(named=False)
+133-        part = next(p for p in self.board.parts if p.kind == "header")
+134-        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=part.x, y=part.y, w=part.w, h=part.h))
+135-        self.assertEqual((code, r["kind"]), (200, "Header"))
+136-        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=1, y=1, w=0, h=5))
+137-        self.assertEqual(code, 422)
+138-
+139-    def test_pinouts(self):
+```
+
+</details>
+
+**AI used Bash** Find where the docs describe Find all parts
+
+```
+grep -n -i "find all parts\|find_parts\|suggest.py\|pinouts.py" ARCHITECTURE.md README.md RESEARCH.md | head -20
+```
+
+<details><summary>result</summary>
+
+```
+README.md:46:2. **Name parts.** Click a part and a box appears around it; type its name. Or drag a box yourself. Or press **Find all parts**: the app boxes every part it can see and numbers them Part 1, Part 2 and so on. Remove any box that isn't a part, and rename any you like. Boxes move and resize, names are saved as you go.
+README.md:81:**Find all parts**, on 40 drawn boards not used to tune it: 92% of parts got a box and
+```
+
+</details>
+
+**AI used Bash** Read the architecture doc's opening sections
+
+```
+sed -n 1,60p ARCHITECTURE.md
+```
+
+<details><summary>result</summary>
+
+```
+# Architecture
+
+![BoardCheck architecture](docs/architecture.png)
+
+Made with [Archify](https://github.com/tt-a1i/archify) 3.3.1 from
+[docs/architecture.archify.json](docs/architecture.archify.json). Open
+[docs/architecture.html](docs/architecture.html) in a browser for the interactive version.
+
+Everything inside the frame runs on one laptop. There is no other service. The
+benchmark sits outside it: it runs before release to fit the weights, and the app
+never imports it.
+
+## What happens to one photo
+
+1. **Decode** (`imaging.py`). Apply the phone's rotation tag, flatten transparency, cap the size. Unreadable files get a plain message.
+2. **Align** (`align.py`). Propose up to four alignments (as taken, feature match, feature match near the parts, fine-tuned), score each on the board right around the named parts, keep the best. Then remove small local bends. If the best score is below 0.30 the photo is refused, not judged.
+3. **Measure** (`evidence.py`). For each named part: shape, edges, the same two on the part's core, colour, outline, and whether the box now looks like bare board. The structural ones are divided by this photo's own noise floor, measured on board that should not have changed.
+4. **Decide** (`decide.py`). A logistic regression over those seven numbers gives 0 to 1. Two cut-offs make three answers: in place, check by eye, missing.
+5. **Show** (`static/app.js`). The boxes are mapped back on to the uploaded photo. A close call shows both crops side by side and the operator decides.
+
+## Trade-offs
+
+| I chose | I gave up | Why |
+|---|---|---|
+| Compare with one reference photo | Learning what each part type looks like | The demo board is unseen and there is one good photo of it. There is nothing to train on. |
+| Measurements plus a 7-weight model | A neural network's tolerance of odd textures | Runs in well under a second on a CPU, no weights to ship, and every verdict can be explained. A network (DINOv2) was considered but **not measured**; see RESEARCH.md. |
+| Noise floor per photo | Fixed thresholds that are easier to reason about | The same difference is damning in a clean photo and ordinary in a blurred one. |
+| Three answers | The brief's simpler OK / missing | A wrong OK ships a bad board. An honest "look here" costs a glance. OK is only green when nothing is missing and nothing is in doubt. |
+| Refuse photos that do not line up | Always giving an answer | Judging the wrong board produces confident nonsense. |
+| Only named parts are checked | Finding any other damage | That is what the brief asks for. An unnamed part can go missing without a word. |
+| Local web page | A native desktop app | Same page on Mac, Windows and Linux, nothing to compile. The cost is a terminal window that has to stay open. |
+| Files in `data/` | A database | Nothing to install, and a board can be copied by copying its folder. It would not suit many stations writing at once. |
+| Plain JavaScript | A framework | No build step and no packages to fetch, so nothing can break offline. |
+
+## Where it will fail
+
+- A part nearly the same colour as the board, with its pads left behind, in poor light. The app warns while you name such a part ("Faint", "Hard to see").
+- A perfectly plain board on which every named part is missing. There is nothing left to align to, so the photo is refused.
+- A part swapped for a similar one, or fitted backwards. That is a different job from "missing".
+- A camera moved far enough to see the sides of tall parts. The brief sa
+[... 332 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Check whether training has finished
+
+```
+cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bc1d57tnj.output; ps aux | grep -c "[f]it_kinds"
+```
+
+<details><summary>result</summary>
+
+```
+2
+```
+
+</details>
+
+**AI used Bash** Add the part-kind trade-off to the architecture doc
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("ARCHITECTURE.md"); t = p.read_text()
+old = "| Compare with one reference photo | Learning what each part type looks like | The demo board is unseen and there is one good photo of it. There is nothing to train on. |\n"
+assert old in t
+new = old.replace("| Learning what each part type looks like |", "| Learning what each part type looks like, for checking |") + \
+"| A small network that guesses each found part's kind (`kinds.py`), used only for its name | Knowing how often it is right on real boards | It learned from drawn boards, so on a real one it will sometimes guess wrong. A wrong name is only a label; the check compares with the good photo and does not use it. When it is not sure, the part stays \"Part n\". |\n"
+t = t.replace(old, new)
+p.write_text(t)
+EOF
+git -C ~/Desktop/PCB diff --stat
+```
+
+<details><summary>result</summary>
+
+```
+ARCHITECTURE.md          |  3 ++-
+ boardcheck/server.py     | 35 +++++++++++++++++++++++++++++------
+ boardcheck/static/app.js | 42 ++++++++++++++++++++++++++++--------------
+ tests/test_engine.py     | 39 +++++++++++++++++++++++++++++++++++++++
+ tests/test_server.py     | 10 ++++++++++
+ 5 files changed, 108 insertions(+), 21 deletions(-)
+```
+
+</details>
+
+**AI used Bash** Outline the AI collaboration doc's sections
+
+```
+grep -n "^#\|^[0-9]*\. \*\*\|^### \|^\*\*" AI_COLLAB.md | head -60
+```
+
+<details><summary>result</summary>
+
+```
+1:# How I worked with the AI
+15:## How we reached a shared understanding
+17:1. **Before any code.** The AI read the brief and asked me four questions at once:
+21:2. **After the first build.** It reported what worked and what didn't, including a
+25:3. **Required diagram.** It asked again for Archify, which the brief requires, and
+27:4. **Next day.** I moved the project to this GitHub account and asked for testing
+29:5. **Getting ready for the demo.** I asked for demo boards I would not have to name,
+35:6. **Every result** came back with what had not been checked. The biggest open
+39:## Part 1. Decisions I made
+41:## Decision 1: what may be downloaded
+47:## Decision 2: how to choose the detection method
+53:## Decision 3: what a close call looks like
+59:## Decision 4: how the user points out a part
+65:## Decision 5: test it on clean machines, with CI
+71:## Decision 6: a saved list of real boards, or let the app find the parts
+77:## Decision 7: what knowing each pin's meaning should do
+83:## Part 2. Decisions the AI made, which I left in place
+85:## Decision 8: delete the light-matching stage
+91:## Decision 9: judge each difference against the photo's own noise
+97:## Decision 10: keep a set of boards nobody has looked at
+103:## Decision 11: refuse a photo that does not line up
+109:## Decision 12: keep the bare-board vote, and do not chase the black-board errors
+115:## Chat excerpt #1
+128:## Chat excerpt #2
+137:## Chat excerpt #3
+145:## Chat excerpt #4
+155:## Chat excerpt #5
+166:## Where the AI was wrong
+```
+
+</details>
+
+**AI used Bash** Read the AI collaboration doc around decisions 6 and 7
+
+```
+sed -n 1,40p AI_COLLAB.md; sed -n 71,84p AI_COLLAB.md; sed -n 145,200p AI_COLLAB.md; cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bc1d57tnj.output
+```
+
+<details><summary>result</summary>
+
+```
+# How I worked with the AI
+
+I built this with Claude Code. The AI wrote the code, the tests, the benchmark and
+the documents. That includes this file, which I asked it to write from the chat
+record. I set the limits, chose between the options it gave me, and asked for the
+testing and CI. The full chat, from my first prompt, is in
+[chat/full-chat.md](chat/full-chat.md), and every decision and quote below can be
+found there.
+
+A note on the "Why" lines. In decisions 2 to 4, 6 and 7 I picked one of the options
+the AI offered and did not type a reason, so the reason quoted is the text written on the
+option I picked, plus my own words where I added some. Decisions 8 to 12 were made by the
+AI while building, with its measured reasons. I left them in place.
+
+## How we reached a shared understanding
+
+1. **Before any code.** The AI read the brief and asked me four questions at once:
+   what it could download, how to choose the detector, what a close call should
+   look like, and how parts are pointed out. Each question came with options and
+   one recommendation. My answers are [excerpt #1](#chat-excerpt-1).
+2. **After the first build.** It reported what worked and what didn't, including a
+   conflict between two of my answers: I asked for a benchmark against a neural
+   model but did not allow the model to be downloaded. It also named its own weak
+   spots. See [excerpt #2](#chat-excerpt-2).
+3. **Required diagram.** It asked again for Archify, which the brief requires, and
+   I approved it.
+4. **Next day.** I moved the project to this GitHub account and asked for testing
+   with CI/CD. See [excerpt #3](#chat-excerpt-3).
+5. **Getting ready for the demo.** I asked for demo boards I would not have to name,
+   then for a saved list of real boards (Arduino, ESP32, 8085, PYNQ, Basys). The AI
+   explained why a list could not place parts on my own photos, and asked how to
+   solve the naming instead. See [excerpt #4](#chat-excerpt-4). When I then asked for
+   the meaning of each pin, it asked what that should do in the app, and I added that I
+   must be able to teach it new boards. See [excerpt #5](#chat-excerpt-5).
+6. **Every result** came back with what had not been checked. The biggest open
+   risk is the same throughout: every number here comes from boards drawn by code,
+   not real photographs.
+
+## Part 1. Decisions I made
+
+## Decision 6: a saved list of real boards, or let the app find the parts
+AI suggested: I asked for a database of boards like Arduino, ESP32, 8085 kits, PYNQ and Basys, so I would not have to name parts. The AI said a list cannot place parts on my own photo, because the positions change with every photo and between versions and clones, and made-up positions would give wrong answers. It offered a "Find all parts" button, drawn look-alike boards, or both, and recommended the button
+I decided: the button
+Why: the option I picked said "A 'Find all parts' button. On a photo of any real board it boxes every part and names each one (Chip 1, Connector 2, Part 3…). You delete the wrong boxes instead of typing names. Not tested on real photos yet."
+Evidence: on 40 development boards not used for tuning, 92% of parts got a box and 95% of the boxes were real parts. It is weakest on black boards (71%) and white boards (71%). Naming parts with nothing but its boxes, 160 photos gave no wrong answers; 19 asked the operator to look ([bench/find_eval.py](bench/find_eval.py)). My first real photo, a board held in my hand, showed boxes off the boa
+[... 5723 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Check the training process is still working
+
+```
+ps -o pid,etime,%cpu,command -ax | grep "[f]it_kinds\|[m]ultiprocessing" | head -5
+```
+
+<details><summary>result</summary>
+
+```
+70488       02:35   0.0 /bin/zsh -c source ~/.claude/shell-snapshots/snapshot-zsh-1795528157243-r4u0v5.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL NO_BRACE_CCL NO_MAGIC_EQUAL_SUBST NO_EQUALS 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'time .venv/bin/python -m bench.fit_kinds 2>&1 | tail -8' < /dev/null && pwd -P >| /tmp/claude-db44-cwd
+70491       02:35   0.0 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -m bench.fit_kinds
+70494       02:34   0.0 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -B -c from multiprocessing.resource_tracker import main;main(8)
+70681       00:49  16.1 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=9, pipe_handle=17) --multiprocessing-fork
+70684       00:49  15.0 /opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python -B -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=9, pipe_handle=19) --multiprocessing-fork
+```
+
+</details>
+
+### AI (2026-11-29 13:14 UTC)
+
+Training is now on its last stage. I'll wait for it to finish before writing any numbers into the docs.
+
+**AI used Bash** Wait for training to finish and show its result
+
+```
+for i in $(seq 1 60); do pgrep -f "bench.fit_kinds" >/dev/null || break; sleep 5; done; cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bc1d57tnj.output
+```
+
+<details><summary>result</summary>
+
+```
+Gathering training boards…
+  38982 samples: {'resistor': 7996, 'capacitor': 9033, 'diode': 2551, 'led': 2409, 'soic': 1871, 'qfp': 1474, 'electrolytic': 1583, 'inductor': 1556, 'crystal': 1688, 'header': 1938, 'usb': 1537, 'button': 1679, 'sot': 2745, 'none': 922}
+Gathering dev boards…
+Wrote kinds.json: name a part when at least 40% sure (3143/3333 dev boxes named, 22 wrong)
+.venv/bin/python -m bench.fit_kinds 2>&1  825.93s user 66.82s system 493% cpu 3:00.87 total
+tail -8  0.00s user 0.00s system 0% cpu 3:00.87 total
+
+[exited with code 0]
+```
+
+</details>
+
+**AI used Bash** Compare confidence bars on half the development boards
+
+```
+ls -la boardcheck/kinds.json && .venv/bin/python - <<'EOF'
+import numpy as np
+from bench.fit_kinds import gather, DEV
+from boardcheck import kinds as K
+Xd, yd, _ = gather(range(500, 520), sloppy=False)
+m = K.KindModel.load()
+P = m.probabilities(Xd)
+truth = [K.SHOWN[K.KINDS[t]] for t in yd]
+for sure in (.4, .5, .6, .7, .8, .9, .95):
+    m.sure = sure
+    got = [g for g, _ in m.names(P)]
+    named = [(g, t) for g, t in zip(got, truth) if g]
+    wrong = sum(g != t for g, t in named)
+    junk = sum(1 for g, t in zip(got, truth) if t is None)
+    junk_named = sum(1 for g, t in zip(got, truth) if t is None and g)
+    print(f"bar {sure:.2f}: named {len(named)}/{len(truth)} ({len(named)/len(truth):.1%}), wrong {wrong} ({wrong/max(1,len(named)):.2%}); no-part boxes named {junk_named}/{junk}")
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+Exit code 1
+-rw-r--r--@ 1 [me]  staff  497631 Nov 29 18:45 boardcheck/kinds.json
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 122, in spawn_main
+    exitcode = _main(fd, parent_sentinel)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 131, in _main
+    prepare(preparation_data)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 246, in prepare
+    _fixup_main_from_path(data['init_main_from_path'])
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 297, in _fixup_main_from_path
+    main_content = runpy.run_path(main_path,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 285, in run_path
+  File "<frozen runpy>", line 254, in _get_code_from_file
+FileNotFoundError: [Errno 2] No such file or directory: '~/Desktop/PCB/<stdin>'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 122, in spawn_main
+    exitcode = _main(fd, parent_sentinel)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 131, in _main
+    prepare(preparation_data)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 246, in prepare
+    _fixup_main_from_path(data['init_main_from_path'])
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/spawn.py", line 297, in _fixup_main_from_path
+    main_content = runpy.run_path(main_path,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 285, in run_path
+  File "<frozen runpy>", line 254, in _get_code_from_file
+FileNotFoundError: [Errno 2] No such file or directory: '~/Desktop/PCB/<stdin>'
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "~/Desktop/PCB/bench/fit_kinds.py", line 82, in gather
+    parts = list(pool.map(samples, seeds, [sloppy] * len(seeds)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/process.py", line 642, in _chain_from_iterable_of_lists
+    for element in iterable:
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+[... 359 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Compare confidence bars on half the development boards
+
+```
+mkdir -p /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad && cat > /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/bars.py <<'EOF'
+import numpy as np
+from bench.fit_kinds import gather
+from boardcheck import kinds as K
+if __name__ == "__main__":
+    Xd, yd, _ = gather(range(500, 520), sloppy=False)
+    m = K.KindModel.load()
+    P = m.probabilities(Xd)
+    truth = [K.SHOWN[K.KINDS[t]] for t in yd]
+    for sure in (.4, .5, .6, .7, .8, .9, .95):
+        m.sure = sure
+        got = [g for g, _ in m.names(P)]
+        named = [(g, t) for g, t in zip(got, truth) if g]
+        wrong = sum(g != t for g, t in named)
+        junk = sum(1 for t in truth if t is None)
+        junk_named = sum(1 for g, t in zip(got, truth) if t is None and g)
+        print(f"bar {sure:.2f}: named {len(named)}/{len(truth)} ({len(named)/len(truth):.1%}), wrong {wrong} ({wrong/max(1,len(named)):.2%}); no-part boxes named {junk_named}/{junk}")
+EOF
+cd ~/Desktop/PCB && PYTHONPATH=. .venv/bin/python /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/bars.py
+```
+
+<details><summary>result</summary>
+
+```
+bar 0.40: named 1533/1636 (93.7%), wrong 7 (0.46%); no-part boxes named 4/107
+bar 0.50: named 1531/1636 (93.6%), wrong 6 (0.39%); no-part boxes named 4/107
+bar 0.60: named 1528/1636 (93.4%), wrong 6 (0.39%); no-part boxes named 4/107
+bar 0.70: named 1526/1636 (93.3%), wrong 4 (0.26%); no-part boxes named 3/107
+bar 0.80: named 1525/1636 (93.2%), wrong 4 (0.26%); no-part boxes named 3/107
+bar 0.90: named 1519/1636 (92.8%), wrong 3 (0.20%); no-part boxes named 2/107
+bar 0.95: named 1510/1636 (92.3%), wrong 3 (0.20%); no-part boxes named 2/107
+```
+
+</details>
+
+**AI used Bash** Fix the confidence bar at 0.9 and tidy the training script
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("bench/fit_kinds.py"); t = p.read_text()
+start = t.index("    print(\"Gathering dev boards…\", flush=True)")
+end = t.index("if __name__ == \"__main__\":")
+t = t[:start] + '''    print("Gathering dev boards…", flush=True)
+    Xd, yd, _ = gather(DEV, sloppy=False)
+    model = K.KindModel(dict(d, sure=SURE))
+    truth = [K.SHOWN[K.KINDS[t]] for t in yd]
+    got = [g for g, _ in model.names(model.probabilities(Xd))]
+    named = [(g, t) for g, t in zip(got, truth) if g]
+    wrong = sum(g != t for g, t in named)
+    d["sure"] = SURE
+    OUT.write_text(json.dumps(d, separators=(",", ":")))
+    print(f"Wrote {OUT.name}. Dev boxes: {len(named)}/{len(truth)} named, {wrong} of them wrong")
+
+
+''' + t[end:]
+t = t.replace('''TRAIN, DEV = range(2000, 2200), range(500, 540)
+''', '''TRAIN, DEV = range(2000, 2200), range(500, 540)
+# How sure the network must be before a part gets a name. On drawn boards the
+# bar hardly matters (93.7% of boxes named at 0.4, 92.8% at 0.9, half the dev
+# boards), so it is set high: on a real board more unfamiliar parts stay "Part n".
+SURE = 0.9
+''')
+t = t.replace("**{key: np.asarray(val, np.float32).round(5).tolist()", "**{key: np.asarray(val, np.float32).round(4).tolist()")
+t = t.replace('''  dev boards    500..539     picks how sure it must be before it names a part
+''', '''  dev boards    500..539     looked at while designing (bench/kind_eval.py)
+''')
+# drop the helper that is no longer used
+s = t.index("def shown_right(")
+e = t.index("def main():")
+t = t[:s] + t[e:]
+p.write_text(t)
+EOF
+sed -n 120,160p bench/fit_kinds.py
+```
+
+<details><summary>result</summary>
+
+```
+for key in P:
+                m[key] = .9 * m[key] + .1 * G[key]
+                v2[key] = .999 * v2[key] + .001 * G[key] ** 2
+                P[key] -= lr * (m[key] / (1 - .9 ** t)) / (np.sqrt(v2[key] / (1 - .999 ** t)) + 1e-8)
+        if epoch == epochs * 2 // 3:
+            lr /= 5
+    return dict(kinds=list(K.KINDS), mean=mean.tolist(), scale=scale.tolist(),
+                **{key: np.asarray(val, np.float32).round(4).tolist() for key, val in P.items()})
+
+
+def main():
+    print("Gathering training boards…", flush=True)
+    X, y, _ = gather(TRAIN)
+    print(f"  {len(y)} samples:", dict(zip(K.KINDS, np.bincount(y, minlength=len(K.KINDS)).tolist())), flush=True)
+    d = fit(X, y)
+    print("Gathering dev boards…", flush=True)
+    Xd, yd, _ = gather(DEV, sloppy=False)
+    model = K.KindModel(dict(d, sure=SURE))
+    truth = [K.SHOWN[K.KINDS[t]] for t in yd]
+    got = [g for g, _ in model.names(model.probabilities(Xd))]
+    named = [(g, t) for g, t in zip(got, truth) if g]
+    wrong = sum(g != t for g, t in named)
+    d["sure"] = SURE
+    OUT.write_text(json.dumps(d, separators=(",", ":")))
+    print(f"Wrote {OUT.name}. Dev boxes: {len(named)}/{len(truth)} named, {wrong} of them wrong")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+</details>
+
+**AI used Bash** Retrain so the saved weights match the script
+
+```
+.venv/bin/python -m bench.fit_kinds 2>&1 | tail -4 && ls -la boardcheck/kinds.json
+```
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: bucvt9k29. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bucvt9k29.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+### AI (2026-11-29 13:16 UTC)
+
+While that retrains, I'm setting up a separate copy to preview the app in the browser, since running it from the Desktop folder hangs on macOS.
+
+**AI used Bash** [the app's preview settings, which list unrelated projects, removed]
+
+**AI used Bash** Describe naming by kind in the README's usage section
+
+```
+cd ~/Desktop/PCB && python3 - <<'EOF'
+from pathlib import Path
+p = Path("README.md"); t = p.read_text()
+old = "Or press **Find all parts**: the app boxes every part it can see and numbers them Part 1, Part 2 and so on. Remove any box that isn't a part, and rename any you like."
+assert old in t
+new = ("Or press **Find all parts**: the app boxes every part it can see and names each one by what it looks like "
+       "(Resistor 1, Chip 2, LED 3 and so on). A part it is not sure about is called Part 1, Part 2 and so on. "
+       "The names are guesses: rename any you like, and remove any box that isn't a part. "
+       "A box you click or drag yourself gets a suggested name the same way.")
+t = t.replace(old, new)
+p.write_text(t)
+EOF
+grep -n "names each one by what it looks like" README.md | cut -c1-80
+```
+
+<details><summary>result</summary>
+
+```
+46:2. **Name parts.** Click a part and a box appears around it; type its name. O
+```
+
+</details>
+
+**AI used Bash** Wait for retraining to finish
+
+```
+for i in $(seq 1 60); do pgrep -f "bench.fit_kinds" >/dev/null || break; sleep 5; done; cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bucvt9k29.output
+```
+
+<details><summary>result</summary>
+
+```
+Gathering training boards…
+  38982 samples: {'resistor': 7996, 'capacitor': 9033, 'diode': 2551, 'led': 2409, 'soic': 1871, 'qfp': 1474, 'electrolytic': 1583, 'inductor': 1556, 'crystal': 1688, 'header': 1938, 'usb': 1537, 'button': 1679, 'sot': 2745, 'none': 922}
+Gathering dev boards…
+Wrote kinds.json. Dev boxes: 3105/3333 named, 5 of them wrong
+-rw-r--r--@ 1 [me]  staff  496972 Nov 29 18:47 boardcheck/kinds.json
+
+[exited with code 0]
+```
+
+</details>
+
+### AI (2026-11-29 13:17 UTC)
+
+The weights file is still 497 KB, because float32 numbers print with long tails. I'll round them properly, retrain once more, and set up the browser preview in the meantime.
+
+**AI used Bash** Round the saved weights and retrain in the background
+
+```
+sed -i '' 's/\*\*{key: np.asarray(val, np.float32).round(4).tolist() for key, val in P.items()})/**{key: np.round(np.asarray(val, np.float64), 4).tolist() for key, val in P.items()})/' bench/fit_kinds.py && grep -n "np.round(np.asarray" bench/fit_kinds.py && (.venv/bin/python -m bench.fit_kinds 2>&1 | tail -2; ls -la boardcheck/kinds.json) > /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/fit3.log 2>&1 &
+sleep 1; echo started
+```
+
+<details><summary>result</summary>
+
+```
+127:                **{key: np.round(np.asarray(val, np.float64), 4).tolist() for key, val in P.items()})
+started
+[This command modified 1 file you've previously read: bench/fit_kinds.py. Call Read before editing.]
+```
+
+</details>
+
+**AI used Bash** [the app's preview settings, which list unrelated projects, removed]
+
+**AI used Bash** Wait for the final retrain
+
+```
+for i in $(seq 1 60); do pgrep -f "bench.fit_kinds" >/dev/null || break; sleep 5; done; cat /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/fit3.log
+```
+
+<details><summary>result</summary>
+
+```
+Gathering dev boards…
+Wrote kinds.json. Dev boxes: 3105/3333 named, 5 of them wrong
+-rw-r--r--@ 1 [me]  staff  187348 Nov 29 18:49 boardcheck/kinds.json
+```
+
+</details>
+
+### AI (2026-11-29 13:19 UTC)
+
+The weights file is down to 187 KB, with the same results. Next I'll run the full measurement on the development boards and the tests, and open the preview.
+
+**AI used Bash** Copy the app for preview and start the dev measurement
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad && rm -rf $SP/bc && mkdir -p $SP/bc && cd ~/Desktop/PCB && cp -R boardcheck samples $SP/bc/ && rm -rf $SP/bc/boardcheck/__pycache__ && ls $SP/bc $SP/bc/boardcheck | head -30 && (.venv/bin/python -m bench.kind_eval 500 540 > $SP/kind_dev.log 2>&1 &) ; echo started
+```
+
+<details><summary>result</summary>
+
+```
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/bc:
+boardcheck
+samples
+
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/bc/boardcheck:
+__init__.py
+__main__.py
+align.py
+decide.py
+evidence.py
+imaging.py
+kinds.json
+kinds.py
+model.json
+pinouts
+pinouts.py
+pipeline.py
+server.py
+static
+store.py
+suggest.py
+started
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__preview_start** 
+
+```
+{
+ "name": "boardcheck-preview"
+}
+```
+
+<details><summary>result</summary>
+
+```
+{
+  "serverId": "e87aa065-6d95-485e-af02-629a3a1d5db3",
+  "port": 8377,
+  "name": "boardcheck-preview",
+  "reused": false,
+  "previewId": "preview-local_32173126-58f3-4b8f-9b87-79cb94f9edf7",
+  "tabId": "seed"
+}
+Server started on port 8377. Opened tab "seed" at http://localhost:8377. Use tabId "seed" with read_page / computer / navigate; serverId is for preview_stop and preview_logs only.
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__javascript_tool** 
+
+```
+{
+ "action": "javascript_exec",
+ "text": "const img = await (await fetch('/api/practice/blue/reference.jpg')).blob();\nconst f = new FormData(); f.append('photo', img, 'reference.jpg'); f.append('name', 'Blue board, unnamed');\nconst b = await (await fetch('/api/boards', {method: 'POST', body: f})).json();\nlocation.reload();\nb.id",
+ "tabId": "seed"
+}
+```
+
+**AI used mcp__Claude_Browser__find** 
+
+```
+{
+ "query": "Blue board, unnamed",
+ "tabId": "seed"
+}
+```
+
+<details><summary>result</summary>
+
+```
+"8ca18e00ce85"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+No matches for "Blue board, unnamed".
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 1
+   }
+  },
+  {
+   "name": "find",
+   "input": {
+    "query": "unnamed"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:wait] waited 1s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[find] Found 2 match(es) for "unnamed":
+- generic "Blue board, unnamed" [ref_27]
+- button "Delete Blue board, unnamed" [ref_29]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "ref": "ref_27",
+    "action_summary": "Opens the unnamed blue test board"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 1
+   }
+  },
+  {
+   "name": "find",
+   "input": {
+    "query": "Find all parts"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:left_click] left_click at (157, 660) [ref_27]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:wait] waited 1s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[find] No matches for "Find all parts".
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__computer** 
+
+```
+{
+ "action": "screenshot",
+ "tabId": "seed",
+ "scale": 0.5
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1795958418025-j1hr0j.jpg]
+Screenshot size: 400x300 0.5-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+```
+
+</details>
+
+### AI (2026-11-29 13:20 UTC)
+
+The preview is open on an unnamed practice board. Next I'm pressing Find all parts to see the names it gives.
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "coordinate": [
+     600,
+     130
+    ],
+    "action_summary": "Presses Find all parts"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 3
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:left_click] left_click at (600, 130)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:wait] waited 3s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:screenshot] Screenshot size: 800x600
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1795958424448-oekb63.jpg]
+```
+
+</details>
+
+### AI (2026-11-29 13:20 UTC)
+
+Find all parts now names 29 of the 31 boxes by kind (Inductor, Button, Chip, Crystal, Header, Transistor and so on). Next I'm checking that clicking a single part pre-fills its name.
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "coordinate": [
+     563,
+     543
+    ],
+    "action_summary": "Presses Undo on the Find all parts toast"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 1
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "coordinate": [
+     343,
+     368
+    ],
+    "action_summary": "Clicks the large chip on the photo"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot",
+    "scale": 0.6
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:left_click] left_click at (563, 543)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:wait] waited 1s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:left_click] left_click at (343, 368)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:screenshot] Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1795958435014-d2bghg.jpg]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "key",
+    "text": "cmd+z",
+    "action_summary": "Undoes Find all parts"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 1
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "coordinate": [
+     343,
+     368
+    ],
+    "action_summary": "Clicks the large chip on the photo"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot",
+    "scale": 0.6
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:key] pressed cmd+z x1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:wait] waited 1s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:left_click] left_click at (343, 368)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:screenshot] Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1795958442003-zlaba5.jpg]
+```
+
+</details>
+
+### AI (2026-11-29 13:20 UTC)
+
+Clicking the chip pre-fills "Chip 1". Next I'm checking a box dragged by hand, around the crystal.
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "key",
+    "text": "Escape",
+    "action_summary": "Closes the name box"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click_drag",
+    "start_coordinate": [
+     433,
+     245
+    ],
+    "coordinate": [
+     486,
+     272
+    ],
+    "action_summary": "Drags a box around the crystal"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "zoom",
+    "region": [
+     300,
+     180,
+     640,
+     360
+    ],
+    "scale": 0.7
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:key] pressed Escape x1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:left_click_drag] dragged (433,245) → (486,272)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[computer:zoom] Successfully captured zoomed screenshot of region (300,180) to (640,360) - 238x127 pixels, cropped from a screenshot, not magnified. 0.7-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1795958448627-xbvi2r.png]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__javascript_tool** 
+
+```
+{
+ "action": "javascript_exec",
+ "text": "document.querySelector('.namer input')?.value",
+ "tabId": "seed"
+}
+```
+
+**AI used mcp__Claude_Browser__read_console_messages** 
+
+```
+{
+ "onlyErrors": true,
+ "tabId": "seed"
+}
+```
+
+<details><summary>result</summary>
+
+```
+"Crystal 1"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+No console logs.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+```
+
+</details>
+
+### AI (2026-11-29 13:20 UTC)
+
+Hand-drawn boxes work too ("Crystal 1"), with no console errors. Next I'm checking the development-board numbers and running the tests.
+
+**AI used Bash** Wait for and show the development-board measurement
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; for i in $(seq 1 60); do pgrep -f "bench.kind_eval" >/dev/null || break; sleep 5; done; cat $SP/kind_dev.log
+```
+
+<details><summary>result</summary>
+
+```
+Board fills the photo: 2777 real parts boxed: 2755 named right (99.2%), 2 named wrong (0.1%), 20 left as Part n (0.7%). 152 boxes on no part, 3 of them given a name; 541 boxes on part of a part.
+Held small in a busy photo: 351 real parts boxed: 345 named right (98.3%), 0 named wrong (0.0%), 6 left as Part n (1.7%). 53 boxes on no part, 0 of them given a name; 187 boxes on part of a part.
+By kind (board fills the photo):
+  Capacitor   782/785 (100%)
+  Resistor    525/536 (98%)
+  Chip        295/298 (99%)
+  LED         185/185 (100%)
+  Diode       170/170 (100%)
+  Socket      167/167 (100%)
+  Transistor  157/161 (98%)
+  Button      133/134 (99%)
+  Inductor    128/128 (100%)
+  Header      115/115 (100%)
+  Crystal     98/98 (100%)
+Most common mix-ups: Chip called Transistor ×1, Resistor called Diode ×1
+```
+
+</details>
+
+### AI (2026-11-29 13:21 UTC)
+
+On the 40 development boards, 99.2% of boxed parts were named right and 0.1% wrong. That only tells us it learned the drawings, not that it works on real boards. Now the tests:
+
+**AI used Bash** Run the full test suite
+
+```
+.venv/bin/python -m unittest 2>&1 | tail -15
+```
+
+<details><summary>result</summary>
+
+```
+..........................................................
+----------------------------------------------------------------------
+Ran 58 tests in 47.008s
+
+OK
+
+  click-to-box: 103/120 boxes with IoU > 0.6, median IoU 0.76
+
+  find all parts: 89/90 parts boxed, 90/90 boxes are parts
+
+  part kinds: 92/92 boxed parts named, 92 of them right
+```
+
+</details>
+
+### AI (2026-11-29 13:21 UTC)
+
+All 58 tests pass. Now the one-time run on the 60 test boards, which nothing was tuned on; those are the numbers that go in the README.
+
+**AI used Bash** Measure part naming once on the 60 test boards
+
+```
+.venv/bin/python -m bench.kind_eval 900 960 2>&1
+```
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: b5fchi6hc. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/b5fchi6hc.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+### AI (2026-11-29 13:22 UTC)
+
+While the test boards run, I'm checking the exact chat wording for the AI_COLLAB entry against the raw transcript.
+
+**AI used Bash** Confirm the quoted chat lines appear verbatim in the transcript
+
+```
+cd ~/.claude/projects/-Users-[me]-Desktop && for s in "Did you add the names to all the parts in the predefined boards" "Yes, add the list" "but why can't we train the model to identify the parts regardless of the camera angle" "how is this supposed to be an ai model if i am only doing all the work" "Train the app to name parts by type, or finish the parts menu?" "Train part types" "Add a list of each built-in board's main parts to pick names from?"; do printf '%s => ' "$s"; grep -c -F "$s" 9115581e-d264-4ecc-b67b-151200354a59.jsonl; done
+```
+
+<details><summary>result</summary>
+
+```
+Did you add the names to all the parts in the predefined boards => 7
+Yes, add the list => 7
+but why can't we train the model to identify the parts regardless of the camera angle => 5
+how is this supposed to be an ai model if i am only doing all the work => 5
+Train the app to name parts by type, or finish the parts menu? => 2
+Train part types => 32
+Add a list of each built-in board's main parts to pick names from? => 2
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/AI_COLLAB.md
+
+```
+{
+ "file_path": "~/Desktop/PCB/AI_COLLAB.md",
+ "offset": 83,
+ "limit": 35
+}
+```
+
+<details><summary>result</summary>
+
+```
+83	## Part 2. Decisions the AI made, which I left in place
+84	
+85	## Decision 8: delete the light-matching stage
+86	AI suggested: first to build it, then to delete its own work
+87	I decided: deleted
+88	Why: it made results worse once each part was corrected by the ring of board around it. Photos fully right: development boards 97.2% with it, 98.1% without; final boards 97.3% with it, 98.1% without
+89	Evidence: [bench/RESULTS-dev.md](bench/RESULTS-dev.md), [bench/RESULTS.md](bench/RESULTS.md). The code stays in [bench/dropped_light.py](bench/dropped_light.py) so the row can be reproduced
+90	
+91	## Decision 9: judge each difference against the photo's own noise
+92	AI suggested: raw differences first; after reading the misses, ratios to a noise floor measured on untouched board in the same photo
+93	I decided: kept
+94	Why: a difference of 0.12 is damning in a sharp photo and ordinary in a blurred one. The change that brought this in, together with a core region that ignores leftover pads and a ring of board that cancels glare, took development photos fully right from 94.1% to 96.9%
+95	Evidence: commit "Judge differences against each photo's own noise floor"; `noise_floor` and `features` in [boardcheck/evidence.py](boardcheck/evidence.py)
+96	
+97	## Decision 10: keep a set of boards nobody has looked at
+98	AI suggested: demote its own first test set, because it had looked at the results while designing, and draw 60 new boards to be run once after the method was frozen
+99	I decided: kept
+100	Why: a score on boards that shaped the design says nothing about the demo, where the board is unseen
+101	Evidence: `SPLITS` in [bench/dataset.py](bench/dataset.py); commit "Freeze the method before the final test run", made before the final set was run
+102	
+103	## Decision 11: refuse a photo that does not line up
+104	AI suggested: a fourth result, grey "CAN'T CHECK", instead of judging what may be the wrong board
+105	I decided: kept
+106	Why: a photo of another board would otherwise get confident verdicts about parts it doesn't have
+107	Evidence: alignment quality on the right board: lowest 0.80 in 480 photos. On a different board: highest 0.02 in 60 photos. The cut-off is 0.30, far from both
+108	
+109	## Decision 12: keep the bare-board vote, and do not chase the black-board errors
+110	AI suggested: keep the vote although it scored worse on the final boards (98.1% with it, 98.8% without), because changing it after seeing the final result would make that number meaningless. Later it drew 40 new black boards to study the weak spot, tried a fix, and recommended against it
+111	I decided: kept the vote as it is
+112	Why: on black boards the app already gives 1 wrong answer in 320 photos. The fix gave 0 wrong answers but 85 checks by eye instead of 82, and 98.4% instead of 98.1% on development boards. That is one answer either way, too small to justify changing a frozen method
+113	Evidence: [RESEARCH.md](RESEARCH.md), section "Black parts on black boards"; [bench/dark_boards.py](bench/dark_boards.py), [bench/core_vote.patch](bench/core_vote.patch)
+114	
+115	## Chat excerpt #1
+116	The four questions at the start, with the options (labels as shown) and my answers.
+117
+```
+
+</details>
+
+**AI used Bash** Find references to decision numbers in the docs
+
+```
+cd ~/Desktop/PCB && grep -rn -i "decision [0-9]\|decisions [0-9]" --include=*.md . | grep -v "^./chat/" | grep -v "^./AI_COLLAB.md:[0-9]*:## Decision"
+```
+
+<details><summary>result</summary>
+
+```
+(eval):1: no matches found: --include=*.md
+```
+
+</details>
+
+**AI used Bash** Find references to decision numbers in the docs
+
+```
+cd ~/Desktop/PCB && grep -rn -i -E "decision [0-9]|decisions [0-9]" README.md AI_COLLAB.md ARCHITECTURE.md RESEARCH.md bench/*.md | grep -v ":## Decision"
+```
+
+<details><summary>result</summary>
+
+```
+AI_COLLAB.md:10:A note on the "Why" lines. In decisions 2 to 4, 6 and 7 I picked one of the options
+AI_COLLAB.md:12:option I picked, plus my own words where I added some. Decisions 8 to 12 were made by the
+AI_COLLAB.md:51:Evidence: [bench/RESULTS.md](bench/RESULTS.md), 480 photos of 60 boards never used for tuning. Photos fully right: this app 98.1%, template matching 82.9%, SSIM 69.4%, aligned pixel difference 49.8%, raw pixel difference 20.4%. Because of decision 1 the comparison has no DINOv2 column, and the AI said so (excerpt #2)
+```
+
+</details>
+
+**AI used Bash** Renumber the AI's decisions to make room for the new one
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("AI_COLLAB.md"); t = p.read_text()
+for old, new in (("## Decision 12: keep the bare-board vote", "## Decision 13: keep the bare-board vote"),
+                 ("## Decision 11: refuse a photo", "## Decision 12: refuse a photo"),
+                 ("## Decision 10: keep a set of boards", "## Decision 11: keep a set of boards"),
+                 ("## Decision 9: judge each difference", "## Decision 10: judge each difference"),
+                 ("## Decision 8: delete the light-matching stage", "## Decision 9: delete the light-matching stage"),
+                 ("In decisions 2 to 4, 6 and 7 I picked one of the options", "In decisions 2 to 4 and 6 to 8 I picked one of the options"),
+                 ("Decisions 8 to 12 were made by the", "Decisions 9 to 13 were made by the")):
+    assert t.count(old) == 1, old
+    t = t.replace(old, new)
+p.write_text(t)
+EOF
+grep -n "^## Decision" AI_COLLAB.md
+```
+
+<details><summary>result</summary>
+
+```
+41:## Decision 1: what may be downloaded
+47:## Decision 2: how to choose the detection method
+53:## Decision 3: what a close call looks like
+59:## Decision 4: how the user points out a part
+65:## Decision 5: test it on clean machines, with CI
+71:## Decision 6: a saved list of real boards, or let the app find the parts
+77:## Decision 7: what knowing each pin's meaning should do
+85:## Decision 9: delete the light-matching stage
+91:## Decision 10: judge each difference against the photo's own noise
+97:## Decision 11: keep a set of boards nobody has looked at
+103:## Decision 12: refuse a photo that does not line up
+109:## Decision 13: keep the bare-board vote, and do not chase the black-board errors
+```
+
+</details>
+
+**AI used Bash** Wait for the test-board measurement
+
+```
+for i in $(seq 1 60); do pgrep -f "bench.kind_eval" >/dev/null || break; sleep 5; done; cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/b5fchi6hc.output
+```
+
+<details><summary>result</summary>
+
+```
+Board fills the photo: 3969 real parts boxed: 3939 named right (99.2%), 4 named wrong (0.1%), 26 left as Part n (0.7%). 249 boxes on no part, 22 of them given a name; 976 boxes on part of a part.
+Held small in a busy photo: 445 real parts boxed: 428 named right (96.2%), 1 named wrong (0.2%), 16 left as Part n (3.6%). 82 boxes on no part, 0 of them given a name; 271 boxes on part of a part.
+By kind (board fills the photo):
+  Capacitor   1121/1124 (100%)
+  Resistor    736/746 (99%)
+  Chip        407/409 (100%)
+  Transistor  338/340 (99%)
+  Diode       237/243 (98%)
+  LED         222/224 (99%)
+  Header      208/208 (100%)
+  Socket      204/204 (100%)
+  Button      176/181 (97%)
+  Inductor    150/150 (100%)
+  Crystal     140/140 (100%)
+Most common mix-ups: Capacitor called Inductor ×1, Resistor called Chip ×1, Resistor called Crystal ×1, Button called Transistor ×1
+
+[exited with code 0]
+```
+
+</details>
+
+### AI (2026-11-29 13:23 UTC)
+
+The test boards came out like the development boards: 99.2% named right, 0.1% wrong. I'm writing those numbers into the README and AI_COLLAB now, with the real-board caveat up front.
+
+**AI used Bash** Add the part-naming results to the README
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("README.md"); t = p.read_text()
+anchor = "All of this was measured on drawn boards, not real photographs."
+assert anchor in t
+add = ("**Naming parts by kind.** Find all parts then names each box with a small neural network "
+       "([boardcheck/kinds.py](boardcheck/kinds.py)) trained on 200 drawn boards (`python -m bench.fit_kinds`). "
+       "On 60 test boards it never saw, of 3,969 parts that got a box, 99.2% were named right, 0.1% wrong and 0.7% "
+       "left as Part n; 22 of 249 boxes that held no part were given a name anyway. Held small in a busy photo: "
+       "96.2% right, 0.2% wrong. `python -m bench.kind_eval 900 960` repeats this. These numbers mostly show that it "
+       "learned the drawings: it has never seen a real board, and real boards have parts the drawings lack (displays, "
+       "switches, jacks). Expect more wrong names and more Part n on a real photo. A name is only a label: the check "
+       "compares each box with the good photo and does not use it.\n\n")
+t = t.replace(anchor, add + anchor)
+p.write_text(t)
+EOF
+sed -n 78,100p README.md
+```
+
+<details><summary>result</summary>
+
+```
+Each photo takes about 0.4 seconds on an M2 Pro.
+
+**Find all parts**, on 40 drawn boards not used to tune it: 92% of parts got a box and
+95% of the boxes were real parts. It is weakest where parts match the board: black parts
+on black boards (71%) and white boards (71%, where it often boxes a part's body but not
+its metal ends). Naming parts with nothing but its boxes and checking 160 photos gave no
+wrong answers; 19 photos asked the operator to look. With the same boards held small in
+a busy photo (a paper bag, a tiled floor, a hand, a cable), 3 of 591 boxes landed off the
+board, but only 48% of parts were boxed: small parts are then a few pixels across. For
+your own reference photo, fill the frame with the board. `python -m bench.find_eval 500 540`
+repeats this.
+
+**Naming parts by kind.** Find all parts then names each box with a small neural network ([boardcheck/kinds.py](boardcheck/kinds.py)) trained on 200 drawn boards (`python -m bench.fit_kinds`). On 60 test boards it never saw, of 3,969 parts that got a box, 99.2% were named right, 0.1% wrong and 0.7% left as Part n; 22 of 249 boxes that held no part were given a name anyway. Held small in a busy photo: 96.2% right, 0.2% wrong. `python -m bench.kind_eval 900 960` repeats this. These numbers mostly show that it learned the drawings: it has never seen a real board, and real boards have parts the drawings lack (displays, switches, jacks). Expect more wrong names and more Part n on a real photo. A name is only a label: the check compares each box with the good photo and does not use it.
+
+All of this was measured on drawn boards, not real photographs. See
+[RESEARCH.md](RESEARCH.md) for the comparison and its limits.
+
+## More
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): how it works and the trade-offs
+- [RESEARCH.md](RESEARCH.md): what was compared and why this was chosen
+- [AI_COLLAB.md](AI_COLLAB.md): how the AI was used; the full chat is in [chat/](chat/)
+```
+
+</details>
+
+**AI used Bash** Wrap the new README paragraph to match the file
+
+```
+python3 - <<'EOF'
+from pathlib import Path
+import textwrap
+p = Path("README.md"); t = p.read_text()
+start = t.index("**Naming parts by kind.**")
+end = t.index("\n\n", start)
+para = t[start:end]
+t = t[:start] + textwrap.fill(para, 88, break_long_words=False, break_on_hyphens=False) + t[end:]
+p.write_text(t)
+EOF
+sed -n 90,102p README.md
+```
+
+<details><summary>result</summary>
+
+```
+**Naming parts by kind.** Find all parts then names each box with a small neural network
+([boardcheck/kinds.py](boardcheck/kinds.py)) trained on 200 drawn boards (`python -m
+bench.fit_kinds`). On 60 test boards it never saw, of 3,969 parts that got a box, 99.2%
+were named right, 0.1% wrong and 0.7% left as Part n; 22 of 249 boxes that held no part
+were given a name anyway. Held small in a busy photo: 96.2% right, 0.2% wrong. `python
+-m bench.kind_eval 900 960` repeats this. These numbers mostly show that it learned the
+drawings: it has never seen a real board, and real boards have parts the drawings lack
+(displays, switches, jacks). Expect more wrong names and more Part n on a real photo. A
+name is only a label: the check compares each box with the good photo and does not use
+it.
+
+All of this was measured on drawn boards, not real photographs. See
+```
+
+</details>
+
+**AI used Bash** Confirm the AI lines to quote appear verbatim
+
+```
+cd ~/.claude/projects/-Users-[me]-Desktop && for s in "For the pins, yes. For the other parts on those boards, no." "You're doing the setup. The AI does the checking." "Why it can't name parts by itself." "That good photo *is* the training example." "Train a part-type recogniser (my pick)."; do printf '%s => ' "$s"; grep -c -F "$s" 9115581e-d264-4ecc-b67b-151200354a59.jsonl; done
+```
+
+<details><summary>result</summary>
+
+```
+For the pins, yes. For the other parts on those boards, no. => 1
+You're doing the setup. The AI does the checking. => 1
+Why it can't name parts by itself. => 2
+That good photo *is* the training example. => 2
+Train a part-type recogniser (my pick). => 2
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+**AI used Bash** Record the part-kind decision and its chat excerpt in AI_COLLAB
+
+```
+cd ~/Desktop/PCB && python3 - <<'EOF'
+from pathlib import Path
+p = Path("AI_COLLAB.md"); t = p.read_text()
+def sub(old, new):
+    global t
+    assert t.count(old) == 1, old[:70]
+    t = t.replace(old, new)
+
+sub('''   must be able to teach it new boards. See [excerpt #5](#chat-excerpt-5).
+''', '''   must be able to teach it new boards. See [excerpt #5](#chat-excerpt-5). Later I asked why
+   the app could not learn to recognise the parts itself, since I was doing the naming. The
+   AI explained what was already learned and what was not, and offered to train a
+   recogniser of part kinds. See [excerpt #6](#chat-excerpt-6).
+''')
+sub('''The boxes are named Part 1, Part 2 and so on, not Chip or Connector as the option said: the AI chose that because a guess from shape alone would sometimes be wrong.''',
+    '''At first the boxes were named Part 1, Part 2 and so on, not Chip or Connector as the option said: the AI chose that because a guess from shape alone would sometimes be wrong. Since decision 8 they are named by kind.''')
+sub('''## Part 2. Decisions the AI made, which I left in place
+''', '''## Decision 8: let the app learn what each kind of part looks like
+AI suggested: when I asked whether the built-in boards had names for all their parts, the AI said only their connector pins did, and offered a menu of each board's main parts to pick names from. I said yes, then asked why the model could not be trained to identify the parts itself. The AI said the checking is already learned and already works from other camera angles, but that naming a part needs a model shown many labelled photos of it, and we had none of real boards. It offered to train a recogniser of part kinds on the drawn boards (the board generator already draws 13 kinds and knows which is which), or to finish the parts menu. It recommended training, and warned that a recogniser learned from drawings would sometimes be wrong on a real board
+I decided: train part types
+Why: in my own words, "but why can't we train the model to identify the parts regardless of the camera angle" and "how is this supposed to be an ai model if i am only doing all the work"
+Evidence: [boardcheck/kinds.py](boardcheck/kinds.py), a small neural network trained by [bench/fit_kinds.py](bench/fit_kinds.py) on 200 drawn boards. It names a box only when at least 90% sure; otherwise the box stays Part n. On 60 test boards it never saw, 99.2% of the parts that got a box were named right, 0.1% wrong and 0.7% left as Part n; 22 of 249 boxes on no part were given a name. Held small in a busy photo: 96.2% right, 0.2% wrong ([bench/kind_eval.py](bench/kind_eval.py)). The parts menu was not built. It has not been tried on a real photograph, where it will do worse. Names are only labels: the check does not use them
+
+## Part 2. Decisions the AI made, which I left in place
+''')
+sub('''## Where the AI was wrong
+''', '''## Chat excerpt #6
+29 November, after the built-in boards.
+
+> me: Did you add the names to all the parts in the predefined boards
+> AI: For the pins, yes. For the other parts on those boards, no.
+> AI: Add a list of each built-in board's main parts to pick names from?
+> (Yes, add the list / Not now)
+> me: "Yes, add the list"
+> me: but why can't we train the model to identify the parts regardless of the camera angle
+> me: how is this supposed to be an ai model if i am only doing all the work
+> AI: You're doing the setup. The AI does the checking.
+> AI: Train the app to name parts by type, or finish the part
+[... 187 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+37:   recogniser of part kinds. See [excerpt #6](#chat-excerpt-6).
+78:Evidence: on 40 development boards not used for tuning, 92% of parts got a box and 95% of the boxes were real parts. It is weakest on black boards (71%) and white boards (71%). Naming parts with nothing but its boxes, 160 photos gave no wrong answers; 19 asked the operator to look ([bench/find_eval.py](bench/find_eval.py)). My first real photo, a board held in my hand, showed boxes off the board; that was fixed the same day (see "Where the AI was wrong"). At first the boxes were named Part 1, Part 2 and so on, not Chip or Connector as the option said: the AI chose that because a guess from shape alone would sometimes be wrong. Since decision 8 they are named by kind. Just before this, for my demo, it added five practice boards with their parts already named ([samples/boards](samples/boards)); their 30 photos give no wrong answers. It is still untested on real photographs
+86:## Decision 8: let the app learn what each kind of part looks like
+175:## Chat excerpt #6
+```
+
+</details>
+
+**AI used Bash** Check how data files are packaged for release
+
+```
+ls; grep -rn "model.json\|\*.json\|package-data\|package_data" pyproject.toml setup.cfg tools/*.py MANIFEST.in 2>/dev/null | head
+```
+
+<details><summary>result</summary>
+
+```
+AI_COLLAB.md
+ARCHITECTURE.md
+Message-for-candidates.txt
+README.md
+RESEARCH.md
+Task-B-PCB-Missing-Component.pdf
+bench
+boardcheck
+boardcheck-before-author-change.bundle
+chat
+data
+docs
+requirements-bench.txt
+requirements.txt
+run.bat
+run.sh
+samples
+tests
+tools
+```
+
+</details>
+
+**AI used Bash** Check the release bundle includes the whole app folder
+
+```
+ls tools; grep -n "boardcheck\|copy\|glob" tools/*.py | head -20; grep -n "boardcheck" .github/workflows/release.yml | head
+```
+
+<details><summary>result</summary>
+
+```
+bundle.py
+16:TAKE = ["run.bat" if sys.platform == "win32" else "run.sh", "requirements.txt", "README.md", "boardcheck", "samples"]
+30:                shutil.copytree(src, home / name, ignore=shutil.ignore_patterns("__pycache__"))
+32:                shutil.copy2(src, home / name)
+38:            for f in sorted(p for p in home.rglob("*") if p.is_file()):
+```
+
+</details>
+
+### AI (2026-11-29 13:24 UTC)
+
+Everything works and the docs are updated. Next I'm committing in three steps (model, app, docs), authored as Dhruv Sharma like the earlier commits.
+
+**AI used Bash** Commit the model, the app changes and the docs separately
+
+```
+git add boardcheck/kinds.py boardcheck/kinds.json bench/fit_kinds.py bench/kind_eval.py && git commit -q -m "Part kinds: a small network that names each found part by what it looks like
+
+Trained on 200 drawn boards (bench/fit_kinds.py). On the 60 test boards,
+99.2% of boxed parts named right, 0.1% wrong; it names a box only when 90% sure.
+Never tried on a real photo." && git add boardcheck/server.py boardcheck/static/app.js tests/test_engine.py tests/test_server.py && git commit -q -m "Name found, clicked and dragged parts by their kind
+
+Find all parts now gives Resistor 1, Chip 2 and so on, and Part n when unsure.
+A clicked or dragged box gets the same guess as its suggested name." && git add README.md ARCHITECTURE.md AI_COLLAB.md && git commit -q -m "Docs: naming parts by kind, its numbers and its limits" && git log --oneline -4 && git log -3 --format='%an <%ae>' && git status --short
+```
+
+<details><summary>result</summary>
+
+```
+8f7ce60 Docs: naming parts by kind, its numbers and its limits
+41879df Name found, clicked and dragged parts by their kind
+b683ca9 Part kinds: a small network that names each found part by what it looks like
+c70ccf0 Chat export up to the built-in pinouts, with the AI helpers' reports
+Dhruv Sharma <[e-mail removed]>
+Dhruv Sharma <[e-mail removed]>
+Dhruv Sharma <[e-mail removed]>
+?? boardcheck-before-author-change.bundle
+```
+
+</details>
+
+### AI (2026-11-29 13:24 UTC)
+
+Now I'm re-running the chat export so the new excerpt can be found in chat/full-chat.md, as AI_COLLAB promises.
+
+**AI used Bash** Read how the chat exporter is run
+
+```
+sed -n 1,30p chat/export_chat.py | grep -v "^import\|^from"; ls chat
+```
+
+<details><summary>result</summary>
+
+```
+"""Turns the Claude Code transcript into chat/full-chat.md.
+
+  python3 chat/export_chat.py ~/.claude/projects/<project>/<session>.jsonl
+
+Every message I typed and everything the AI said or did is kept, in order.
+Removed, and marked where it happens: e-mail addresses, GitHub account names in
+login checks, the AI's searches of this file for private data (each one lists
+the private words it looks for), the AI's private notes about me from unrelated projects, the
+app's preview settings (they list my unrelated projects), and the home folder
+name. Reports from AI helpers the AI started (to look things up) are kept and
+marked as theirs. When a chat grows too long the app writes its own summary of
+it; that is marked as the app's, because I did not type it. Long tool output is
+cut at LIMIT characters and says so. The AI's hidden reasoning and the app's
+system messages are not part of the conversation and are not included.
+"""
+
+LIMIT = 3500
+MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+OUT = Path(__file__).with_name("full-chat.md")
+hidden = set()  # tool calls whose content is private
+
+
+def clean(text):
+    text = re.sub(r"]*>", "", text, flags=re.S)
+    text = MAIL.sub(lambda m: m[0] if m[0].endswith((".py", ".jpg", "example")) else "[e-mail removed]", text)
+    text = re.sub(r"(grep -[a-zA-Z]*Ei )(\"[^\"]*\"|'[^']*')", r"\1[private word list removed]", text)
+export_chat.py
+full-chat.md
+```
+
+</details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]

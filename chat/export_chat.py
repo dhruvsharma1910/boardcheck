@@ -26,7 +26,7 @@ hidden = set()  # tool calls whose content is private
 
 def clean(text):
     text = re.sub(r"<system-reminder.*?</system-reminder[^>]*>", "", text, flags=re.S)
-    text = MAIL.sub(lambda m: m[0] if m[0].endswith((".py", ".jpg", "example")) else "[e-mail removed]", text)
+    text = MAIL.sub(lambda m: m[0] if m[0].endswith((".py", ".jpg", "example")) or m[0].startswith("python@") else "[e-mail removed]", text)
     text = re.sub(r"(grep -[a-zA-Z]*Ei )(\"[^\"]*\"|'[^']*')", r"\1[private word list removed]", text)
     text = re.sub(r"(github\.com account )[A-Za-z0-9-]+", r"\1[account name removed]", text)
     text = re.sub(r"(Available servers: ).*?(\. Pass one)", r"\1[names of unrelated projects removed]\2", text)
