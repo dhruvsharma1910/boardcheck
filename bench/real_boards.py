@@ -1,7 +1,7 @@
 """The real, labelled board photos (bench/get_real_boards.py), read for training.
 
 The photo set has 34 labels. Each is mapped to the kind the app names it by
-(boardcheck/kinds.py), to "none" (bare-board features such as pads and test
+(boardcheck/detect.py), to "none" (bare-board features such as pads and test
 points, which are not parts), or left out (too few examples to learn from, or
 labels nobody could check, such as "Unknown Unlabeled").
 

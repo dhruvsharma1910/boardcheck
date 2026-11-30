@@ -496,3 +496,11 @@ def in_clutter(img: np.ndarray, seed: int, scale: float = .45):
     out = cv2.GaussianBlur(out, (0, 0), .7)
     out = np.clip(out.astype(np.float32) + r.normal(0, 3, out.shape), 0, 255).astype(np.uint8)
     return out, M
+
+
+def moved(box, M):
+    """A board box after the camera moved it (M is 3x3 or 2x3), as (x, y, w, h)."""
+    x, y, w, h = box
+    pts = np.float32([[[x, y], [x + w, y], [x + w, y + h], [x, y + h]]])
+    q = (cv2.perspectiveTransform(pts, M) if M.shape == (3, 3) else cv2.transform(pts, M))[0]
+    return (float(q[:, 0].min()), float(q[:, 1].min()), float(np.ptp(q[:, 0])), float(np.ptp(q[:, 1])))

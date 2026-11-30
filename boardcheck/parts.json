@@ -1,0 +1,18 @@
+{
+ "classes": [
+  "resistor",
+  "capacitor",
+  "chip",
+  "connector",
+  "transistor",
+  "led",
+  "diode",
+  "button",
+  "switch",
+  "inductor",
+  "crystal",
+  "jumper"
+ ],
+ "sure": 0.25,
+ "trained_on": "bench/train_detector.py; real photos: Roboflow 100 printed-circuit-board (CC BY 4.0)"
+}
