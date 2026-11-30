@@ -206,6 +206,8 @@ class Stage {
         h("button", { onclick: () => { this.touched = false; this.fit(); } }, "Fit"),
         h("button", { title: "Zoom in", "aria-label": "Zoom in", onclick: () => this.zoom(1.4) }, "+")));
     this.el.addEventListener("pointerdown", (e) => this.down(e));
+    this.svg.addEventListener("pointerover", (e) => this.on.hover?.(e.target.dataset?.id ?? null));
+    this.svg.addEventListener("pointerleave", () => this.on.hover?.(null));
     this.el.addEventListener("wheel", (e) => {
       e.preventDefault(); this.touched = true;
       if (e.ctrlKey || e.metaKey) this.zoom(Math.exp(-e.deltaY * .01), e.clientX, e.clientY);
@@ -246,10 +248,11 @@ class Stage {
   set(shapes) { this.shapes = shapes; this.draw(); }
 
   draw() {
-    const u = 1 / this.k, out = [];
+    const u = 1 / this.k, out = [], labels = [], grips = [];
+    const colour = (q) => ({ part: "#ffd23f", present: "#ffffff", missing: "#ff3b30", check: "#ffb300", rubber: "#ffd23f" })[q.kind];
     const order = [...this.shapes].sort((a, b) => (a.selected ? 1 : 0) - (b.selected ? 1 : 0));
     for (const q of order) {
-      const col = { part: "#ffd23f", present: "#ffffff", missing: "#ff3b30", check: "#ffb300", rubber: "#ffd23f" }[q.kind];
+      const col = colour(q);
       const pts = q.pts.map((p) => p.join(",")).join(" "), quiet = q.kind === "present" && !q.selected;
       if (q.kind === "missing" && !this.edit) out.push(s("polygon", { class: "halo", points: pts, stroke: col, "stroke-opacity": 0, "stroke-width": 16 }));
       if (!quiet) out.push(s("polygon", { points: pts, stroke: "#000", "stroke-opacity": .55, "stroke-width": q.kind === "missing" ? 7 : 5 }));
@@ -260,19 +263,28 @@ class Stage {
         const [a, b, c, d] = q.pts;
         for (const [m, n] of [[a, c], [b, d]]) out.push(s("line", { x1: m[0], y1: m[1], x2: n[0], y2: n[1], stroke: col, "stroke-width": 2, "stroke-opacity": .8, "vector-effect": "non-scaling-stroke", style: "pointer-events:none" }));
       }
-      if (q.name && (!quiet || q.selected)) {
-        const size = (q.kind === "missing" ? 15 : 13) * u, x = Math.min(...q.pts.map((p) => p[0])), top = Math.min(...q.pts.map((p) => p[1]));
-        const bot = Math.max(...q.pts.map((p) => p[1])), inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, y = inside ? bot + 3 * u : top - size * 1.5 - 3 * u;
-        const t = s("text", { x: x + size * .45, y: y + size * 1.08, "font-size": size, "font-family": "ui-monospace, SF Mono, Consolas, monospace", "font-weight": 700,
-          fill: q.kind === "missing" ? "#fff" : "#14202b", style: "pointer-events:none" });
-        t.textContent = q.name;
-        out.push(s("rect", { x, y, width: w, height: size * 1.5, rx: 3 * u, fill: q.selected && this.edit ? "#9cc9ff" : col, style: "pointer-events:none" }), t);
-      }
-      if (q.selected && this.edit) q.pts.forEach((p, i) => out.push(s("rect", { x: p[0] - 6 * u, y: p[1] - 6 * u, width: 12 * u, height: 12 * u, rx: 2 * u,
+      if (q.name && (!quiet || q.selected)) labels.push(q);
+      if (q.selected && this.edit) q.pts.forEach((p, i) => grips.push(s("rect", { x: p[0] - 6 * u, y: p[1] - 6 * u, width: 12 * u, height: 12 * u, rx: 2 * u,
         fill: "#fff", stroke: "#2340a8", "stroke-width": 2, "vector-effect": "non-scaling-stroke", "data-id": q.id, "data-corner": i,
         style: `pointer-events:all;cursor:${i % 2 ? "nesw" : "nwse"}-resize` })));
     }
-    this.svg.replaceChildren(...out);
+    // Names: the ones that matter first. A name that would cover another is left out
+    // until the user zooms in or points at its part, so a crowded board stays readable.
+    const span = (q, f) => f(...q.pts.map((p) => p[0])), rise = (q, f) => f(...q.pts.map((p) => p[1]));
+    const weight = (q) => (q.selected ? 8 : 0) + (q.hot ? 4 : 0) + (q.kind === "missing" ? 2 : 0) + (q.kind === "check" ? 1 : 0);
+    const area = (q) => (span(q, Math.max) - span(q, Math.min)) * (rise(q, Math.max) - rise(q, Math.min));
+    const taken = [], names = [];
+    for (const q of labels.sort((a, b) => weight(b) - weight(a) || area(b) - area(a))) {
+      const size = (q.kind === "missing" ? 15 : 13) * u, x = span(q, Math.min), top = rise(q, Math.min);
+      const inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, hh = size * 1.5, y = inside ? rise(q, Math.max) + 3 * u : top - hh - 3 * u;
+      if (!weight(q) && taken.some((r) => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + hh)) continue;
+      taken.push([x, y, w, hh]);
+      const t = s("text", { x: x + size * .45, y: y + size * 1.08, "font-size": size, "font-family": "ui-monospace, SF Mono, Consolas, monospace", "font-weight": 700,
+        fill: q.kind === "missing" ? "#fff" : "#14202b", style: "pointer-events:none" });
+      t.textContent = q.name;
+      names.unshift(s("rect", { x, y, width: w, height: hh, rx: 3 * u, fill: q.selected && this.edit ? "#9cc9ff" : colour(q), style: "pointer-events:none" }), t);
+    }
+    this.svg.replaceChildren(...out, ...names, ...grips);  // the names that matter most are drawn last, on top
   }
   down(e) {
     if (e.target.closest(".zoom, .namer")) return;
@@ -363,7 +375,8 @@ function viewName() {
   S.preview = null;
   $("view").replaceChildren(h("div", { class: "split" }, st.el, ui.side));
   st.load(`/api/boards/${S.board.id}/reference.jpg`, S.board.width, S.board.height);
-  st.on.pick = (id) => { closeNamer(); S.sel = id; paint(); };
+  st.on.pick = (id) => { closeNamer(); S.sel = id; paint(); ui.list.querySelector(".sel")?.scrollIntoView({ block: "nearest" }); };
+  st.on.hover = hover;
   st.on.rubber = (a, b, done) => {
     closeNamer();
     const box = clampBox({ x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) });
@@ -420,6 +433,11 @@ function clampBox(b) {
   const x = Math.max(0, b.x), y = Math.max(0, b.y);
   return { x, y, w: Math.max(0, Math.min(S.board.width, b.x + b.w) - x), h: Math.max(0, Math.min(S.board.height, b.y + b.h) - y) };
 }
+function hover(id) {
+  if (S.hover === id || S.step !== 2) return;
+  S.hover = id; boxes();
+  for (const li of ui.list.children) li.classList.toggle("hot", li.dataset.id === id);
+}
 function boxes() {
   const shapes = S.parts.map((p) => ({ id: p.id, name: p.name, kind: "part", pts: corners(p), selected: p.id === S.sel, hot: p.id === S.hover && p.id !== S.sel }));
   if (S.rubber) shapes.push({ kind: "rubber", pts: corners(S.rubber) });
@@ -444,7 +462,7 @@ function paint() {
   steps();
 }
 function rows() {
-  const want = ui.filter.value.trim().toLowerCase(), hover = (id) => { if (S.hover !== id) { S.hover = id; boxes(); } };
+  const want = ui.filter.value.trim().toLowerCase();
   const shown = S.parts.map((p, i) => [p, i]).filter(([p]) => !want || p.name.toLowerCase().includes(want));
   ui.list.replaceChildren(...(shown.length ? shown.map(([p, i]) => h("li", { "data-id": p.id, onclick: () => { S.sel = p.id; paint(); }, onmouseenter: () => hover(p.id), onmouseleave: () => hover(null) },
     h("span", { class: "n" }, String(i + 1)),
@@ -481,7 +499,7 @@ async function findAll() {
       used.add(name.toLowerCase());
       S.parts.push({ id: "p" + Math.random().toString(36).slice(2, 10), name, ...clampBox(box) });
     }
-    S.sel = null; rows(); changed();
+    S.sel = null; rows(); changed(); status("Saving…");
     const typed = boxes.filter((b) => b.kind).length;
     toast(`Found ${boxes.length} parts${typed ? ` and named ${typed} by what they look like (a guess: click a name to change it)` : ""}. ` +
       "Click any box that is not a part and press Delete.",
@@ -782,4 +800,5 @@ function exportCsv() {
   const a = h("a", { href: URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv" })), download: `${S.board.name}.csv` });
   a.click(); URL.revokeObjectURL(a.href);
 }
+addEventListener("hashchange", resume);  // an address typed or pasted by hand
 resume();
