@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import warnings
 
 import cv2
 import numpy as np
@@ -14,7 +15,9 @@ try:  # iPhone photos. Optional: everything else works without it.
 except ImportError:
     pass
 
-Image.MAX_IMAGE_PIXELS = 80_000_000
+BIGGEST = 160_000_000                    # pixels: larger uploads are refused before they are decoded
+Image.MAX_IMAGE_PIXELS = BIGGEST // 2    # Pillow refuses at twice this number, and only warns below that
+warnings.simplefilter("ignore", Image.DecompressionBombWarning)
 STORE_LONG = 2600   # largest side we keep
 WORK_LONG = 1280    # largest side we compare at
 
@@ -30,6 +33,9 @@ def load_image(data: bytes) -> np.ndarray:
     try:
         im = Image.open(io.BytesIO(data))
         im = ImageOps.exif_transpose(im)  # phones store rotation as a tag
+        if im.mode in ("I", "F") or im.mode.startswith("I;16"):  # 16-bit greys would all turn white
+            deep = np.asarray(im, np.float32)
+            im = Image.fromarray(np.clip(deep / (257 if deep.max() > 255 else 1), 0, 255).astype(np.uint8))
         if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
             im = im.convert("RGBA")
             flat = Image.new("RGB", im.size, (255, 255, 255))
@@ -38,7 +44,7 @@ def load_image(data: bytes) -> np.ndarray:
         else:
             im = im.convert("RGB")
     except Image.DecompressionBombError:
-        raise BadPhoto("This photo is too large. Use one under 80 megapixels.") from None
+        raise BadPhoto(f"This photo is too large. Use one under {BIGGEST // 1_000_000} megapixels.") from None
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
         raise BadPhoto("This file could not be read as a photo.") from None
     if min(im.size) < 64:

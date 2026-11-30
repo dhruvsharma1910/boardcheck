@@ -370,6 +370,11 @@ class Files(unittest.TestCase):
         for mode in ("L", "P", "RGB", "RGBA", "LA", "1", "I;16"):
             self.assertEqual(load_image(self.png(mode)).shape, (150, 200, 3), mode)
 
+    def test_sixteen_bit_grey_keeps_its_shades(self):
+        f = io.BytesIO()
+        Image.fromarray((np.arange(200 * 150, dtype=np.uint32).reshape(150, 200) * 2).astype(np.uint16)).save(f, "PNG")
+        self.assertTrue(60 < load_image(f.getvalue()).mean() < 190)  # it used to come out nearly all white
+
     def test_phone_rotation_tag_is_applied(self):
         im = Image.new("RGB", (300, 200), "red")
         ex = im.getexif()
