@@ -101,6 +101,20 @@ class Server(unittest.TestCase):
         self.assertEqual(self.call("PATCH", url, dict(part_id=pid, answer="present"))[1]["status"], "ok")
         self.assertEqual(self.call("PATCH", url, dict(part_id=pid, answer=None))[1]["status"], "missing")
 
+    def test_how_visible_each_part_is_is_kept_with_the_board(self):
+        b = self.new_board()
+        self.assertTrue(all(p["visibility"] in ("clear", "fair", "hard") for p in b["parts"]))
+        again = self.call("GET", f"/api/boards/{b['id']}")[1]  # a reload still shows the Faint and Hard to see tags
+        self.assertEqual([p["visibility"] for p in again["parts"]], [p["visibility"] for p in b["parts"]])
+        # renaming one part and removing another measures nothing again, and checks still work
+        parts = [{k: p[k] for k in ("id", "name", "x", "y", "w", "h")} for p in b["parts"][1:]]
+        parts[0]["name"] = "Renamed"
+        code, after, _ = self.call("PUT", f"/api/boards/{b['id']}/parts", parts)
+        self.assertEqual(code, 200)
+        self.assertEqual([p["visibility"] for p in after["parts"]], [p["visibility"] for p in b["parts"][1:]])
+        _, ok, _ = self.call("POST", f"/api/boards/{b['id']}/checks", files=[("1.jpg", self.good)])
+        self.assertEqual((ok["status"], len(ok["parts"])), ("ok", len(parts)))
+
     def test_naming_rules(self):
         b = self.new_board(named=False)
         url = f"/api/boards/{b['id']}/parts"

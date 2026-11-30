@@ -170,10 +170,24 @@ def create_app(data_dir: Path) -> FastAPI:
             if w < 4 or h < 4:
                 raise HTTPException(422, f"The box for {name} is outside the photo.")
             clean.append(dict(id=p.id, name=name, x=x, y=y, w=w, h=h))
+        # How easy each part is to see is measured once per box and kept with the part, so
+        # renaming or removing a part on a board with hundreds of them saves at once.
+        was = {p["id"]: p for p in b["parts"]}
+        for p in clean:
+            q = was.get(p["id"])
+            if q and "visibility" in q and all(abs(q[k] - p[k]) < .01 for k in "xywh"):
+                p["visibility"] = q["visibility"]
+        new = [i for i, p in enumerate(clean) if "visibility" not in p]
+        ref = None
+        if new:
+            ref = Reference(cv2.imread(str(store.board_dir(bid) / "reference.jpg")), clean)
+            for i, v in zip(new, visibility(ref, model, new)):
+                clean[i]["visibility"] = v
         b = store.update(bid, parts=clean)
-        if clean:
-            for p, v in zip(b["parts"], visibility(reference(b), model)):
-                p["visibility"] = v
+        if ref is not None:  # the next check of this board can use it as it is
+            cache[(b["id"], b["rev"])] = ref
+            while len(cache) > 4:
+                cache.popitem(last=False)
         return b
 
     found_cache: dict[str, tuple[int, list]] = {}

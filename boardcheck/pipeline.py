@@ -49,7 +49,18 @@ class Reference:
         free = ev.board_mask(self.work.shape, self.boxes)
         # Bare board is learned from among the parts, not from the table around it.
         self.bare = free & near if (free & near).sum() > 3000 else free
-        self.palettes = [ev.local_palette(self.view.lab, b, self.bare, self.work.shape) for b in self.boxes]
+        self._palettes: dict[int, object] = {}
+
+    def palette(self, i: int):
+        """The colours of part i against the board around it. Worked out when first asked
+        for: on a board with hundreds of parts, saving one new box should not wait for all."""
+        if i not in self._palettes:
+            self._palettes[i] = ev.local_palette(self.view.lab, self.boxes[i], self.bare, self.work.shape)
+        return self._palettes[i]
+
+    @property
+    def palettes(self) -> list:
+        return [self.palette(i) for i in range(len(self.boxes))]
 
 
 def features_for(ref: Reference, test_bgr: np.ndarray):
@@ -86,15 +97,16 @@ def check_photo(ref: Reference, test_bgr: np.ndarray, model: Model) -> PhotoResu
     return PhotoResult(status, out, a.quality, a.method, "", a.warped)
 
 
-def visibility(ref: Reference, model: Model) -> list[str]:
-    """For each part: if it vanished, would this app notice?
+def visibility(ref: Reference, model: Model, only=None) -> list[str]:
+    """For each part (or each part whose index is in `only`): if it vanished, would this app notice?
 
     The part is painted out of the reference and the result is judged like any
     photo. "hard" means the part blends into the board, and the user is told
     while they are still naming parts instead of finding out on the line.
     """
     out = []
-    for box, pal in zip(ref.boxes, ref.palettes):
+    for i in range(len(ref.boxes)) if only is None else only:
+        box, pal = ref.boxes[i], ref.palette(i)
         x0, y0, x1, y1 = ev.clip_box(box, ref.work.shape)
         m = 12
         X0, Y0 = max(0, x0 - m), max(0, y0 - m)
