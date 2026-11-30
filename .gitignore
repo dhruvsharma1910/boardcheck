@@ -12,3 +12,6 @@ Message-for-candidates.txt
 # offline bundles (tools/bundle.py)
 dist/
 wheels/
+# real labelled board photos (bench/get_real_boards.py)
+bench/real/
+.venv-train/

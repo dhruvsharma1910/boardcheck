@@ -1,0 +1,6 @@
+# Only for training the part detector (bench/train_detector.py). The app does not need these:
+# it runs the trained network (boardcheck/parts.onnx) through OpenCV.
+-r requirements.txt
+torch==2.15.0
+onnx
+onnxscript
