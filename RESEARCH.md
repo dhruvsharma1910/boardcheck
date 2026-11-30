@@ -26,12 +26,14 @@ chosen has to work with **one example and no training**.
 | Source | Content | Used? |
 |---|---|---|
 | [VisA](https://github.com/amazon-science/spot-diff) † | 4 PCB types, about 1,000 good and 100 bad photos each, missing parts among the defects. Data CC BY 4.0. | Best public fit. **Not downloaded** for this project. First thing to add. |
+| [Roboflow 100 "printed-circuit-board"](https://universe.roboflow.com/roboflow-100/printed-circuit-board) † | 672 photos of 155 real boards (Arduino Mega, Raspberry Pi 3B, Arty, Zedboard and many unnamed ones), every part boxed and labelled by people: 34 labels, and some boards only partly labelled. CC BY 4.0. | **Yes, to find and name parts** ([bench/get_real_boards.py](bench/get_real_boards.py), downloaded with my approval on 30 November). It has no photos of boards with parts missing, so it cannot measure the check itself. |
 | [PCB-DSLR](https://cvl.tuwien.ac.at/research/cvl-databases/pcb-dslr-dataset/) † | 748 photos of 165 boards, boxes for ICs only. Non-commercial research use. | No. No missing parts, small parts not labelled. |
 | [DeepPCB](https://github.com/tangsanli5201/DeepPCB) † | 1,500 template/test pairs: opens, shorts, mouse bites. | No. Trace defects, not parts. |
 | Own generator, [bench/synth.py](bench/synth.py) | Boards drawn from a seed in 7 colours and 13 part types. Any part can be left off, with its pads or wiped clean. A camera model adds shift, tilt, uneven light, shadow, glare, blur, noise, JPEG, and the drift of an AI image editor. | **Yes.** The answer is known exactly, so every claim below is measured. |
 
-**The honest gap:** all measurements are on drawn boards. Nothing here has been
-measured on real photographs or on real AI-edited images.
+**The honest gap:** the missing-part check is measured on drawn boards only.
+Finding and naming parts is also measured on real photos of 21 boards it never
+learned from (see README). Nothing has been measured on real AI-edited images.
 
 ## Options compared
 

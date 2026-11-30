@@ -23,7 +23,7 @@ never imports it.
 | I chose | I gave up | Why |
 |---|---|---|
 | Compare with one reference photo | Learning what each part type looks like, for checking | The demo board is unseen and there is one good photo of it. There is nothing to train on. |
-| A small network that guesses each found part's kind (`kinds.py`), used only for its name | Knowing how often it is right on real boards | It learned from drawn boards, so on a real one it will sometimes guess wrong. A wrong name is only a label; the check compares with the good photo and does not use it. When it is not sure, the part stays "Part n". |
+| A small trained network that finds and names the parts (`detect.py`, run through OpenCV) | Names for parts it saw too few of (displays, fuses, batteries), and being told how sure it is | Trained on 554 photos of 134 real boards plus drawn boards. On real boards it never saw, it boxes 71% of the parts 16 px and up and names 78% of those right. It only proposes boxes and names: whether a part is missing is still decided by comparing with the good photo, which works on a board nobody has labelled. |
 | Measurements plus a 7-weight model | A neural network's tolerance of odd textures | Runs in well under a second on a CPU, no weights to ship, and every verdict can be explained. A network (DINOv2) was considered but **not measured**; see RESEARCH.md. |
 | Noise floor per photo | Fixed thresholds that are easier to reason about | The same difference is damning in a clean photo and ordinary in a blurred one. |
 | Three answers | The brief's simpler OK / missing | A wrong OK ships a bad board. An honest "look here" costs a glance. OK is only green when nothing is missing and nothing is in doubt. |

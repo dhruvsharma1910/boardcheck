@@ -43,7 +43,7 @@ python3 tools/bundle.py
 ## Use it
 
 1. **Good board.** Drop in a photo with every part fitted. Or click *Try the sample board*, or one of the five *practice boards* whose parts are already named.
-2. **Name parts.** Click a part and a box appears around it; type its name. Or drag a box yourself. Or press **Find all parts**: the app boxes every part it can see and names each one by what it looks like (Resistor 1, Chip 2, LED 3 and so on). A part it is not sure about is called Part 1, Part 2 and so on. The names are guesses: rename any you like, and remove any box that isn't a part. A box you click or drag yourself gets a suggested name the same way. Boxes move and resize, names are saved as you go.
+2. **Name parts.** Press **Find all parts**: a small network trained on photos of real boards boxes every part it can see and names each one by its kind (Resistor 1, Capacitor 2, Chip 3, Connector 4, LED 5 and so on). The names are guesses: rename any you like, and remove any box that isn't a part. Or click a part: you get the network's box and name for it, or, where it found nothing, a box drawn from the edges around your click. Or drag a box yourself; it gets the name of the part it covers. Boxes move and resize, names are saved as you go.
    **Label pins.** Select the box around a connector and press *Label pins*. Pick the board
    and the connector, and the corner pin 1 is in. The box is split into pins, each named by
    what it means (`D13 = SPI SCK, built-in LED`), so a missing or bent pin is reported by
@@ -78,29 +78,40 @@ On 480 test photos of 60 boards never used for tuning, under four kinds of camer
 
 Each photo takes about 0.4 seconds on an M2 Pro.
 
-**Find all parts**, on 40 drawn boards not used to tune it: 92% of parts got a box and
-95% of the boxes were real parts. It is weakest where parts match the board: black parts
-on black boards (71%) and white boards (71%, where it often boxes a part's body but not
-its metal ends). Naming parts with nothing but its boxes and checking 160 photos gave no
-wrong answers; 19 photos asked the operator to look. With the same boards held small in
-a busy photo (a paper bag, a tiled floor, a hand, a cable), 3 of 591 boxes landed off the
-board, but only 48% of parts were boxed: small parts are then a few pixels across. For
-your own reference photo, fill the frame with the board. `python -m bench.find_eval 500 540`
-repeats this.
+**Find all parts** is a small network (1.6 million weights, [boardcheck/detect.py](boardcheck/detect.py))
+trained on 554 photos of 134 real boards, every part boxed and labelled by people (see
+[Credits](#credits)), and on drawn boards. It looks at the whole photo, then zooms in on
+the area where it found parts. On 21 real boards it never learned from and 60 drawn test
+boards, run once (`python -m bench.detect_eval final`):
 
-**Naming parts by kind.** Find all parts then names each box with a small neural network
-([boardcheck/kinds.py](boardcheck/kinds.py)) trained on 200 drawn boards (`python -m
-bench.fit_kinds`). On 60 test boards it never saw, of 3,969 parts that got a box, 99.2%
-were named right, 0.1% wrong and 0.7% left as Part n; 22 of 249 boxes that held no part
-were given a name anyway. Held small in a busy photo: 96.2% right, 0.2% wrong. `python
--m bench.kind_eval 900 960` repeats this. These numbers mostly show that it learned the
-drawings: it has never seen a real board, and real boards have parts the drawings lack
-(displays, switches, jacks). Expect more wrong names and more Part n on a real photo. A
-name is only a label: the check compares each box with the good photo and does not use
-it.
+| | Real boards: parts 16 px and up that got a box | named right | Drawn boards: parts that got a box | named right |
+|---|---|---|---|---|
+| Previous finder (boxes from colour; names came from a second model) | 16% | – | 67% | – |
+| Trained network | **71%** | **78%** | **98%** | **98%** |
 
-All of this was measured on drawn boards, not real photographs. See
-[RESEARCH.md](RESEARCH.md) for the comparison and its limits.
+- **Small parts.** The network sees the board at 640 pixels across. Most labelled parts
+  in these photos are resistors and capacitors under 10 pixels at that size; counting
+  them, 38% of all real parts got a box.
+- **Wrong names.** Two thirds of the wrong names are a tiny resistor called a capacitor or
+  the other way round. Next: a chip called a transistor and the other way round.
+- **Boxes on no part.** The labels are incomplete: some boards have only some parts
+  labelled. 59% of the boxes touch no label at all. The AI looked at 60 of those, picked
+  at random: about 50 were on a part the labellers had skipped, 4 were not parts (a
+  printed logo, bare pads), and 6 it could not tell. So roughly 9 boxes in 10 are on a
+  part: an estimate from that sample, not a measurement.
+- **Board held small in a busy photo** (drawn boards over a paper bag, a tiled floor, a
+  hand, a cable): 89% of parts boxed, 96% named right, 7% of boxes on no part.
+- **Time:** 33 ms for a 12-megapixel photo on an M2 Pro.
+- **Not covered:** parts the labels have too few of to learn (displays, fuses,
+  potentiometers, batteries, buzzers). A box on one of those gets the nearest kind it
+  knows, or no box.
+
+Names are only labels: the missing-part check compares each box with the good photo and
+does not use them. An earlier namer trained only on drawn boards scored 99% on drawings
+and left real boards as Part n; it was replaced.
+
+The missing-part check itself is measured on drawn boards only: the real photo set has no
+boards with parts missing. See [RESEARCH.md](RESEARCH.md) for the comparison and its limits.
 
 ## More
 
@@ -123,8 +134,29 @@ network cut. The same start-to-finish check on your own machine:
 .venv/bin/python tests/smoke.py
 ```
 
+Retrain the part finder (about 35 minutes on an M2 Pro; downloads 60 MB of photos and PyTorch):
+
+```bash
+python3 -m venv .venv-train && .venv-train/bin/pip install -r requirements-train.txt
+.venv-train/bin/python -m bench.get_real_boards && .venv-train/bin/python -m bench.train_detector
+.venv/bin/python -m bench.detect_eval dev
+```
+
 Repeat the benchmark (about 15 minutes):
 
 ```bash
 .venv/bin/pip install -r requirements-bench.txt && .venv/bin/python -m bench.dataset train dev test && .venv/bin/python -m bench.fit test
 ```
+
+## Credits
+
+The real board photos the part finder learned from are Roboflow 100
+["printed-circuit-board"](https://universe.roboflow.com/roboflow-100/printed-circuit-board)
+(part of [RF100](https://rf100.org)), licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), originally created by T, Pankaj,
+Aniket Dhanotia, Tejasvi Singh, Garvita Vijay, Goku, Kavya Shukla, Aniket Choudhary,
+Ananya Kharayat, Monika Patel, Pearl Rathour, Devansh Shrivastava, Priyansh Urajput,
+Sejal, Roshni Ghai, Krishna Gambhir, Ayush Sahu, Ujjwal Sharma, Divyam Jha, Kanchan,
+Kartik Attri, Lav Naruka, Kas and Preeti Sharma. The photos are not in this repository;
+`bench/get_real_boards.py` downloads them. Only the network trained on them
+(`boardcheck/parts.onnx`) is included.
