@@ -7,8 +7,17 @@ from general knowledge and were not re-read.
 ## The question
 
 One photo of a good board, boxes named by the user, then photos of the same
-board from a fixed camera. The board at the demo is unseen, so whatever is
-chosen has to work with **one example and no training**.
+board from a fixed camera. The board at the demo is unseen, so whatever decides
+"missing" has to work from **one example of that board, with no training on it**.
+
+That splits the job in two, and they were researched separately:
+
+1. **The check** (is each named part still there?). It cannot be trained on the
+   demo board, so it compares each photo with the one good photo. Most of this
+   document is about that.
+2. **Help with naming** (where are the parts, and what kind is each?). This can
+   be learned from other boards, because a resistor looks like a resistor on any
+   board. See [Finding and naming parts](#finding-and-naming-parts).
 
 ## Existing tools and papers
 
@@ -26,14 +35,15 @@ chosen has to work with **one example and no training**.
 | Source | Content | Used? |
 |---|---|---|
 | [VisA](https://github.com/amazon-science/spot-diff) † | 4 PCB types, about 1,000 good and 100 bad photos each, missing parts among the defects. Data CC BY 4.0. | Best public fit. **Not downloaded** for this project. First thing to add. |
-| [Roboflow 100 "printed-circuit-board"](https://universe.roboflow.com/roboflow-100/printed-circuit-board) † | 672 photos of 155 real boards (Arduino Mega, Raspberry Pi 3B, Arty, Zedboard and many unnamed ones), every part boxed and labelled by people: 34 labels, and some boards only partly labelled. CC BY 4.0. | **Yes, to find and name parts** ([bench/get_real_boards.py](bench/get_real_boards.py), downloaded with my approval on 30 November). It has no photos of boards with parts missing, so it cannot measure the check itself. |
+| [Roboflow 100 "printed-circuit-board"](https://universe.roboflow.com/roboflow-100/printed-circuit-board) † | 672 photos of 193 real boards, counted by name (Arduino Mega, Raspberry Pi 3B, Arty, Zedboard and many unnamed ones), every part boxed and labelled by people: 34 labels, and some boards only partly labelled. CC BY 4.0. | **Yes, to find and name parts** ([bench/get_real_boards.py](bench/get_real_boards.py), downloaded with my approval on 29 November). It has no photos of boards with parts missing, so for the check it is only used with parts painted out ([bench/real_check.py](bench/real_check.py)). |
 | [PCB-DSLR](https://cvl.tuwien.ac.at/research/cvl-databases/pcb-dslr-dataset/) † | 748 photos of 165 boards, boxes for ICs only. Non-commercial research use. | No. No missing parts, small parts not labelled. |
 | [DeepPCB](https://github.com/tangsanli5201/DeepPCB) † | 1,500 template/test pairs: opens, shorts, mouse bites. | No. Trace defects, not parts. |
 | Own generator, [bench/synth.py](bench/synth.py) | Boards drawn from a seed in 7 colours and 13 part types. Any part can be left off, with its pads or wiped clean. A camera model adds shift, tilt, uneven light, shadow, glare, blur, noise, JPEG, and the drift of an AI image editor. | **Yes.** The answer is known exactly, so every claim below is measured. |
 
-**The honest gap:** the missing-part check is measured on drawn boards only.
-Finding and naming parts is also measured on real photos of 21 boards it never
-learned from (see README). Nothing has been measured on real AI-edited images.
+**The honest gap:** no photo of a real board with a part really removed has been
+tested. The check is measured on drawn boards, and on real photos with parts
+painted out (below). Finding and naming parts is measured on real photos of 21
+boards it never learned from. Nothing has been measured on real AI-edited images.
 
 ## Options compared
 
@@ -84,11 +94,69 @@ refitted on the same training boards, gives:
 That is one answer, three checks and one photo, too little to replace a method
 that was already frozen and scored on the final boards. It was not adopted.
 
+### The same check on photos of real boards
+
+The method was fitted on drawn boards only, so the open question was whether real
+board texture sets it off. Each real photo was checked against itself photographed
+again by the same camera model, once complete and once with one to three named
+parts painted out ([bench/real_check.py](bench/real_check.py), results in
+[bench/RESULTS-real.md](bench/RESULTS-real.md)). On 38 photos of 19 boards held
+back and run once:
+
+| Capture change | Parts in place called missing | sent to check by eye | Painted-out parts called missing | sent to check by eye | called in place |
+|---|---|---|---|---|---|
+| easy | 0 of 811 | 0 | 79 of 79 | 0 | 0 |
+| line | 0 of 811 | 0 | 79 of 79 | 0 | 0 |
+| harsh | 2 of 811 | 43 | 75 of 79 | 4 | 0 |
+
+No photo was refused, so alignment held on all of them. Nothing in the app was
+changed after the development run (76 photos of 38 other boards: 7 false alarms in
+1,607, all under `harsh`). The limit of this test: a painted-out part is smoother
+than a real empty footprint, which keeps its pads, so the "called missing" columns
+flatter the app. The false-alarm columns do not depend on the painting.
+
+## Finding and naming parts
+
+Naming every part by hand is the slow step, so the app offers boxes and names. Three
+ways were built and measured, in this order
+([bench/detect_eval.py](bench/detect_eval.py), final boards, run once):
+
+| Way | Real boards: parts 16 px and up that got a box | named right | Drawn boards: boxed | named right |
+|---|---|---|---|---|
+| Boxes from colour and edges (`suggest.find_parts`), no names | 16% | – | 67% | – |
+| The same boxes, named by a small classifier trained on drawn boards (removed) | 16% | not measured; on my own board photo it left the parts as "Part n" | 67% | 99% of the boxed parts |
+| One network that finds and names, trained on real photos and drawn boards (`detect.py`) | **71%** | **78%** | **98%** | **98%** |
+
+The second row is the lesson of this project: a model that scores 99% on drawings
+can be useless on photographs. It was replaced after it was tried on a real board.
+
+The network that replaced it follows the CenterNet idea
+([Objects as Points, arXiv 1904.07850](https://arxiv.org/abs/1904.07850)): for each
+spot on the board it scores each kind of part and predicts the size of a part centred
+there, trained with focal loss ([arXiv 1708.02002](https://arxiv.org/abs/1708.02002)).
+It has 1.6 million weights, trains in about 35 minutes on a laptop, and is exported
+to ONNX so the app runs it through OpenCV with no deep-learning library installed.
+The photos are from Roboflow 100
+([arXiv 2211.13523](https://arxiv.org/abs/2211.13523), and the data-source table
+above). Boards were split by name, so no board is on both sides of the test.
+
+Not tried: a ready-made detector such as Ultralytics YOLO, so no claim is made about
+which would find more parts. The small network was written by hand so that training
+needs only PyTorch, the app needs only OpenCV, and every step can be explained.
+
+The limits are in the README: parts under about 10 px are mostly missed, two thirds
+of the wrong names are a resistor and a capacitor mixed up, and the labels of the
+photo set are incomplete.
+
 ## What was picked and why
 
-Align, measure each named part, judge the difference against the photo's own
-noise, decide with a 7-weight model. It beats the simple methods where they
-break (light, redrawn texture), runs on a CPU, and can say why.
+**For the check:** align, measure each named part, judge the difference against the
+photo's own noise, decide with a 7-weight model. It beats the simple methods where
+they break (light, redrawn texture), runs on a CPU, and can say why.
+
+**For naming:** the trained network above proposes boxes and names. The user keeps
+the last word, and the check never uses the names, so a wrong name cannot cause a
+wrong verdict.
 
 ## What was tried and dropped, or rejected
 
@@ -97,7 +165,7 @@ break (light, redrawn texture), runs on a CPU, and can say why.
 - **Template matching.** The best simple method and the real competitor. It cannot tell "printed text changed" from "part gone".
 - **Global light matching.** Built, measured, removed. It looked essential and made results worse once each part was corrected by the ring of board around it. The code stays in [bench/dropped_light.py](bench/dropped_light.py) so the row above can be reproduced.
 - **Raw differences as features.** Replaced by ratios to a noise floor: a difference of 0.12 is damning in a clean photo and ordinary in a blurred one.
-- **YOLO or another trained detector.** Needs labelled examples of these parts. There are none, and the demo board is unseen.
+- **A trained detector as the checker** (find the parts in every photo and report the ones not found). It would need labelled photos of this board with parts present and missing. There are none, and the demo board is unseen. A trained detector is used only to propose boxes and names (above); it misses 29% of the larger parts on real boards, and as the checker each miss would be a false alarm.
 - **Asking a vision language model.** Not allowed (offline), and not repeatable.
 
 ## Not tested: DINOv2
