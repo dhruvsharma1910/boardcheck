@@ -108,6 +108,11 @@ def main(split="dev"):
              "| | said present | said check by eye | said missing |", "|---|---|---|---|",
              *(f"| really {n} | {(v[mask] == 0).sum()} | {(v[mask] == 1).sum()} | {(v[mask] == 2).sum()} |"
                for n, mask in (("present", ~yt), ("missing", yt)))]
+    called_wrong = np.bincount(inv, weights=((v != np.where(yt, 2, 0)) & (v != 1)).astype(float)) > 0
+    asks = np.bincount(inv, weights=(v == 1).astype(float)) > 0
+    three += ["", f"By photo, with that verdict: {(~called_wrong & ~asks).sum()} answered exactly right, "
+              f"{(~called_wrong & asks).sum()} right but with a part sent to check by eye, "
+              f"{called_wrong.sum()} containing a wrong answer."]
     per = ["", "By part type and board colour (two-way errors / checks):", "", "| | errors | checks |", "|---|---|---|"]
     pred = pt >= best_cut(ptr, y)
     for field in ("kind", "mask"):

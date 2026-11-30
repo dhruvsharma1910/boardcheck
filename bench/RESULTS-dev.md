@@ -20,6 +20,8 @@ Shipped three-way verdict, same unseen boards:
 | really present | 4294 | 24 | 0 |
 | really missing | 0 | 14 | 396 |
 
+By photo, with that verdict: 284 answered exactly right, 36 right but with a part sent to check by eye, 0 containing a wrong answer.
+
 Alignment quality on the right board: min 0.84, median 0.98 (320 photos). On a different board: max 0.02, median 0.01 (60 photos).
 
 By part type and board colour (two-way errors / checks):
