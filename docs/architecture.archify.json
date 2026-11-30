@@ -9,7 +9,7 @@
     "feedback_links": false,
     "viewBox": [
       1260,
-      830
+      940
     ]
   },
   "components": [
@@ -20,7 +20,7 @@
       "sublabel": "photos and names",
       "pos": [
         40,
-        290
+        400
       ],
       "size": [
         130,
@@ -34,7 +34,7 @@
       "sublabel": "app.js, 3 steps",
       "pos": [
         230,
-        290
+        400
       ],
       "size": [
         140,
@@ -48,7 +48,7 @@
       "sublabel": "FastAPI, 127.0.0.1",
       "pos": [
         440,
-        290
+        400
       ],
       "size": [
         150,
@@ -62,7 +62,7 @@
       "sublabel": "store.py, JSON and JPG",
       "pos": [
         430,
-        120
+        230
       ],
       "size": [
         170,
@@ -70,13 +70,42 @@
       ]
     },
     {
-      "id": "suggest",
+      "id": "detect",
       "type": "backend",
-      "label": "Click to box",
-      "sublabel": "suggest.py",
+      "label": "Find and name parts",
+      "sublabel": "detect.py, 12 kinds",
       "pos": [
-        680,
-        120
+        670,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "Resistor, Chip, LED, ..."
+    },
+    {
+      "id": "parts",
+      "type": "database",
+      "label": "parts.onnx",
+      "sublabel": "trained network, 6 MB",
+      "pos": [
+        890,
+        230
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "pins",
+      "type": "backend",
+      "label": "Pin labels",
+      "sublabel": "pinouts.py",
+      "pos": [
+        230,
+        230
       ],
       "size": [
         140,
@@ -90,7 +119,7 @@
       "sublabel": "imaging.py",
       "pos": [
         680,
-        290
+        400
       ],
       "size": [
         140,
@@ -104,7 +133,7 @@
       "sublabel": "align.py",
       "pos": [
         890,
-        290
+        400
       ],
       "size": [
         130,
@@ -119,7 +148,7 @@
       "sublabel": "evidence.py, 7 numbers",
       "pos": [
         1050,
-        430
+        540
       ],
       "size": [
         160,
@@ -133,7 +162,7 @@
       "sublabel": "decide.py",
       "pos": [
         680,
-        430
+        540
       ],
       "size": [
         140,
@@ -148,7 +177,7 @@
       "sublabel": "7 weights, 2 cut-offs",
       "pos": [
         670,
-        570
+        680
       ],
       "size": [
         160,
@@ -162,10 +191,24 @@
       "sublabel": "bench/, before release",
       "pos": [
         665,
-        730
+        840
       ],
       "size": [
         170,
+        64
+      ]
+    },
+    {
+      "id": "train",
+      "type": "external",
+      "label": "Train detector",
+      "sublabel": "bench/, 554 real photos",
+      "pos": [
+        880,
+        30
+      ],
+      "size": [
+        190,
         64
       ]
     }
@@ -178,7 +221,9 @@
         "page",
         "api",
         "store",
-        "suggest",
+        "pins",
+        "detect",
+        "parts",
         "imaging",
         "align",
         "evidence",
@@ -210,22 +255,35 @@
       "toSide": "bottom"
     },
     {
-      "id": "click",
+      "id": "find",
       "from": "api",
-      "to": "suggest",
-      "label": "click",
+      "to": "detect",
+      "label": "find, click, drag",
       "fromSide": "right",
       "toSide": "left",
       "via": [
         [
           635,
-          322
+          432
         ],
         [
           635,
-          152
+          262
         ]
       ]
+    },
+    {
+      "id": "net",
+      "from": "parts",
+      "to": "detect",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "pinout",
+      "from": "api",
+      "to": "pins",
+      "label": "pinouts"
     },
     {
       "id": "photo",
@@ -251,7 +309,7 @@
       "via": [
         [
           1130,
-          322
+          432
         ]
       ]
     },
@@ -275,7 +333,7 @@
       "via": [
         [
           515,
-          462
+          572
         ]
       ]
     },
@@ -294,6 +352,15 @@
       "variant": "dashed",
       "fromSide": "top",
       "toSide": "bottom"
+    },
+    {
+      "id": "trains",
+      "from": "train",
+      "to": "parts",
+      "label": "trains once",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
     }
   ]
 }

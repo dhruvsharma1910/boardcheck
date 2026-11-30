@@ -7,8 +7,12 @@ Made with [Archify](https://github.com/tt-a1i/archify) 3.3.1 from
 [docs/architecture.html](docs/architecture.html) in a browser for the interactive version.
 
 Everything inside the frame runs on one laptop. There is no other service. The
-benchmark sits outside it: it runs before release to fit the weights, and the app
-never imports it.
+benchmark and the detector's training sit outside it: they run before release, one
+to fit the weights in `model.json`, the other to train `parts.onnx`, and the app
+never imports either. When the operator names parts, Find all parts, a click and a
+drawn box all ask the same detector for boxes and kinds (a click where it found
+nothing falls back to a box drawn from edges). Checking a photo does not use it: a
+part counts as missing by comparing with the good photo.
 
 ## What happens to one photo
 
