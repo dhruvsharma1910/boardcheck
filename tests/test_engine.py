@@ -2,6 +2,7 @@
 import io
 import json
 import unittest
+from collections import Counter
 from pathlib import Path
 
 import cv2
@@ -11,9 +12,15 @@ from PIL import Image
 from bench import synth
 from boardcheck.decide import Model
 from boardcheck.imaging import BadPhoto, load_image
-from boardcheck.kinds import SHOWN, KindModel, guess
 from boardcheck.pipeline import Reference, check_photo, visibility
 from boardcheck.suggest import find_parts, suggest_box
+from boardcheck.detect import CLASSES, SIZE, STRIDE, detector, parts_on
+from bench.detect_eval import SYN_MAP, report, score_photo
+
+REAL = Path(__file__).parents[1] / "bench" / "real" / "data.yaml"
+# Floors for the detector tests, a little under what it measured (see the test output).
+DRAWN_FOUND, DRAWN_RIGHT, DRAWN_OFF = .9, .95, .05
+REAL_FOUND_BIG, REAL_RIGHT = .8, .6
 
 
 def parts_of(board):
@@ -188,42 +195,56 @@ def iou(a, b):
     return ix / (a[2] * a[3] + b[2] * b[3] - ix)
 
 
-class Kinds(unittest.TestCase):
-    """Find all parts names each box by its kind ("Resistor 3") when it is sure."""
+class Detector(unittest.TestCase):
+    """The part detector (boardcheck/detect.py): Find all parts boxes and names parts with it."""
 
-    def test_names_parts_by_kind(self):
-        named = right = boxed = 0
+    def test_opencv_runs_the_network(self):
+        out = detector().raw(np.zeros((SIZE, SIZE, 3), np.uint8))
+        self.assertEqual(out.shape, (len(CLASSES) + 4, SIZE // STRIDE, SIZE // STRIDE))
+        self.assertTrue(0 <= out[:len(CLASSES)].min() and out[:len(CLASSES)].max() <= 1)
+
+    def test_finds_and_names_parts_on_drawn_boards(self):
+        t = Counter()
         for seed, mask in ((821, "green"), (822, "black"), (823, "white"), (824, "purple")):  # not training boards
             b = synth.make_board(seed, mask=mask)
-            photo = synth.capture(synth.render(b), synth.LEVELS["line"], seed)[0]
-            found = find_parts(photo)
-            for box, (name, _) in zip(found, guess(photo, found)):
-                best = max(b.parts, key=lambda p: iou(p.box, box))
-                if iou(best.box, box) > .5:
-                    boxed += 1
-                    named += name is not None
-                    right += name == SHOWN[best.kind]
-        print(f"\n  part kinds: {named}/{boxed} boxed parts named, {right} of them right")
-        self.assertGreater(named / boxed, .7)
-        self.assertGreater(right / named, .93)
+            photo, M = synth.capture(synth.render(b), synth.LEVELS["line"], seed)
+            truth = [(synth.moved(p.box, M), SYN_MAP[p.kind]) for p in b.parts]
+            t += score_photo([(box, name, 1) for box, name in parts_on(photo)], truth)
+        print(f"\n  detector, drawn boards: {report(t)}")
+        self.assertGreater(t["found"] / t["parts"], DRAWN_FOUND)
+        self.assertGreater(t["right"] / t["found"], DRAWN_RIGHT)
+        self.assertLess(t["off part"] / t["boxes"], DRAWN_OFF)
 
-    def test_not_sure_means_no_name(self):
-        m = KindModel.load()
-        flat = np.full((1, len(m.b2)), 1 / len(m.b2))
-        self.assertEqual(m.names(flat)[0][0], None)
+    def test_nothing_boxed_off_the_board(self):
+        for seed, mask in ((818, "blue"), (819, "red"), (820, "green")):
+            b = synth.make_board(seed, mask=mask)
+            photo, M = synth.in_clutter(synth.render(b), seed)
+            outline = cv2.transform(np.float32([[[0, 0], [b.w, 0], [b.w, b.h], [0, b.h]]]), M).reshape(-1, 1, 2)
+            found = parts_on(photo)
+            off = [f for f, _ in found if cv2.pointPolygonTest(outline, (f[0] + f[2] / 2, f[1] + f[3] / 2), True) < -5]
+            self.assertEqual(off, [], mask)
+            self.assertGreater(len(found), 8, mask)
 
-    def test_a_box_on_bare_board_gets_no_name(self):
-        b = synth.make_board(825, mask="blue")
-        photo = synth.render(b)
-        found = find_parts(photo)
-        empty = []
-        for x in range(80, b.w - 120, 90):  # squares of bare board, away from every part
-            box = (x, b.h - 58, 40, 40)
-            if not any(iou(p.box, box) > 0 or (p.y + p.h > b.h - 70) for p in b.parts):
-                empty.append(box)
-        self.assertTrue(empty)
-        names = [n for n, _ in guess(photo, empty, found)]
-        self.assertLessEqual(sum(n is not None for n in names), len(names) // 4, names)
+    def test_named_parts_are_left_alone(self):
+        b = synth.make_board(815, mask="green")
+        img = synth.render(b)
+        named = [(p.x, p.y, p.w, p.h) for p in b.parts[:5]]
+        found = parts_on(img, named)
+        self.assertFalse([f for f, _ in found for n in named if iou(f, n) > .3])
+        self.assertTrue(found)
+
+    @unittest.skipUnless(REAL.exists(), "real board photos not downloaded (python -m bench.get_real_boards)")
+    def test_finds_and_names_parts_on_real_boards(self):
+        """Four real boards the detector never learned from (its dev boards)."""
+        from bench import real_boards
+        t = Counter()
+        for path in real_boards.split()["dev"]:
+            if real_boards.board_of(path) in ("Zedboard", "Zybo", "MicroZed_Top", "UTL-016"):
+                img, truth = real_boards.photo(path)
+                t += score_photo([(box, name, 1) for box, name in parts_on(img)], truth)
+        print(f"\n  detector, real boards: {report(t)}")
+        self.assertGreater(t["found big"] / t["big parts"], REAL_FOUND_BIG)
+        self.assertGreater(t["right"] / t["found"], REAL_RIGHT)
 
 
 class FindAll(unittest.TestCase):

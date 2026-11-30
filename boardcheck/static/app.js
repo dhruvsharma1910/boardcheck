@@ -291,7 +291,7 @@ function viewName() {
   S.stage = st;
   ui = { hint: h("div", { class: "hint" }, "Click a part, or drag a box around it"), list: h("ul", { class: "list" }),
     next: h("button", { class: "btn main", onclick: () => go(3) }, "Check photos"), count: h("p", {}),
-    find: h("button", { class: "btn small", onclick: findAll, title: "Box every part the app can see and name it by its kind (Resistor, Chip, ...) when it is sure. Remove any box that is not a part." }, "Find all parts"),
+    find: h("button", { class: "btn small", onclick: findAll, title: "Box every part the app can see and name it by its kind (Resistor, Capacitor, Chip, Connector, ...). Remove any box that is not a part." }, "Find all parts"),
     pins: h("button", { class: "btn small", onclick: () => labelPins(), title: "Split the selected connector into its pins, each named by what it means" }, "Label pins") };
   st.el.append(ui.hint);
   ui.head = h("header", {}, h("h2", {}, "Parts on this board"), ui.count, h("div", { class: "row tools" }, ui.find, ui.pins));

@@ -202,6 +202,9 @@ def find_parts(img: np.ndarray, taken=()):
     (printed labels, outlines, traces) are cut away; round things in the board's
     corners are taken for mounting holes. Parts already named in `taken` are
     skipped. Measured by bench/find_eval.py.
+
+    The app now finds parts with the trained detector (detect.py); this is kept
+    as the colour-only baseline that bench/detect_eval.py compares it with.
     """
     H0, W0 = img.shape[:2]
     small = fit_long(img, LONG) if max(H0, W0) > LONG else img

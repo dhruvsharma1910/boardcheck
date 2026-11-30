@@ -15,12 +15,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import kinds, pinouts
+from . import detect, pinouts
 from .decide import CHECK, MISSING, PRESENT, Model
 from .imaging import BadPhoto, jpeg, load_image
 from .pipeline import Reference, check_photo, visibility
 from .store import ID, NotFound, Store
-from .suggest import find_parts, suggest_box
+from .suggest import _overlaps, suggest_box
 
 HERE = Path(__file__).parent
 SAMPLES = HERE.parent / "samples"
@@ -37,8 +37,8 @@ class PartIn(BaseModel):
     name: str = Field(min_length=1, max_length=40)
     x: float
     y: float
-    w: float = Field(ge=4)
-    h: float = Field(ge=4)
+    w: float = Field(ge=detect.MIN_SIDE)
+    h: float = Field(ge=detect.MIN_SIDE)
 
 
 class Point(BaseModel):
@@ -176,36 +176,47 @@ def create_app(data_dir: Path) -> FastAPI:
                 p["visibility"] = v
         return b
 
-    @app.post("/api/boards/{bid}/suggest")
-    def suggest(bid: str, at: Point):
+    found_cache: dict[str, tuple[int, list]] = {}
+
+    def found_on(bid, img, named):
+        """[(box, name)] for the parts the detector finds on a board, minus the named ones.
+        The detector runs once per reference photo; clicks and drags reuse its answer."""
+        stamp = (store.board_dir(bid) / "reference.jpg").stat().st_mtime_ns
+        if found_cache.get(bid, (None,))[0] != stamp:
+            found_cache[bid] = (stamp, detect.parts_on(img))
+        return [(b, n) for b, n in found_cache[bid][1] if not any(_overlaps(b, t) for t in named)]
+
+    def board_and_named(bid):
         b = store.board(bid)
         img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
-        named = [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+        return img, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+
+    @app.post("/api/boards/{bid}/suggest")
+    def suggest(bid: str, at: Point):
+        """The part under a click: the detector's box when it found one there, else one drawn from edges."""
+        img, named = board_and_named(bid)
+        hit = detect.at(found_on(bid, img, named), at.x, at.y)
+        if hit:
+            return {"box": dict(zip("xywh", map(float, hit[0]))), "kind": hit[1]}
         box = suggest_box(img, at.x, at.y, named)
         if box is None:
             return {"box": None, "kind": None}
-        return {"box": dict(zip("xywh", map(float, box))), "kind": kind_of(img, box, named)}
+        return {"box": dict(zip("xywh", map(float, box))), "kind": kind_of(bid, img, box, named)}
 
-    def kind_of(img, box, named):
-        """The kind of part in one box, judged next to the other parts on the board."""
-        context = named if len(named) >= 4 else find_parts(img, named) + named
-        return kinds.guess(img, [box], context)[0][0]
+    def kind_of(bid, img, box, named):
+        """The kind of part in one box drawn by hand, or None when the detector found no part there."""
+        return detect.name_of(found_on(bid, img, named), box)
 
     @app.post("/api/boards/{bid}/kind")
     def kind(bid: str, box: Box):
-        b = store.board(bid)
-        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
-        return {"kind": kind_of(img, (box.x, box.y, box.w, box.h), [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]])}
+        img, named = board_and_named(bid)
+        return {"kind": kind_of(bid, img, (box.x, box.y, box.w, box.h), named)}
 
     @app.post("/api/boards/{bid}/find")
     def find(bid: str):
-        """Every part the app can see, except those already named, each with its kind if the app is sure."""
-        b = store.board(bid)
-        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
-        named = [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
-        boxes = find_parts(img, named)
-        names = kinds.guess(img, boxes, named)
-        return {"boxes": [dict(zip("xywh", map(float, box)), kind=name) for box, (name, _) in zip(boxes, names)]}
+        """Every part the app can see, except those already named, each with its kind."""
+        img, named = board_and_named(bid)
+        return {"boxes": [dict(zip("xywh", map(float, box)), kind=name) for box, name in found_on(bid, img, named)]}
 
     # -- checks
     @app.get("/api/boards/{bid}/checks")

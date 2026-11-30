@@ -12,9 +12,12 @@ import uuid
 from pathlib import Path
 
 import cv2
+import numpy as np
 import uvicorn
 
 from bench import synth
+from bench.detect_eval import SYN_MAP
+from boardcheck.detect import SHOWN, iou
 from boardcheck.server import create_app
 
 STATIC = Path(__file__).parent.parent / "boardcheck" / "static"
@@ -111,10 +114,16 @@ class Server(unittest.TestCase):
         self.assertIn("could not be read", body["detail"])
 
     def test_click_suggests_a_box(self):
+        """A click on a part gives a box around it and the part's kind."""
         b = self.new_board(named=False)
-        p = self.board.parts[0]
-        _, r, _ = self.call("POST", f"/api/boards/{b['id']}/suggest", dict(x=p.x + p.w / 2, y=p.y + p.h / 2))
-        self.assertIsNotNone(r["box"])
+        hits = named = 0
+        for p in self.board.parts[:8]:
+            _, r, _ = self.call("POST", f"/api/boards/{b['id']}/suggest", dict(x=p.x + p.w / 2, y=p.y + p.h / 2))
+            self.assertIsNotNone(r["box"])
+            hits += iou(tuple(r["box"][k] for k in "xywh"), p.box) > .5
+            named += r["kind"] == SHOWN[SYN_MAP[p.kind]]
+        self.assertGreaterEqual(hits, 6)
+        self.assertGreaterEqual(named, 6)
 
     def test_find_all_parts(self):
         b = self.new_board(named=False)
@@ -128,11 +137,21 @@ class Server(unittest.TestCase):
         kinds = [q["kind"] for q in r["boxes"]]
         self.assertGreater(sum(k is not None for k in kinds), len(kinds) // 2, kinds)  # most are named by kind
 
+    def test_found_boxes_can_be_saved(self):
+        """Every box Find all parts offers is a part the app accepts, even on a small photo."""
+        small = cv2.imencode(".jpg", cv2.resize(cv2.imdecode(np.frombuffer(self.good, np.uint8), cv2.IMREAD_COLOR), None, fx=.2, fy=.2))[1].tobytes()  # parts 3 to 6 px
+        _, b, _ = self.call("POST", "/api/boards", files=[("small.jpg", small)])
+        code, r, _ = self.call("POST", f"/api/boards/{b['id']}/find")
+        self.assertEqual(code, 200)
+        self.assertTrue(r["boxes"])
+        parts = [dict(id=f"p{i}", name=f"{q['kind'] or 'Part'} {i}", **{k: q[k] for k in "xywh"}) for i, q in enumerate(r["boxes"])]
+        self.assertEqual(self.call("PUT", f"/api/boards/{b['id']}/parts", parts)[0], 200)
+
     def test_kind_of_one_box(self):
         b = self.new_board(named=False)
         part = next(p for p in self.board.parts if p.kind == "header")
         code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=part.x, y=part.y, w=part.w, h=part.h))
-        self.assertEqual((code, r["kind"]), (200, "Header"))
+        self.assertEqual((code, r["kind"]), (200, "Connector"))
         code, r, _ = self.call("POST", f"/api/boards/{b['id']}/kind", dict(x=1, y=1, w=0, h=5))
         self.assertEqual(code, 422)
 
