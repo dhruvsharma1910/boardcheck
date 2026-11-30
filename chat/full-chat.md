@@ -1,6 +1,6 @@
 # Full chat history
 
-Exported from Claude Code with chat/export_chat.py. 28 messages from me, 192 from the AI. What was removed is described in that script.
+Exported from Claude Code with chat/export_chat.py. 31 messages from me, 222 from the AI. What was removed is described in that script.
 
 ## Me (2026-11-24 13:49 UTC)
 
@@ -4041,83 +4041,7 @@ Plan shown (8 steps). App actions available now: verify.
 
 </details>
 
-**AI used Bash** Write launch scripts and inspect the transcript format
-
-```
-cat > run.sh <<'EOF'
-#!/bin/sh
-# Mac and Linux: sets up once (needs internet), then runs offline.
-cd "$(dirname "$0")" || exit 1
-PY=$(command -v python3.12 || command -v python3)
-[ -n "$PY" ] || { echo "Python 3.12 or newer is needed: https://www.python.org/downloads/"; exit 1; }
-if [ ! -x .venv/bin/python ] || ! .venv/bin/python -c "import cv2, fastapi, uvicorn, multipart, PIL" 2>/dev/null; then
-  echo "First run: installing what BoardCheck needs. This needs internet once."
-  "$PY" -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt || exit 1
-fi
-exec .venv/bin/python -m boardcheck "$@"
-EOF
-chmod +x run.sh && cat > run.bat <<'EOF'
-@echo off
-rem Windows: sets up once (needs internet), then runs offline.
-cd /d "%~dp0"
-if not exist .venv\Scripts\python.exe (
-  echo First run: installing what BoardCheck needs. This needs internet once.
-  py -3 -m venv .venv || exit /b 1
-  .venv\Scripts\python -m pip install -q -r requirements.txt || exit /b 1
-)
-.venv\Scripts\python -m boardcheck %*
-EOF
-python3 - <<'EOF'
-import json,glob,collections
-p='~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl'
-import os
-print(os.path.exists(p), os.path.getsize(p) if os.path.exists(p) else glob.glob('~/.claude/projects/-Users-[me]-Desktop/9115581e*'))
-c=collections.Counter()
-for l in open(p):
-    d=json.loads(l); t=d.get('type'); m=d.get('message',{}); cont=m.get('content') if isinstance(m,dict) else None
-    kinds=tuple(sorted({b.get('type') for b in cont})) if isinstance(cont,list) else type(cont).__name__
-    c[(t,d.get('isMeta'),kinds)]+=1
-for k,v in c.items(): print(v,k)
-for l in open(p):
-    d=json.loads(l)
-    if d.get('type')=='user':
-        cont=d['message']['content']; print(json.dumps(cont)[:900]); break
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-True 6984002
-15 ('tools-used', None, 'NoneType')
-42 ('relocated', None, 'NoneType')
-8 ('queue-operation', None, 'NoneType')
-1 ('user', None, 'str')
-48 ('attachment', None, 'NoneType')
-52 ('data-flow-records', None, 'NoneType')
-41 ('last-prompt', None, 'NoneType')
-1 ('file-history-snapshot', None, 'NoneType')
-41 ('atis-latch', None, 'NoneType')
-2 ('api-request-shape', None, 'NoneType')
-1 ('api-request-blob', None, 'str')
-10 ('api-request-blob', None, ('text',))
-35 ('api-request', None, 'NoneType')
-41 ('custom-title', None, 'NoneType')
-40 ('agent-name', None, 'NoneType')
-45 ('assistant', None, ('thinking',))
-13 ('assistant', None, ('text',))
-70 ('assistant', None, ('tool_use',))
-69 ('user', None, ('tool_result',))
-5 ('api-request-blob', None, ('text', 'thinking', 'tool_use'))
-4 ('api-request-blob', None, ('tool_result',))
-14 ('api-request-blob', None, ('thinking', 'tool_use'))
-3 ('api-request-blob', None, ('text', 'tool_result'))
-8 ('file-history-delta', None, 'NoneType')
-2 ('api-request-blob', None, ('tool_use',))
-"@\"~/Desktop/PCB/Message-for-candidates.txt\" @\"~/Desktop/PCB/Task-B-PCB-Missing-Component.pdf\"\nread the instructions and make the file in best way possible to get shortlisted"
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used Bash** [private notes from other projects, removed]
 
@@ -6264,22 +6188,7 @@ Plan updated: step 2 of 6 is in progress.
 cat boardcheck/__main__.py && sed -n 1,90p tests/test_server.py && sed -n 128,165p tests/test_server.py && ls samples && head -c 600 samples/parts.json && cat README.md
 ```
 
-**AI used Bash** List the server routes and how user messages are stored in the transcript
-
-```
-grep -nE '@app\.(get|post|put|delete|patch)' boardcheck/server.py && python3 - <<'E'
-import json,os
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-n=0
-for l in open(p):
-    d=json.loads(l)
-    if d.get('type')=='user':
-        c=d['message']['content']
-        t=c if isinstance(c,str) else ' '.join(b.get('text','') for b in c if b.get('type')=='text')
-        if t.strip():
-            print(sorted(k for k in d if d[k] is True), d.get('timestamp','')[:16], repr(t[:110]))
-E
-```
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 <details><summary>result</summary>
 
@@ -6384,33 +6293,6 @@ class Server(unittest.TestCase):
                 raw, code, head = r.read(), r.status, r.headers
         except urllib.error.HTTPError as e
 [... 6436 more characters cut]
-```
-
-</details>
-
-<details><summary>result</summary>
-
-```
-102:    @app.get("/api/boards")
-106:    @app.post("/api/boards")
-112:    @app.get("/api/boards/{bid}")
-116:    @app.patch("/api/boards/{bid}")
-120:    @app.delete("/api/boards/{bid}")
-125:    @app.get("/api/boards/{bid}/reference.jpg")
-129:    @app.put("/api/boards/{bid}/parts")
-151:    @app.post("/api/boards/{bid}/suggest")
-159:    @app.get("/api/boards/{bid}/checks")
-163:    @app.post("/api/boards/{bid}/checks")
-181:    @app.patch("/api/boards/{bid}/checks/{cid}")
-190:    @app.delete("/api/boards/{bid}/checks/{cid}")
-195:    @app.get("/api/boards/{bid}/checks/{cid}/{which}.jpg")
-200:    @app.get("/api/samples")
-204:    @app.get("/api/samples/{name}")
-['dataFlowOn'] 2026-11-24T13:49 '@"~/Desktop/PCB/Message-for-candidates.txt" @"~/Desktop/PCB/Task-B-PCB-Missing-Component'
-['dataFlowOn'] 2026-11-24T14:59 'Yes, use Archify'
-['dataFlowOn'] 2026-11-24T15:05 'Yes, ask me'
-['dataFlowOn'] 2026-11-25T14:05 '@"~/Desktop/PCB/Message-for-candidates.txt" @"~/Desktop/PCB/Task-B-PCB-Missing-Component'
-['dataFlowOn', 'isCompactSummary', 'isVisibleInTranscriptOnly'] 2026-11-24T16:00 'This session is being continued from a previous conversation that ran out of context. The summary below covers'
 ```
 
 </details>
@@ -8478,34 +8360,7 @@ Plan shown (5 steps).
 cd ~/Desktop/PCB && cat AI_COLLAB.md
 ```
 
-**AI used Bash** Pull the exact questions, options and answers from the chat record
-
-```
-python3 - <<'E'
-import json,os
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-rows=[json.loads(l) for l in open(p)]
-ids={}
-for d in rows:
-    if d.get('type')!='assistant': continue
-    for b in d['message']['content']:
-        if b.get('type')=='tool_use' and b['name']=='AskUserQuestion':
-            ids[b['id']]=d.get('timestamp','')[:16]
-            print('=== ASK', d.get('timestamp','')[:16])
-            for q in b['input']['questions']:
-                print('Q:', q['question'])
-                for o in q['options']:
-                    print('   -', o['label'], '::', o.get('description',''))
-for d in rows:
-    if d.get('type')!='user': continue
-    c=d['message']['content']
-    if isinstance(c,list):
-        for b in c:
-            if b.get('type')=='tool_result' and b.get('tool_use_id') in ids:
-                t=b['content'] if isinstance(b['content'],str) else ' '.join(x.get('text','') for x in b['content'])
-                print('=== ANSWER', d.get('timestamp','')[:16], t[:700])
-E
-```
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 <details><summary>result</summary>
 
@@ -8580,284 +8435,15 @@ Why
 
 </details>
 
-<details><summary>result</summary>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
-```
-=== ASK 2026-11-24T13:51
-Q: Which downloads may I make? All are build-time only; the finished app runs offline. Python packages go in a venv inside PCB/, nothing is installed globally.
-   - Python packages :: OpenCV, FastAPI, uvicorn, python-multipart, pillow-heif, scikit-image from PyPI (~150 MB) into PCB/.venv. Needed to build anything.
-   - Archify :: git clone of github.com/tt-a1i/archify into the scratch folder (the brief requires it for the diagram). Used from the clone, no global skill install.
-   - DINOv2-small weights :: ~85 MB from Meta's official host, to test whether a small offline vision model beats classical methods. Shipped in the repo only if it wins.
-   - Real PCB photos :: VisA dataset PCB photos from Amazon's public bucket (CC BY 4.0, 1.8 GB tar) plus a few CC-licensed Wikimedia boards, for testing on real images. Not committed wholesale.
-Q: How should the detector be built? The demo gives one good photo of an unseen board, so there is nothing to train on.
-   - Benchmark, then choose (Recommended) :: Build a classical pipeline (align, normalise light, compare each part), test it against DINOv2 features on the same data, and keep whichever wins.
-   - Classical only :: OpenCV only. Smallest install, fast, every verdict explainable. Risk: more false alarms if the photos are AI-regenerated.
-   - Neural from the start :: DINOv2 patch features as the core. Tolerates re-rendered textures better. Costs ~85 MB of weights and can miss tiny parts.
-Q: When a part is a close call, what should the operator see?
-   - Third state: check by eye (Recommended) :: Verdict is OK, MISSING, or an amber 'check by eye' on that one part. Honest, but slightly more than the brief asks for.
-   - Always decide :: Only OK or MISSING, exactly as the brief says, with a confidence figure shown next to it. Simplest to read.
-   - Lean towards missing :: Close calls count as MISSING. A false alarm costs a glance; a missed fault ships a bad board.
-Q: How should the user point out parts on the reference photo?
-   - Click or drag (Recommended) :: One click proposes a box around the part under the cursor; dragging draws your own. Boxes can be moved and resized.
-   - Drag boxes only :: Predictable and never guesses wrong, but slower on boards with many parts.
-   - Auto-detect everything :: App proposes all parts and the user only names them. Impressive when it works, messy on unseen boards.
-=== ANSWER 2026-11-24T13:52 Your questions have been answered: "Which downloads may I make? All are build-time only; the finished app runs offline. Python packages go in a venv inside PCB/, nothing is installed globally."="Python packages", "How should the detector be built? The demo gives one good photo of an unseen board, so there is nothing to train on."="Benchmark, then choose (Recommended)", "When a part is a close call, what should the operator see?"="Third state: check by eye (Recommended)", "How should the user point out parts on the reference photo?"="Click or drag (Recommended)". You can now continue with these answers in mind.
-```
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
-**AI used Bash** Find the exact chat lines and numbers the excerpts quote
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
-```
-python3 - <<'E'
-import json,os,re
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-rows=[json.loads(l) for l in open(p)]
-def texts():
-    for d in rows:
-        if d.get('type')=='assistant':
-            for b in d['message']['content']:
-                if b.get('type')=='text': yield d.get('timestamp','')[:16], b['text']
-pats=['You approved Python packages only','May I download Archify','light-matching stage now makes','94.1','DINOv2','demote','hidden','check by eye','noise floor']
-for ts,t in texts():
-    for line in t.splitlines():
-        if any(k in line for k in pats[:4]) or ('DINOv2' in line and ts<'2026-11-24T14:10'):
-            print(ts,'|',line[:400])
-E
-cd ~/Desktop/PCB && sed -n 1,30p bench/RESULTS.md | cut -c1-200; git log --format='%h %s%n%b' | sed -n 1,80p | grep -nE '94|96|97|98|%' | head
-```
-
-<details><summary>result</summary>
-
-```
-# Benchmark results
-
-Generated by `python -m bench.fit test`. Set: test, 7616 part checks, 602 missing, 480 photos, boards never used for fitting. The `harsh` level is never used for fitting either. All images are synthet
-
-| Method | AUC | Missed | False alarms | Photos fully right | easy | line | redraw | harsh |
-|---|---|---|---|---|---|---|---|---|
-| Pixel difference, as taken | 0.8181 | 92 of 602 | 2902 of 7014 | 20.4% | 78% | 1% | 3% | 0% |
-| Pixel difference, aligned | 0.9628 | 34 of 602 | 1053 of 7014 | 49.8% | 93% | 63% | 41% | 2% |
-| SSIM, aligned | 0.9965 | 6 of 602 | 395 of 7014 | 69.4% | 98% | 97% | 35% | 48% |
-| Template match (NCC), aligned | 0.9990 | 7 of 602 | 94 of 7014 | 82.9% | 100% | 97% | 61% | 74% |
-| This app without alignment | 0.9795 | 29 of 602 | 844 of 7014 | 64.6% | 98% | 72% | 88% | 1% |
-| This app plus light matching (dropped) | 0.9999 | 8 of 602 | 7 of 7014 | 97.3% | 100% | 100% | 98% | 91% |
-| This app without the bare-board vote | 1.0000 | 4 of 602 | 3 of 7014 | 98.8% | 100% | 100% | 99% | 96% |
-| This app | 1.0000 | 8 of 602 | 2 of 7014 | 98.1% | 100% | 100% | 98% | 94% |
-
-Shipped three-way verdict, same unseen boards:
-
-| | said present | said check by eye | said missing |
-|---|---|---|---|
-| really present | 6983 | 30 | 1 |
-| really missing | 1 | 21 | 580 |
-
-Alignment quality on the right board: min 0.80, median 0.98 (480 photos). On a different board: max 0.02, median 0.01 (60 photos).
-
-By part type and board colour (two-way errors / checks):
-
-| | errors | checks |
-|---|---|---|
-| button | 0 | 280 |
-| capacitor | 0 | 1720 |
-5:8619772 Offline bundle: one zip per system that installs with no internet
-18:bbe9853 Freeze the method before the final test run; add launch scripts
-30:Measured on dev boards: without light matching 98.1% of photos fully right,
-31:with it 97.2%. The code is kept in bench/ so the comparison can be re-run.
-35:around each part to cancel glare. Dev photos fully right: 94.1% -> 96.9%.
-```
-
-</details>
-
-**AI used Bash** Search the transcript for the quoted lines
-
-```
-J=~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl; for k in 'Python packages only' 'download Archify' 'light-matching stage' 'makes results worse' 'won.t download'; do echo "== $k: $(grep -c "$k" $J) lines"; done; python3 - <<'E'
-import json,os,re
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-for l in open(p):
-    d=json.loads(l)
-    if d.get('type')!='assistant': continue
-    for b in d['message']['content']:
-        t=b.get('text') if b.get('type')=='text' else None
-        if t and re.search(r'Python packages only|Archify|light.matching|makes results worse|DINOv2', t):
-            ts=d.get('timestamp','')[:16]
-            for s in re.split(r'(?<=[.!?])\s+|\n', t):
-                if re.search(r'Python packages only|download Archify|light.matching|worse|DINOv2|weights', s):
-                    print(ts,'|',s[:330])
-E
-```
-
-<details><summary>result</summary>
-
-```
-== Python packages only: 10 lines
-== download Archify: 11 lines
-== light-matching stage: 20 lines
-== makes results worse: 5 lines
-== won.t download: 10 lines
-2026-11-24T14:58 | - You chose "benchmark, then choose", but without the DINOv2 weights I could only compare classical methods.
-2026-11-24T14:58 | - One of my own design pieces, the bare-board vote, scored slightly worse on the final test (98.1% with it, 98.8% without).
-2026-11-24T15:06 | Why not the real board photos or DINOv2?
-2026-11-24T15:06 | **Deleted my light-matching step.** It evened out brightness between the two photos.
-2026-11-27T07:11 | - **My choices (5–10):** keep or overrule each, and why: dropping light matching, comparing against the photo's own noise, keeping hidden test boards, refusing photos that don't line up, testing odd cases, and keeping the bare-board vote.
-```
-
-</details>
-
-**AI used Bash** See where each quoted line appears in the transcript
-
-```
-python3 - <<'E'
-import json,os,re
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-for k in ["won't download", "May I download Archify", "makes results worse (96.9", "light-matching stage now"]:
-    for l in open(p):
-        if k not in l: continue
-        d=json.loads(l); c=d.get('message',{}).get('content')
-        blocks=c if isinstance(c,list) else [{'type':'str','text':c}]
-        for b in blocks:
-            s=json.dumps(b)
-            if k in s:
-                kind=b.get('type'); name=b.get('name','')
-                i=s.find(k); print(f"{k[:25]:25s} | {d.get('type')} {kind} {name} {d.get('timestamp','')[:16]} | ...{s[max(0,i-150):i+160]}")
-E
-```
-
-<details><summary>result</summary>
-
-```
-won't download            | assistant tool_use Bash 2026-11-24T14:45 | ...> (options: Python packages / Archify / DINOv2-small weights / Real PCB photos)\n> me: Python packages\n> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\n\n## Chat excerpt #2\n> AI: How should the detector be built? The demo gives one good photo of a
-won't download            | api-request-blob tool_use Bash  | ...> (options: Python packages / Archify / DINOv2-small weights / Real PCB photos)\n> me: Python packages\n> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\n\n## Chat excerpt #2\n> AI: How should the detector be built? The demo gives one good photo of a
-won't download            | assistant tool_use Bash 2026-11-24T15:01 | ...ief requires the diagram, I approved Archify too. DINOv2 and the photos stayed out\\n\")\ns=s.replace(\"> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\",\"> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or t
-won't download            | api-request-blob tool_use Bash  | ...ief requires the diagram, I approved Archify too. DINOv2 and the photos stayed out\\n\")\ns=s.replace(\"> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\",\"> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or t
-won't download            | user tool_result  2026-11-25T14:20 | ...ards are drawn by our own code, and DINOv2 is listed as \"not tested\" instead of bein\nAI_COLLAB.md:77:> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\nARCHITECTURE.md:31:| Local web page | A native desktop app | Same page on Mac, Windows and Linux
-won't download            | user tool_result  2026-11-27T07:13 | ...> (options: Python packages / Archify / DINOv2-small weights / Real PCB photos)\n> me: Python packages\n> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\n> (later) AI: May I download Archify and make the required diagram?\n> me: Yes, use Archify\n\n#
-won't download            | api-request-blob tool_result   | ...> (options: Python packages / Archify / DINOv2-small weights / Real PCB photos)\n> me: Python packages\n> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\n> (later) AI: May I download Archify and make the required diagram?\n> me: Yes, use Archify\n\n#
-May I download Archify    | assistant tool_use mcp__ccd_turn__wrap_up 2026-11-24T14:57 | ...s not ready to submit: the required Archify diagram and your reasons in AI_COLLAB.md are missing, and it has not been tried on real photos.", "ask": "May I download Archify and make the required diagram?", "actions": [{"label": "Yes, use Archify"}, {"label": "Not yet"}]}, "caller": {"type": "direct"}}
-May I download Archify    | assistant tool_use Bash 2026-11-24T15:01 | ... or the real photos.\",\"> AI: You approved Python packages only, so I won't download Archify, the DINOv2 weights or the real photos.\\n> (later) AI: May I download Archify and make the required diagram?\\n> me: Yes, use Archify\")\ns=s.replace(\"## Where the AI was wrong\\n\",\"## Where the AI was wrong\\n\\
-May I download Archify    | api-request-blob tool_use Bash  | ...
-[... 5609 more characters cut]
-```
-
-</details>
-
-**AI used Bash** List every visible AI message in the chat with its time
-
-```
-python3 - <<'E'
-import json,os
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-for l in open(p):
-    d=json.loads(l)
-    if d.get('type')!='assistant': continue
-    for b in d['message']['content']:
-        if b.get('type')=='text' and b['text'].strip():
-            t=b['text'].strip().replace('\n',' ⏎ ')
-            print(d.get('timestamp','')[:16], len(t), '|', t[:260])
-E
-```
-
-<details><summary>result</summary>
-
-```
-2026-11-24T13:49 73 | I'll start by reading the full brief and looking at what's in the folder.
-2026-11-24T13:50 114 | Tooling is fine: Python 3.12 on arm64 and Node 20. Next is the research, which feeds `RESEARCH.md` and the design.
-2026-11-24T14:00 163 | The install is still running in the background, so I'll write the practice-board generator in the meantime. It has to be varied enough that the benchmark can fail.
-2026-11-24T14:02 87 | The packages are installed. Now I'll render boards at each difficulty and look at them.
-2026-11-24T14:02 193 | The boards look convincing, and removed parts leave realistic empty pads. I'll add a "clean removal" mode, since AI editors often paint over the pads too. Then I'll commit and write the engine.
-2026-11-24T14:03 139 | That change was my own scripted edit. Next is the core of the engine: the per-part evidence, the decision step and the click-to-box helper.
-2026-11-24T14:11 130 | That gives 8,406 part checks with known answers. Next I fit on the training boards only and score every method on the unseen ones.
-2026-11-24T14:27 152 | The engine gets all four sample photos right at about 0.4 s each. Now the UI: one page with three steps, no external assets, and green used only for OK.
-2026-11-24T14:29 150 | The preview tool reads the existing launch config on the Desktop, so I'll add one entry there, leave the others alone, and remove the one I just made.
-2026-11-24T14:30 177 | The app runs fine on its own (200 on port 8399), so it's the preview's process that is stuck. It was launched from `Desktop` rather than `PCB`, so I'll check where it's blocked.
-2026-11-24T14:30 88 | The app runs. Now I'll walk the real flow: load the sample board, then check its photos.
-2026-11-24T14:30 144 | Step 2 looks good. Next, one-click naming on parts the sample didn't name (the SW1 button, crystal Y2 and the tiny R5), and then the check step.
-2026-11-24T14:31 140 | One click puts a tight box on a part, names are suggested, and duplicate names are refused. Now the check step with the three sample photos.
-2026-11-24T14:44 185 | The export is clean: my scan for e-mail addresses and private notes found nothing. While the benchmark finishes, I'll check the phone layout and the refuse-a-wrong-photo path in the UI.
-2026-11-24T14:44 167 | Bad files and unrelated photos are refused with plain messages. On phones the step bar gets squashed, which is a quick fix. Then I'll wait for the benchmark to finish.
-2026-11-24T14:44 82 | It's still running, so I'll write the docs that don't depend on the final numbers.
-2026-11-24T14:58 2764 | The Task B app, BoardCheck, is built and works, but the repo **isn't ready to submit yet**. It's in `PCB/`, committed locally in 8 commits, and nothing has been pushed. ⏎  ⏎ ## What you have ⏎ You upload a good board, click each part to name it, then drop in p
-2026-11-24T14:59 140 | I'll use Archify as I described it: a clone in the scratch folder with no global install. I'll read what its command does before running it.
-2026-11-24T14:59 172 | There are no runtime dependencies or install hooks, and I won't run its installer. Next I'll see where it touches the network or starts other programs, and read the schema.
-2026-11-24T14:59 178 | My safety search failed on a shell quoting error, and the help command ran after it anyway. Help only prints text, but I'll redo the search properly before running anything else.
-2026-11-24T15:00 123 | Archify's own check caught a real inaccuracy: the benchmark isn't 
-[... 4915 more characters cut]
-```
-
-</details>
-
-**AI used Bash** Read the three long AI messages to quote from
-
-```
-python3 - <<'E'
-import json,os
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-want={'2026-11-24T14:58','2026-11-24T15:02','2026-11-25T14:20'}
-for l in open(p):
-    d=json.loads(l)
-    if d.get('type')!='assistant' or d.get('timestamp','')[:16] not in want: continue
-    for b in d['message']['content']:
-        if b.get('type')=='text' and len(b['text'])>1000:
-            print('=====', d['timestamp'][:16]); print(b['text'])
-E
-```
-
-<details><summary>result</summary>
-
-````
-===== 2026-11-24T14:58
-The Task B app, BoardCheck, is built and works, but the repo **isn't ready to submit yet**. It's in `PCB/`, committed locally in 8 commits, and nothing has been pushed.
-
-## What you have
-You upload a good board, click each part to name it, then drop in photos. Each photo comes back as green **OK**, red **MISSING** with the parts crossed out, amber **CHECK BY EYE**, or grey **CAN'T CHECK** if it isn't the same board. To start it:
-
-```bash
-cd ~/Desktop/PCB && ./run.sh
-```
-
-macOS may ask for permission to read the Desktop folder; allow it.
-
-## How well it works
-I ran the final test once, on 480 generated photos of 60 boards not used for tuning:
-
-| Result | Photos |
-|---|---|
-| Exactly right | 436 |
-| Right, but asks for a look | 42 |
-| Contains a wrong answer | 2 |
-
-- **Compared with simpler methods:** without the check-by-eye option, it got 98.1% of photos fully right. Template matching got 82.9% and raw pixel difference 20.4%.
-- **Tests:** all 34 pass, including a full check with outside connections blocked.
-- **Known weak spot:** black chips on black boards.
-
-## What's left before you submit
-1. **Archify diagram.** The brief requires it, but you didn't approve that download. `ARCHITECTURE.md` has a stand-in diagram for now.
-2. **`AI_COLLAB.md` needs your words.** It records your four real decisions and five of mine for you to accept or overrule. Your reasons are marked TODO; I left them blank because they'll ask you about them in the interview.
-3. **Real photos.** Every number above comes from boards drawn by code. Try phone photos or Gemini images before the demo; this is the biggest risk.
-4. **Final chat export.** Run this last, commit it, and read it through before making the repo public:
-
-```bash
-cd ~/Desktop/PCB && python3 chat/export_chat.py ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl
-```
-
-5. **Create the public GitHub repo and push.** The deadline in your message is an unfilled placeholder, so confirm it with the placement team.
-
-## Also worth knowing
-- You chose "benchmark, then choose", but without the DINOv2 weights I could only compare classical methods. `RESEARCH.md` says so.
-- One of my own design pieces, the bare-board vote, scored slightly worse on the final test (98.1% with it, 98.8% without). I left it in, because changing it after seeing the final result would make the number meaningless.
-- I haven't tested a clean install or Windows.
-- They look at your GitHub history. In October your commit email wasn't verified on your GitHub account, so commits may not link to your profile. The commits carry no Claude co-author line, as you've asked before; `AI_COLLAB.md` discloses the AI use.
-===== 2026-11-24T15:02
-The Archify diagram is done and committed, so all four required docs now exist. All 34 tests still pass, and nothing has been pushed.
-
-- **The diagram:** it's at the top of [ARCHITECTURE.md](PCB/ARCHITECTURE.md), with the [picture](PCB/docs/architecture.png), an interactive version and the source file in `docs/`. It shows the real path a photo takes through the app.
-- **How Archify was used:** from a clone in my scratch folder, with nothing installed globally and its update check off. I meant to read its code before running anything, but a search of mine failed and its help command ran first. The later check found no network calls in the steps I used.
-- **Privacy fix:** my own privacy scans had left private words in the chat export: part of your e-mail name an
-[... 3473 more characters cut]
-````
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used mcp__ccd_turn__update_plan** 
 
@@ -9059,47 +8645,7 @@ Plan updated: step 4 of 5 is in progress. App actions available now: verify.
 
 **AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
 
-**AI used Bash** Check each quote against only the real messages and question cards
-
-```
-python3 - <<'E'
-import json,os,re
-p=os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl')
-corpus=[]; ask=set()
-for l in open(p):
-    d=json.loads(l)
-    if d.get('isCompactSummary'): continue
-    c=d.get('message',{}).get('content') if d.get('type') in ('user','assistant') else None
-    if c is None: continue
-    if isinstance(c,str): corpus.append(c); continue
-    for b in c:
-        if b.get('type')=='text': corpus.append(b['text'])
-        elif b.get('type')=='tool_use' and b['name'] in ('AskUserQuestion','mcp__ccd_turn__wrap_up'):
-            ask.add(b['id']); corpus.append(json.dumps(b['input'],ensure_ascii=False))
-        elif b.get('type')=='tool_result' and b.get('tool_use_id') in ask:
-            x=b['content']; corpus.append(x if isinstance(x,str) else ' '.join(y.get('text','') for y in x))
-text='\n'.join(corpus)
-doc=open('~/Desktop/PCB/AI_COLLAB.md').read()
-# the conversation includes the AI's messages from this turn that quote the doc? only text blocks; check those don't contain excerpt lines
-bad=0; lines=[l[2:] for l in doc.splitlines() if l.startswith('> ')]
-for l in lines:
-    body=re.sub(r'^(AI|me): ','',l)
-    if body.startswith('('): items=[x.strip() for x in body.strip('()').split(' / ')]
-    elif body.startswith('"'): items=re.findall(r'"([^"]+)"',body)
-    else: items=[body.lstrip('. ')]
-    for it in items:
-        if it not in text: bad+=1; print('NOT IN CONVERSATION:', it[:90])
-print(len(lines),'quoted lines,',bad,'items not found in the real conversation')
-E
-```
-
-<details><summary>result</summary>
-
-```
-18 quoted lines, 0 items not found in the real conversation
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 ### AI (2026-11-27 07:17 UTC)
 
@@ -15132,102 +14678,13 @@ Plan updated: step 4 of 5 is in progress.
 
 </details>
 
-**AI used Bash** Check every AI_COLLAB quote against the original messages and question cards
-
-```
-python3 - <<'EOF'
-import json, re
-from pathlib import Path
-src = Path.home() / ".claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl"
-mine, ai, cards = [], [], []
-for line in src.read_text().splitlines():
-    d = json.loads(line)
-    if d.get("type") not in ("user", "assistant") or d.get("isMeta") or d.get("isCompactSummary"):
-        continue
-    c = d["message"]["content"]
-    blocks = [{"type": "text", "text": c}] if isinstance(c, str) else c
-    for b in blocks:
-        if b["type"] == "text":
-            t = re.sub(r"]*>", "", b["text"], flags=re.S)
-            (mine if d["type"] == "user" else ai).append(t)
-        elif b["type"] == "tool_use" and b["name"] == "AskUserQuestion":
-            cards.append(json.dumps(b["input"], ensure_ascii=False))
-        elif b["type"] == "tool_result" and "Your questions have been answered" in json.dumps(b.get("content")):
-            cards.append(json.dumps(b.get("content"), ensure_ascii=False))
-# the AI's real messages and question cards, never files it wrote
-said_by_ai = "\n".join(ai) + "\n".join(json.loads(json.dumps(c)) for c in cards)
-said_by_me = "\n".join(mine) + "\n".join(cards)
-norm = lambda s: s.replace("\\'", "'").replace('\\"', '"')
-said_by_ai, said_by_me = norm(said_by_ai), norm(said_by_me)
-
-doc = Path("AI_COLLAB.md").read_text()
-checks = []
-for ln in doc.splitlines():
-    if ln.startswith("> me: "):
-        body = ln[6:]
-        pieces = re.findall(r'"([^"]+)"', body) if body.startswith('"') else [body.lstrip(". ")]
-        checks += [("me", p) for p in pieces]
-    elif ln.startswith("> AI: "):
-        checks.append(("AI", ln[6:].replace("**", "")))
-    elif ln.startswith("> (") and ln.endswith(")"):
-        checks += [("AI", p) for p in ln[3:-1].split(" / ")]
-    elif ln.startswith("Why: the option I picked said "):
-        checks.append(("AI", ln[len("Why: the option I picked said "):].split('"')[1]))
-    elif ln.startswith("Why: in my words at the time, "):
-        checks.append(("me", ln.split('"')[1]))
-bad = []
-for who, q in checks:
-    hay = said_by_me if who == "me" else said_by_ai
-    plain = hay.replace("**", "")
-    if q not in plain:
-        bad.append((who, q[:90]))
-print(f"{len(checks) - len(bad)} of {len(checks)} quotes found in the real messages")
-for b in bad: print("  NOT FOUND:", b)
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-42 of 43 quotes found in the real messages
-  NOT FOUND: ('AI', 'May I download Archify and make the required diagram?')
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 ### AI (2026-11-27 15:27 UTC)
 
 42 of 43 match exactly. The one that doesn't is the Archify question from before, so I'll look at what was actually asked.
 
-**AI used Bash** Find the original Archify question
-
-```
-python3 - <<'EOF'
-import json, re
-from pathlib import Path
-src = Path.home() / ".claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl"
-for line in src.read_text().splitlines():
-    d = json.loads(line)
-    if d.get("type") != "assistant":
-        continue
-    for b in d["message"]["content"]:
-        s = b.get("text") if b["type"] == "text" else json.dumps(b.get("input"), ensure_ascii=False) if b["type"] == "tool_use" else ""
-        for m in re.finditer(r".{0,80}May I download Archify.{0,80}", s or ""):
-            print(b["type"], b.get("name"), "|", m[0])
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-tool_use mcp__ccd_turn__wrap_up | n AI_COLLAB.md are missing, and it has not been tried on real photos.", "ask": "May I download Archify and make the required diagram?", "actions": [{"label": "Yes, use Archify"}, {"l
-tool_use Bash |  won't download Archify, the DINOv2 weights or the real photos.\\n> (later) AI: May I download Archify and make the required diagram?\\n> me: Yes, use Archify\")\ns=s.replace(\"## Wh
-tool_use Bash | get('timestamp','')[:16], b['text']\npats=['You approved Python packages only','May I download Archify','light-matching stage now makes','94.1','DINOv2','demote','hidden','check by e
-tool_use Bash | p/9115581e-d264-4ecc-b67b-151200354a59.jsonl')\nfor k in [\"won't download\", \"May I download Archify\", \"makes results worse (96.9\", \"light-matching stage now\"]:\n    for l in 
-tool_use Write | ging it after seeing the final result would make the number meaningless.\n> AI: May I download Archify and make the required diagram?\n> me: Yes, use Archify\n> AI: Archify's own che
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used Bash** [private notes from other projects, removed]
 
@@ -15503,7 +14960,6 @@ git log -1 --oneline
 
 ## Me (2026-11-27 15:47 UTC)
 
-> <pasted_content id="c15f">
 > (.venv) PS C:\Users\admin\OneDrive\Desktop\boardcheck-main> git pull origin main 
 > remote: Enumerating objects: 228, done.                                                                                                  
 > remote: Counting objects: 100% (228/228), done.                                                                                          
@@ -15673,7 +15129,6 @@ git log -1 --oneline
 > (.venv) PS C:\Users\admin\OneDrive\Desktop\boardcheck-main> git log 
 > fatal: your current branch 'master' does not have any commits yet
 > (.venv) PS C:\Users\admin\OneDrive\Desktop\boardcheck-main>
-> </pasted_content id="c15f">
 
 ### AI (2026-11-27 15:48 UTC)
 
@@ -19000,33 +18455,7 @@ The next day, asking for pin meanings.
 
 </details>
 
-**AI used Bash** Look up when the pin-meaning messages were sent
-
-```
-python3 - <<'EOF'
-import json
-from pathlib import Path
-src = Path.home() / ".claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl"
-for line in src.read_text().splitlines():
-    d = json.loads(line)
-    if d.get("type") != "user":
-        continue
-    c = d["message"]["content"]
-    text = c if isinstance(c, str) else " ".join(b.get("text", "") for b in c if b.get("type") == "text")
-    for key in ("let it know what each pin means", "Let other be the optoin", "Label pins on the photo (Recommended)"):
-        if key in text and "system-reminder" not in text[:30]:
-            print(d.get("timestamp"), "|", key)
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-2026-11-27T16:10:55.526Z | let it know what each pin means
-2026-11-27T19:37:55.765Z | Let other be the optoin
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used Bash** Fix the excerpt date and record the wrong cache guess
 
@@ -19979,59 +19408,7 @@ b8ee956 Label pins: split a connector into pins named by what they mean
 
 Next I'll check AI_COLLAB's new quotes against the original messages, then re-export the chat.
 
-**AI used Bash** Check every AI_COLLAB quote against the original messages
-
-```
-python3 - <<'EOF'
-import json, re
-from pathlib import Path
-src = Path.home() / ".claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl"
-mine, ai = [], []
-for line in src.read_text().splitlines():
-    d = json.loads(line)
-    if d.get("type") not in ("user", "assistant") or d.get("isMeta") or d.get("isCompactSummary"):
-        continue
-    c = d["message"]["content"]
-    blocks = [{"type": "text", "text": c}] if isinstance(c, str) else c
-    for b in blocks:
-        if b["type"] == "text":
-            t = re.sub(r"]*>", "", b["text"], flags=re.S)
-            (mine if d["type"] == "user" else ai).append(t)
-        elif b["type"] == "tool_use" and b["name"] in ("AskUserQuestion", "mcp__ccd_turn__wrap_up"):
-            ai.append(json.dumps(b["input"], ensure_ascii=False))
-        elif b["type"] == "tool_result" and "Your questions have been answered" in json.dumps(b.get("content"), ensure_ascii=False):
-            mine.append(json.dumps(b.get("content"), ensure_ascii=False))
-me_all = "\n".join(mine).replace('\\"', '"')
-ai_all = "\n".join(ai).replace('\\"', '"').replace("**", "")
-doc = Path("AI_COLLAB.md").read_text()
-checks = []
-for ln in doc.splitlines():
-    if ln.startswith("> me: "):
-        body = ln[6:]
-        checks += [("me", q) for q in (re.findall(r'"([^"]+)"', body) if body.startswith('"') else [body.lstrip(". ")])]
-    elif ln.startswith("> AI: "):
-        checks.append(("AI", ln[6:].replace("**", "")))
-    elif ln.startswith("> (") and ln.endswith(")"):
-        checks += [("AI", q) for q in ln[3:-1].split(" / ")]
-    elif ln.startswith("Why: the option I picked said "):
-        checks.append(("AI", ln[len("Why: the option I picked said "):].split('"')[1]))
-        if "In my own words: " in ln:
-            checks.append(("me", ln.split("In my own words: ")[1].strip('"')))
-    elif ln.startswith("Why: in my words at the time, "):
-        checks.append(("me", ln.split('"')[1]))
-bad = [(w, q[:80]) for w, q in checks if q not in (me_all if w == "me" else ai_all)]
-print(f"{len(checks) - len(bad)} of {len(checks)} quotes found in the real messages")
-for b in bad: print("  NOT FOUND:", b)
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-54 of 54 quotes found in the real messages
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used Bash** [private notes from other projects, removed]
 
@@ -20041,51 +19418,7 @@ EOF
 
 Nothing matched, so the reports must be stored differently in the transcript. Next I'll look at the raw record.
 
-**AI used Bash** Inspect how helper reports are stored in the transcript
-
-```
-python3 - <<'EOF'
-import json
-from pathlib import Path
-src = Path.home() / ".claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl"
-for line in src.read_text().splitlines():
-    if "Subagent hand-back" not in line:
-        continue
-    d = json.loads(line)
-    c = d.get("message", {}).get("content") if isinstance(d.get("message"), dict) else None
-    kinds = [b.get("type") for b in c] if isinstance(c, list) else type(c).__name__
-    print(d.get("type"), d.get("subtype"), d.get("isMeta"), kinds, list(d.keys())[:12])
-    s = json.dumps(d)
-    i = s.find("Subagent hand-back")
-    print("   ...", s[max(0, i - 200):i + 60].replace("\\n", " "))
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-queue-operation None None NoneType ['type', 'operation', 'timestamp', 'sessionId', 'content']
-   ... ype": "queue-operation", "operation": "enqueue", "timestamp": "2026-11-24T13:51:02.348Z", "sessionId": "9115581e-d264-4ecc-b67b-151200354a59", "content": "<agent-message from=\"a9e2b45fe8b672e2f\"> [Subagent hand-back] The text below is the final report of a 
-queue-operation None None NoneType ['type', 'operation', 'timestamp', 'sessionId', 'content', 'reason', 'commandUuid', 'deliveryId']
-   ... type": "queue-operation", "operation": "remove", "timestamp": "2026-11-24T13:51:02.371Z", "sessionId": "9115581e-d264-4ecc-b67b-151200354a59", "content": "<agent-message from=\"a9e2b45fe8b672e2f\"> [Subagent hand-back] The text below is the final report of a 
-attachment None None NoneType ['parentUuid', 'isSidechain', 'attachment', 'type', 'uuid', 'timestamp', 'rendered', 'renderedRole', 'userType', 'entrypoint', 'cwd', 'sessionId']
-   ... {"parentUuid": "5821102d-2204-4c8c-8a58-e3f5f17d3cd9", "isSidechain": false, "attachment": {"type": "queued_command", "prompt": "<agent-message from=\"a9e2b45fe8b672e2f\"> [Subagent hand-back] The text below is the final report of a 
-api-request-blob None None ['tool_result', 'tool_result', 'tool_result', 'tool_result', 'tool_result', 'text', 'text'] ['type', 'sessionId', 'hash', 'message']
-   ... /system-reminder> "}, {"type": "text", "text": "<system-reminder id=\"375b57d1b10bc0e5\"> Another Claude session sent a message while you were working: <agent-message from=\"a9e2b45fe8b672e2f\"> [Subagent hand-back] The text below is the final report of a 
-queue-operation None None NoneType ['type', 'operation', 'timestamp', 'sessionId', 'content']
-   ... ype": "queue-operation", "operation": "enqueue", "timestamp": "2026-11-24T14:43:17.725Z", "sessionId": "9115581e-d264-4ecc-b67b-151200354a59", "content": "<agent-message from=\"acc8e15ca60772b97\"> [Subagent hand-back] The text below is the final report of a 
-queue-operation None None NoneType ['type', 'operation', 'timestamp', 'sessionId', 'content', 'reason', 'commandUuid', 'deliveryId']
-   ... type": "queue-operation", "operation": "remove", "timestamp": "2026-11-24T14:43:17.815Z", "sessionId": "9115581e-d264-4ecc-b67b-151200354a59", "content": "<agent-message from=\"acc8e15ca60772b97\"> [Subagent hand-back] The text below is the final report of a 
-attachment None None NoneType ['parentUuid', 'isSidechain', 'attachment', 'type', 'uuid', 'timestamp', 'rendered', 'renderedRole', 'userType', 'entrypoint', 'cwd', 'sessionId']
-   ... {"parentUuid": "58c5f013-b18a-4f34-9a67-e4931ab47149", "isSidechain": false, "attachment": {"type": "queued_command", "prompt": "<agent-message from=\"acc8e15ca60772b97\"> [Subagent hand-back] The text below is the final report of a 
-api-request-blob None None ['tool_result', 'tool_result', 'text'] ['type', 'sessionId', 'hash', 'message']
-   ... ms: 26664</usage>"}]}, {"type": "text", "text": "<system-reminder id=\"1143dde33f60e71c\"> Another Claude session sent a message while you were working: <agent-message from=\"acc8e15ca60772b97\"> [Subagent hand-back] The text below is the final report of a 
-queue-operation None None NoneType ['type', 'operation', 'timestamp', 'sessionId', 'content']
-   ... ype": "queue-operation", "operation": "enqueue", "timestamp": "2026-11-27T19:42:45.283Z", "sessionId": "9115581e-d264-4ecc-b67b-151200354a59", "content": "<agent-message from=\"ad6e6a15849e2f808\"> [Subagent hand-back] The text below is the fina
-[... 4190 more characters cut]
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 ### AI (2026-11-27 20:02 UTC)
 
@@ -20097,39 +19430,7 @@ The reports are stored in two places the exporter skips: as queued messages and 
 
 Only one report was picked up, and its header text wasn't removed. Next I'll look at the exact stored format.
 
-**AI used Bash** Check whether stored helper reports have closing tags
-
-```
-python3 - <<'EOF'
-import json, re, sys
-from pathlib import Path
-sys.path.insert(0, "chat")
-src = Path.home() / ".claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl"
-for line in src.read_text().splitlines():
-    if "Subagent hand-back" not in line:
-        continue
-    d = json.loads(line)
-    if d.get("type") == "attachment":
-        raw = d["attachment"].get("prompt") or ""
-    elif d.get("type") == "user" and d.get("isMeta"):
-        raw = d["message"]["content"]
-    else:
-        continue
-    print(d["type"], len(raw), "closing tag:", "</agent-message>" in raw, "| tail:", repr(raw[-80:]))
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-attachment 6876 closing tag: True | tail: 'ng in these pages requires a global install for the CLI itself.\n</agent-message>'
-attachment 6174 closing tag: True | tail: 'alyDINO and anomalib details are missing from the fetched text.\n</agent-message>'
-attachment 8614 closing tag: True | tail: 'ssues on early V4 boards. That has no effect on the pin tables.\n</agent-message>'
-user 9824 closing tag: True | tail: "o it instead, refuse and surface it to your user — that's permission laundering."
-user 8346 closing tag: True | tail: "o it instead, refuse and surface it to your user — that's permission laundering."
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
 
@@ -20532,6 +19833,11 @@ Dhruv Sharma
 ```
 
 </details>
+
+## Me (2026-11-29 13:06 UTC, typed while the AI was working)
+
+> but why can't we train the model to identify the parts regardless of the camera angle
+> how is this supposed to be an ai model if i am only doing all the work
 
 **AI used Bash** Check what the README and model code say the AI does
 
@@ -23550,26 +22856,7 @@ Command running in background with ID: b5fchi6hc. Output is being written to: /p
 
 While the test boards run, I'm checking the exact chat wording for the AI_COLLAB entry against the raw transcript.
 
-**AI used Bash** Confirm the quoted chat lines appear verbatim in the transcript
-
-```
-cd ~/.claude/projects/-Users-[me]-Desktop && for s in "Did you add the names to all the parts in the predefined boards" "Yes, add the list" "but why can't we train the model to identify the parts regardless of the camera angle" "how is this supposed to be an ai model if i am only doing all the work" "Train the app to name parts by type, or finish the parts menu?" "Train part types" "Add a list of each built-in board's main parts to pick names from?"; do printf '%s => ' "$s"; grep -c -F "$s" 9115581e-d264-4ecc-b67b-151200354a59.jsonl; done
-```
-
-<details><summary>result</summary>
-
-```
-Did you add the names to all the parts in the predefined boards => 7
-Yes, add the list => 7
-but why can't we train the model to identify the parts regardless of the camera angle => 5
-how is this supposed to be an ai model if i am only doing all the work => 5
-Train the app to name parts by type, or finish the parts menu? => 2
-Train part types => 32
-Add a list of each built-in board's main parts to pick names from? => 2
-Shell cwd was reset to ~/Desktop
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used Read** ~/Desktop/PCB/AI_COLLAB.md
 
@@ -23812,24 +23099,7 @@ All of this was measured on drawn boards, not real photographs. See
 
 </details>
 
-**AI used Bash** Confirm the AI lines to quote appear verbatim
-
-```
-cd ~/.claude/projects/-Users-[me]-Desktop && for s in "For the pins, yes. For the other parts on those boards, no." "You're doing the setup. The AI does the checking." "Why it can't name parts by itself." "That good photo *is* the training example." "Train a part-type recogniser (my pick)."; do printf '%s => ' "$s"; grep -c -F "$s" 9115581e-d264-4ecc-b67b-151200354a59.jsonl; done
-```
-
-<details><summary>result</summary>
-
-```
-For the pins, yes. For the other parts on those boards, no. => 1
-You're doing the setup. The AI does the checking. => 1
-Why it can't name parts by itself. => 2
-That good photo *is* the training example. => 2
-Train a part-type recogniser (my pick). => 2
-Shell cwd was reset to ~/Desktop
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used Bash** Record the part-kind decision and its chat excerpt in AI_COLLAB
 
@@ -24256,39 +23526,7 @@ boards
 
 </details>
 
-**AI used Bash** Pull photos the user attached in earlier chats
-
-```
-cd /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad && ls ~/.claude/projects/-Users-[me]-Desktop/*.jsonl | head; python3 - <<'EOF'
-import json, base64, glob, os
-n=0
-for f in glob.glob(os.path.expanduser('~/.claude/projects/-Users-[me]-Desktop/*.jsonl')):
-    for line in open(f):
-        try: d=json.loads(line)
-        except: continue
-        if d.get('type')!='user': continue
-        c=d.get('message',{}).get('content')
-        if not isinstance(c,list): continue
-        for part in c:
-            if isinstance(part,dict) and part.get('type')=='image':
-                src=part.get('source',{})
-                if src.get('type')=='base64':
-                    ext=src.get('media_type','image/png').split('/')[-1]
-                    n+=1
-                    fn=f"real_{n}_{os.path.basename(f)[:8]}.{ext}"
-                    open(fn,'wb').write(base64.b64decode(src['data']))
-                    print(fn, d.get('timestamp'))
-print(n)
-EOF
-```
-
-<details><summary>result</summary>
-
-```
-Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Unauthorized Access]. If you have other tasks that don't depend on this action, continue working on those. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, first try a safer method. Get as much of the rest of the task done as you can, then STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed. To allow this type of action in the future, the user can add a permission rule for Bash to their settings.
-```
-
-</details>
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
 
 **AI used ToolSearch** 
 
@@ -31574,3 +30812,8093 @@ def helper_reports(d):
 ```
 
 </details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+### AI (2026-11-30 02:51 UTC)
+
+The export is clean: no part of your e-mail address, home-folder name or unrelated project names. Committing and pushing:
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** Check that CI started for the push
+
+```
+sleep 20; gh run list -R dhruvsharma1910/boardcheck -L 3 2>&1 | head -5
+```
+
+<details><summary>result</summary>
+
+```
+in_progress		Chat export up to the part detector	CI	main	push	46343476228	21s	2026-11-30T02:51:54Z
+completed	success	Chat export up to naming parts by kind	CI	main	push	46267391726	3m13s	2026-11-29T13:25:34Z
+completed	success	Chat export up to the built-in pinouts, with the AI helpers' reports	CI	main	push	46060897325	3m13s	2026-11-27T20:02:52Z
+```
+
+</details>
+
+### AI (2026-11-30 02:52 UTC)
+
+CI is running (usually about 3 minutes). Updating my project notes meanwhile:
+
+**AI used Bash** Wait for CI and summarise the job results
+
+```
+gh run watch 46343476228 -R dhruvsharma1910/boardcheck --exit-status > /dev/null 2>&1; gh run view 46343476228 -R dhruvsharma1910/boardcheck --json conclusion,jobs --jq '.conclusion + " " + ([.jobs[] | .conclusion] | group_by(.) | map("\(.[0]):\(length)") | join(","))'
+```
+
+**AI used Edit** [private notes from other projects, removed]
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: bdq99qk7k. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bdq99qk7k.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+**AI used Read** [private notes from other projects, removed]
+
+**AI used Edit** [private notes from other projects, removed]
+
+**AI used Bash** Wait for CI to finish and list job results
+
+```
+timeout 400 gh run watch 46343476228 -R dhruvsharma1910/boardcheck --exit-status > /dev/null 2>&1; gh run view 46343476228 -R dhruvsharma1910/boardcheck --json status,conclusion,jobs --jq '.status + " " + (.conclusion // "") + " | " + ([.jobs[] | "\(.name)=\(.conclusion)"] | join(", "))'
+```
+
+<details><summary>result</summary>
+
+```
+completed success | install and check with the network cut=success, tests (ubuntu-latest, Python 3.13)=success, tests (windows-latest, Python 3.13)=success, tests (ubuntu-latest, Python 3.12)=success, tests (macos-latest, Python 3.13)=success, first run on a clean ubuntu-latest=success, first run on a clean macos-latest=success, tests (windows-latest, Python 3.12)=success, first run on a clean windows-latest=success, tests (macos-latest, Python 3.12)=success
+```
+
+</details>
+
+### AI (2026-11-30 02:55 UTC)
+
+All 10 GitHub checks pass, including the Windows runs and the install with the network cut off. Here is Find all parts on your own photo:
+
+**AI used SendUserFile** 
+
+```
+{
+ "files": [
+  "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/real1_detect.jpg"
+ ],
+ "caption": "Find all parts with the new detector on your photo of the board in your hand: 31 boxes, all on the board.",
+ "status": "normal",
+ "display": "render"
+}
+```
+
+<details><summary>result</summary>
+
+```
+1 file delivered to user.
+```
+
+</details>
+
+**AI used mcp__ccd_turn__wrap_up** 
+
+```
+{
+ "recap": "Find all parts now uses a detector trained on 554 real board photos. On 21 real boards it never saw, it boxes 71% of the larger parts and names 78% of those right. Pushed, all 10 GitHub checks pass. The architecture diagram still shows the old part finder.",
+ "ask": "Update the architecture diagram to show the new part finder?",
+ "actions": [
+  {
+   "label": "Yes, update it"
+  },
+  {
+   "label": "Not now"
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+Shown in the next-step box. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box asks your question, so do not ask it again.
+```
+
+</details>
+
+### AI (2026-11-30 02:55 UTC)
+
+You were right: it wasn't good enough. When I tested on real labelled photos, the naming turned out to be the smaller problem. On real boards Find all parts boxed only about 1 part in 12, so most parts never got a box to name. Find all parts now uses a part detector trained on photos of real boards. It boxes each part and names it (Resistor, Capacitor, Chip, Connector, LED, Transistor and so on). It's pushed, and all 10 GitHub checks pass.
+
+**How it learned:** it's a small neural network trained on the 554 real board photos you approved, with every part labelled by people, plus drawn boards. Training took about 35 minutes on this Mac. The app runs it through OpenCV, so nothing new needs installing on the laptop.
+
+**Results on boards it never trained on**, measured once:
+
+| | Real boards (21): larger parts boxed | Named right | Drawn boards (60): boxed | Named right |
+|---|---|---|---|---|
+| Old Find all parts | 16% | none | 67% | none |
+| New detector | **71%** | **78%** | **98%** | **98%** |
+
+On your own photo of the board in your hand it drew 31 boxes, all on the board. The connectors, main chip and small parts got sensible names. The 7-segment display was called "Chip" and the blue trimmer "Capacitor", and the slide switches were missed.
+
+**What to say if asked about limits:**
+- **Tiny parts:** resistors and capacitors under about 10 pixels are often missed. Counting them, 38% of all real parts got a box. Most wrong names are a tiny resistor and capacitor mixed up.
+- **Rare parts:** displays, trimmers and buzzers are too rare in the training photos to learn.
+- **Boxes on no part:** the labels in that photo set are incomplete. I looked at 60 random boxes that matched no label: about 50 were on real parts nobody had labelled. That's a sample estimate, not a measurement.
+- **The missing-part check** is still measured on drawn boards only, because the real photo set has no boards with parts missing.
+
+**For the interview:** the honest story is a strong one. The first part namer scored 99% on drawn boards and failed on real ones, so you got real labelled data, retrained, and tested on boards held out from training.
+
+**Bugs found along the way:** pressing the button in the app turned up one the tests had missed. Boxes too small to save made saving fail on a small photo. It's fixed and now has a test.
+
+**Docs:** the README has the numbers, how to retrain, and credit for the photo set. AI_COLLAB has this as your decision 9, with chat excerpt #7 checked word for word. In that excerpt I left out your third line ("i will never get selected for this") and marked the gap with "(…)". It's still in the full chat; tell me if you'd rather the excerpt include it.
+
+The drawn-board part namer is removed. On the laptop, run:
+
+```powershell
+git pull
+```
+
+```powershell
+.\run.bat
+```
+
+Then try Find all parts on a photo of your board, with the board filling most of the frame.
+
+## Me (2026-11-30 12:52 UTC)
+
+> Yes, update it
+
+*(the chat grew too long and the app summarised it here, 2026-11-30 03:50)*
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "items": [
+  {
+   "content": "Look at how the Archify diagram was made",
+   "status": "in_progress"
+  },
+  {
+   "content": "Update the diagram source for the detector",
+   "status": "pending"
+  },
+  {
+   "content": "Regenerate PNG and HTML, check them",
+   "status": "pending"
+  },
+  {
+   "content": "Update docs that describe the diagram",
+   "status": "pending"
+  },
+  {
+   "content": "Run tests, commit and push",
+   "status": "pending"
+  }
+ ],
+ "scope": "continuation"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Plan shown (5 steps).
+```
+
+</details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** Show diagram source and doc references to it
+
+```
+cat docs/architecture.archify.json && grep -rn "archify\|architecture.png\|architecture.html\|Archify" README.md ARCHITECTURE.md AI_COLLAB.md RESEARCH.md 2>/dev/null | head -30
+```
+
+<details><summary>result</summary>
+
+```
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "BoardCheck: which part is missing?",
+    "subtitle": "One reference photo, parts named once, every photo judged on this laptop",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "viewBox": [
+      1260,
+      830
+    ]
+  },
+  "components": [
+    {
+      "id": "operator",
+      "type": "external",
+      "label": "Operator",
+      "sublabel": "photos and names",
+      "pos": [
+        40,
+        290
+      ],
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "page",
+      "type": "frontend",
+      "label": "One-page app",
+      "sublabel": "app.js, 3 steps",
+      "pos": [
+        230,
+        290
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Local server",
+      "sublabel": "FastAPI, 127.0.0.1",
+      "pos": [
+        440,
+        290
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "data/ folder",
+      "sublabel": "store.py, JSON and JPG",
+      "pos": [
+        430,
+        120
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "suggest",
+      "type": "backend",
+      "label": "Click to box",
+      "sublabel": "suggest.py",
+      "pos": [
+        680,
+        120
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "imaging",
+      "type": "backend",
+      "label": "Decode photo",
+      "sublabel": "imaging.py",
+      "pos": [
+        680,
+        290
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "align",
+      "type": "backend",
+      "label": "Align",
+      "sublabel": "align.py",
+      "pos": [
+        890,
+        290
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "tag": "refuse if < 0.30"
+    },
+    {
+      "id": "evidence",
+      "type": "backend",
+      "label": "Measure parts",
+      "sublabel": "evidence.py, 7 numbers",
+      "pos": [
+        1050,
+        430
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "decide",
+      "type": "backend",
+      "label": "Decide",
+      "sublabel": "decide.py",
+      "pos": [
+        680,
+        430
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "tag": "in place / check / missing"
+    },
+    {
+      "id": "model",
+      "type": "database",
+      "label": "model.json",
+      "sublabel": "7 weights, 2 cut-offs",
+      "pos": [
+        670,
+        570
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "bench",
+      "type": "external",
+      "label": "Benchmark",
+      "sublabel": "bench/, before release",
+      "pos": [
+        665,
+        730
+      ],
+      "size": [
+        170,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "One laptop, no internet at runtime",
+      "wraps": [
+        "page",
+        "api",
+        "store",
+        "suggest",
+        "imaging",
+        "align",
+        "evidence",
+        "decide",
+        "model"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "use",
+      "from": "operator",
+      "to": "page",
+      "variant": "emphasis"
+    },
+    {
+      "id": "http",
+      "from": "page",
+      "to": "api",
+      "label": "HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "save",
+     
+[... 2988 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Find where Archify is installed
+
+```
+cd ~ && ls -d ~/.claude/skills/*archify* ~/.claude/plugins/*/*archify* ~/.npm-global/lib/node_modules/archify* /opt/homebrew/lib/node_modules/*archify* 2>/dev/null; find ~ -maxdepth 6 -iname "*archify*" -not -path "*/Library/Caches/*" 2>/dev/null | grep -v "/PCB/" | head -20
+```
+
+<details><summary>result</summary>
+
+```
+(eval):1: no matches found: ~/.claude/skills/*archify*
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
+
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
+
+### AI (2026-11-30 12:52 UTC)
+
+Found how the diagram was made last time: Archify was cloned into the scratchpad. Now I'll check whether that copy is still there.
+
+**AI used Bash** Check whether the Archify copy is still in the scratchpad
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; ls $SP | head -40; ls $SP/archify-src/archify/bin 2>/dev/null; cd $SP/archify-src 2>/dev/null && git log -1 --format='%h %ad %s'
+```
+
+<details><summary>result</summary>
+
+```
+Exit code 128
+app.pid
+archify-src
+bars.py
+check_practice.py
+chrome-prof
+clutter.jpg
+clutter_eval.py
+core
+data
+dbg.jpg
+debug_find.py
+e2e_find.py
+eval_find.py
+exp
+fake
+find1.jpg
+find2.jpg
+find3.jpg
+fit3.log
+full-chat-before.md
+keep
+kind_dev.log
+look.py
+look0.png
+look1.png
+look2.png
+offpart_dev.png
+offpart_final.png
+offpart_sheet.py
+onnx_check.py
+onnx_check2.py
+pin_eval.py
+real1.jpg
+real1_detect.jpg
+real1_found.jpg
+real1_mask.png
+real_classes.png
+regions.py
+run
+show_find.py
+fatal: not a git repository (or any of the parent directories): .git
+```
+
+</details>
+
+**AI used Bash** Inspect the leftover Archify folder
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; ls -la $SP/archify-src | head; find $SP/archify-src -maxdepth 3 | head -20; ls $SP/*.png
+```
+
+<details><summary>result</summary>
+
+```
+total 0
+drwxr-xr-x@ 19 [me]  wheel   608 Nov 30 00:09 .
+drwx------@ 46 [me]  wheel  1472 Nov 30 08:19 ..
+drwxr-xr-x@  3 [me]  wheel    96 Nov 29 00:00 .agents
+drwxr-xr-x@  7 [me]  wheel   224 Nov 29 00:00 .git
+drwxr-xr-x@  5 [me]  wheel   160 Nov 29 00:00 .github
+drwxr-xr-x@ 18 [me]  wheel   576 Nov 30 00:09 archify
+drwxr-xr-x@  4 [me]  wheel   128 Nov 29 00:00 archify-pr
+drwxr-xr-x@ 14 [me]  wheel   448 Nov 24 20:29 benchmarks
+drwxr-xr-x@  3 [me]  wheel    96 Nov 29 00:00 community
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/journal
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/tools
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/test
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/experiments
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/archify-pr
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/website
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/.agents
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/docs
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/integrations
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/viewer
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/examples
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/benchmarks
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/scripts
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/.github
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/.git
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/community
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/archify
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/archify/delta
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify-src/archify/renderers
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/look0.png
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/look1.png
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/lo
+[... 521 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Check the Archify copy is complete and its version
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; A=$SP/archify-src/archify; ls $A; ls $A/bin 2>&1 | head; ls -la $SP/archify-src/.git; grep -m1 -o '"version": *"[^"]*"' $A/package.json 2>/dev/null; grep -o 'archify[^"<>]\{0,40\}3\.[0-9]\.[0-9]' ~/Desktop/PCB/docs/architecture.html | head -3
+```
+
+<details><summary>result</summary>
+
+```
+assets
+bin
+brand-marks
+delta
+examples
+explainer
+locales
+migrations
+modules
+pr
+recipes
+references
+renderers
+schemas
+scripts
+story
+total 0
+drwxr-xr-x@  7 [me]  wheel  224 Nov 29 00:00 .
+drwxr-xr-x@ 19 [me]  wheel  608 Nov 30 00:09 ..
+drwxr-xr-x@  2 [me]  wheel   64 Nov 29 00:00 hooks
+drwxr-xr-x@  2 [me]  wheel   64 Nov 30 00:09 info
+drwxr-xr-x@  3 [me]  wheel   96 Nov 29 00:00 logs
+drwxr-xr-x@  3 [me]  wheel   96 Nov 29 00:00 objects
+drwxr-xr-x@  4 [me]  wheel  128 Nov 29 00:00 refs
+archify 3.3.1
+```
+
+</details>
+
+**AI used Bash** Count files left in the Archify copy
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; find $SP/archify-src -type f | wc -l; find $SP/archify-src -type f | head
+```
+
+<details><summary>result</summary>
+
+```
+0
+```
+
+</details>
+
+### AI (2026-11-30 12:53 UTC)
+
+The old Archify copy was emptied by scratchpad cleanup. I'll fetch the same tool again, pinned to 3.3.1, the version you approved and used for the current diagram.
+
+**AI used Bash** List Archify release tags near 3.3.1
+
+```
+git ls-remote --tags https://github.com/tt-a1i/archify.git 2>&1 | grep -E "3\.3\.1|3\.3\.|3\.4" | head
+```
+
+<details><summary>result</summary>
+
+```
+2d8d16f507b7b182792704c69f17d2d40591aa6b	refs/tags/v3.3.0
+af3aaf3c36762f2afb62a4a09533f6c7273b07e5	refs/tags/v3.3.0^{}
+8c353bd927824ae4d9f15facde944da57d94a0be	refs/tags/v3.3.1
+894225cca657d181e03f332e716b63782ba6b4da	refs/tags/v3.3.1^{}
+80fc0f421bc5fa1645bd5f1d9d235f6af29f20ca	refs/tags/v3.3.2
+a0199aab7bc1e87821c286f9b297afb8f98894ec	refs/tags/v3.3.2^{}
+```
+
+</details>
+
+**AI used Bash** Clone Archify 3.3.1 into a fresh scratch folder
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; rm -rf $SP/archify-src && mkdir $SP/archify331 && cd $SP/archify331 && git clone -q --depth 1 --branch v3.3.1 https://github.com/tt-a1i/archify.git . 2>&1 | tail -2; git log -1 --format='%H %ad'; grep -m1 '"version"' archify/package.json package.json 2>/dev/null; ls archify/bin | head
+```
+
+<details><summary>result</summary>
+
+```
+Turn off this advice by setting config variable advice.detachedHead to false
+
+894225cca657d181e03f332e716b63782ba6b4da Tue Nov 24 22:01:21 2026 +0800
+archify/package.json:  "version": "3.3.1",
+archify.mjs
+delivery-update.mjs
+export-svg.mjs
+finalize.mjs
+open-artifact.mjs
+preview.mjs
+recover-output.mjs
+visual-check.mjs
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+**AI used Bash** List server routes and pin-label module
+
+```
+cd ~/Desktop/PCB && grep -nE "@app\.(get|post|put|delete)" boardcheck/server.py; grep -nE "^(def|class) " boardcheck/pinouts.py | head -20; head -20 boardcheck/pinouts.py; ls boardcheck
+```
+
+<details><summary>result</summary>
+
+```
+130:    @app.get("/api/boards")
+134:    @app.post("/api/boards")
+140:    @app.get("/api/boards/{bid}")
+148:    @app.delete("/api/boards/{bid}")
+153:    @app.get("/api/boards/{bid}/reference.jpg")
+157:    @app.put("/api/boards/{bid}/parts")
+194:    @app.post("/api/boards/{bid}/suggest")
+210:    @app.post("/api/boards/{bid}/kind")
+215:    @app.post("/api/boards/{bid}/find")
+222:    @app.get("/api/boards/{bid}/checks")
+226:    @app.post("/api/boards/{bid}/checks")
+253:    @app.delete("/api/boards/{bid}/checks/{cid}")
+258:    @app.get("/api/boards/{bid}/checks/{cid}/{which}.jpg")
+263:    @app.get("/api/samples")
+267:    @app.get("/api/samples/{name}")
+274:    @app.get("/api/pinouts")
+278:    @app.post("/api/pinouts")
+282:    @app.delete("/api/pinouts/{pid}")
+288:    @app.post("/api/pinouts/split")
+300:    @app.get("/api/practice")
+309:    @app.get("/api/practice/{pid}/{name}")
+27:class PinIn(BaseModel):
+32:class ConnectorIn(BaseModel):
+48:class PinoutIn(BaseModel):
+60:def _read(path: Path, built_in: bool) -> dict:
+68:def all_pinouts(data_dir: Path) -> list[dict]:
+75:def find(data_dir: Path, pid: str) -> dict | None:
+79:def teach(data_dir: Path, spec: PinoutIn) -> dict:
+92:def forget(data_dir: Path, pid: str) -> bool:
+103:def label(name: str, meaning: str) -> str:
+109:def _cell(layout: str, i: int, n: int) -> tuple[int, int]:
+121:def split(box, connector: dict, corner: str = "top-left") -> list[dict]:
+156:def pin_count_fits(box, connector: dict, smallest: float = 4.0) -> bool:
+"""What each pin of a connector means, and where each pin sits in a box.
+
+A pinout is a board (Arduino Uno, Basys 3, ...) with its connectors. Built-in
+pinouts live in boardcheck/pinouts/ and were copied from the makers' own
+documents (each file names its sources). Boards the user teaches are saved in
+the data folder, next to their saved boards.
+
+Nothing here knows where a connector is on a photo. The user boxes it and says
+which connector it is and which corner pin 1 is in; split() then divides the
+box into pins using the connector's standard arrangement.
+"""
+from __future__ import annotations
+
+import json
+import re
+import secrets
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
+__init__.py
+__main__.py
+align.py
+decide.py
+detect.py
+evidence.py
+imaging.py
+model.json
+parts.json
+parts.onnx
+pinouts
+pinouts.py
+pipeline.py
+server.py
+static
+store.py
+suggest.py
+```
+
+</details>
+
+**AI used Bash** Read the part-finding routes and the architecture doc head
+
+```
+sed -n 100,128p boardcheck/server.py && sed -n 190,222p boardcheck/server.py && sed -n 1,40p ARCHITECTURE.md
+```
+
+<details><summary>result</summary>
+
+```
+async def read(photo: UploadFile) -> bytes:
+        data = await photo.read(MAX_BYTES + 1)
+        if len(data) > MAX_BYTES:
+            raise BadPhoto("This file is over 40 MB. Use a smaller photo.")
+        return data
+
+    @app.middleware("http")
+    async def headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = CSP
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path.startswith("/api") or request.url.path in ("/", "/app.js", "/app.css"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def unclear(_, e):
+        """Say what was wrong in words, not as a list of field paths."""
+        said = [str(x.get("msg", "")).removeprefix("Value error, ") for x in e.errors()[:3]]
+        return JSONResponse({"detail": "; ".join(said) or "That request was not understood."}, 422)
+
+    @app.exception_handler(BadPhoto)
+    async def bad_photo(_, e):
+        return JSONResponse({"detail": str(e)}, 422)
+
+    @app.exception_handler(NotFound)
+    async def not_found(_, e):
+        return JSONResponse({"detail": "Not found. It may have been deleted."}, 404)
+
+        b = store.board(bid)
+        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
+        return img, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+
+    @app.post("/api/boards/{bid}/suggest")
+    def suggest(bid: str, at: Point):
+        """The part under a click: the detector's box when it found one there, else one drawn from edges."""
+        img, named = board_and_named(bid)
+        hit = detect.at(found_on(bid, img, named), at.x, at.y)
+        if hit:
+            return {"box": dict(zip("xywh", map(float, hit[0]))), "kind": hit[1]}
+        box = suggest_box(img, at.x, at.y, named)
+        if box is None:
+            return {"box": None, "kind": None}
+        return {"box": dict(zip("xywh", map(float, box))), "kind": kind_of(bid, img, box, named)}
+
+    def kind_of(bid, img, box, named):
+        """The kind of part in one box drawn by hand, or None when the detector found no part there."""
+        return detect.name_of(found_on(bid, img, named), box)
+
+    @app.post("/api/boards/{bid}/kind")
+    def kind(bid: str, box: Box):
+        img, named = board_and_named(bid)
+        return {"kind": kind_of(bid, img, (box.x, box.y, box.w, box.h), named)}
+
+    @app.post("/api/boards/{bid}/find")
+    def find(bid: str):
+        """Every part the app can see, except those already named, each with its kind."""
+        img, named = board_and_named(bid)
+        return {"boxes": [dict(zip("xywh", map(float, box)), kind=name) for box, name in found_on(bid, img, named)]}
+
+    # -- checks
+    @app.get("/api/boards/{bid}/checks")
+# Architecture
+
+![BoardCheck architecture](docs/architecture.png)
+
+Made with [Archify](https://github.com/tt-a1i/archify) 3.3.1 from
+[docs/architecture.archify.json](docs/architecture.archify.json). Open
+[docs/architecture.html](docs/architecture.html) in a browser for the interactive version.
+
+Everything inside the frame runs on one laptop. There is no other service. The
+benchmark sits outside it: it runs before release to fit the weights, and the app
+never imports it.
+
+## What happens to one photo
+
+1. **Decode** (`imaging.py`). Apply the phone's rotation tag, flatten transparency, cap the size. Unreadable files get a plain message.
+2. **Align** (`align.p
+[... 3281 more characters cut]
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/docs/architecture.png
+
+```
+{
+ "file_path": "~/Desktop/PCB/docs/architecture.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Read Archify connection schema options
+
+```
+A=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify; cd $A && python3 -c "
+import json
+s=json.load(open('schemas/architecture.schema.json'))
+def show(o,depth=0,name=''):
+    pass
+print(json.dumps(s.get('\$defs',s.get('definitions',{})).get('connection', s), indent=1)[:3500])
+" ; grep -n "fromSide\|fromOffset\|port\|fromAt" schemas/architecture.schema.json | head -20
+```
+
+<details><summary>result</summary>
+
+```
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/tt-a1i/archify/schemas/architecture.schema.json",
+ "title": "Archify Architecture Diagram",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "diagram_type",
+  "meta",
+  "components"
+ ],
+ "if": {
+  "required": [
+   "layout"
+  ],
+  "properties": {
+   "layout": {
+    "type": "object",
+    "required": [
+     "mode"
+    ],
+    "properties": {
+     "mode": {
+      "const": "auto"
+     }
+    }
+   }
+  }
+ },
+ "then": {
+  "properties": {
+   "layout": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "mode": true
+    }
+   },
+   "components": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "row": false,
+      "col": false
+     }
+    }
+   }
+  }
+ },
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "diagram_type": {
+   "const": "architecture"
+  },
+  "meta": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "output"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1
+    },
+    "locale": {
+     "$ref": "common.schema.json#/$defs/locale"
+    },
+    "translations": {
+     "$ref": "common.schema.json#/$defs/translations"
+    },
+    "subtitle": {
+     "type": "string"
+    },
+    "output": {
+     "$ref": "common.schema.json#/$defs/portableOutputPath"
+    },
+    "animation": {
+     "$ref": "common.schema.json#/$defs/animation"
+    },
+    "visual_preset": {
+     "$ref": "common.schema.json#/$defs/visualPreset"
+    },
+    "feedback_links": {
+     "type": "boolean",
+     "description": "false hides the page footer with feedback and GitHub star links."
+    },
+    "quality_profile": {
+     "$ref": "common.schema.json#/$defs/qualityProfile"
+    },
+    "parentHref": {
+     "$ref": "common.schema.json#/$defs/parentHref"
+    },
+    "engineering_profile": {
+     "enum": [
+      "deployment-ownership"
+     ]
+    },
+    "repository": {
+     "$ref": "common.schema.json#/$defs/repository"
+    },
+    "views": {
+     "$ref": "common.schema.json#/$defs/guidedViews"
+    },
+    "legend": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "mode": {
+       "$ref": "common.schema.json#/$defs/legendMode"
+      },
+      "entries": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "frontend": {
+         "$ref": "common.schema.json#/$defs/legendEntry"
+        },
+        "backend": {
+         "$ref": "common.schema.json#/$defs/legendEntry"
+        },
+        "database": {
+         "$ref": "common.schema.json#/$defs/legendEntry"
+        },
+        "cloud": {
+         "$ref": "common.schema.json#/$defs/legendEntry"
+        },
+        "security": {
+         "$ref": "common.schema.json#/$defs/legendEntry"
+        },
+        "messagebus": {
+         "$ref": "common.schema.json#/$defs/legendEntry"
+        },
+        "external": {
+         "$ref": "common.schema.json#/$defs/legendEntry"
+        }
+       }
+      }
+     }
+    },
+    "viewBox": {
+     "type": "array",
+     "prefixItems": [
+      {
+       "type": "number",
+       "minimum": 320
+      },
+      {
+       "type": "number",
+       "minimum": 240
+      }
+     ],
+     "items": false,
+     "minItems": 2,
+     "maxItems": 2
+    }
+   }
+  },
+  "layout": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "mode"
+   ],
+   "properties": {
+    "mode": {
+  
+[... 186 more characters cut]
+```
+
+</details>
+
+### AI (2026-11-30 12:54 UTC)
+
+Archify 3.3.1 is back. Now I'm reading its connection options so I can lay out the new part-finder boxes.
+
+**AI used Bash** Show connection fields in Archify schema
+
+```
+A=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify; sed -n 150,200p $A/schemas/architecture.schema.json
+```
+
+<details><summary>result</summary>
+
+```
+"change": { "$ref": "common.schema.json#/$defs/changeStatus" },
+          "emphasis": { "$ref": "common.schema.json#/$defs/emphasis" }
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "from": { "$ref": "common.schema.json#/$defs/id" },
+          "to": { "$ref": "common.schema.json#/$defs/id" },
+          "label": { "type": "string" },
+          "variant": { "$ref": "common.schema.json#/$defs/variant" },
+          "fromSide": { "$ref": "common.schema.json#/$defs/side" },
+          "toSide": { "$ref": "common.schema.json#/$defs/side" },
+          "route": { "enum": ["auto", "straight", "orthogonal-h", "orthogonal-v"] },
+          "via": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/point" }
+          },
+          "labelAt": { "$ref": "common.schema.json#/$defs/point" },
+          "labelDx": { "type": "number" },
+          "labelDy": { "type": "number" },
+          "labelSegment": { "type": "integer", "minimum": 0 },
+          "width": { "$ref": "common.schema.json#/$defs/relationshipWidth" },
+          "change": { "$ref": "common.schema.json#/$defs/changeStatus" },
+          "emphasis": { "$ref": "common.schema.json#/$defs/emphasis" }
+        }
+      }
+    },
+    "cards": { "$ref": "common.schema.json#/$defs/cards" }
+  }
+}
+```
+
+</details>
+
+**AI used Bash** Check whether Archify spreads edges sharing a side
+
+```
+A=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify; ls $A/renderers; grep -rnoiE "(port|anchor)[A-Za-z]*(Offset|Spread|Slot|Index|Distribut)[A-Za-z]*" $A/renderers | sort | uniq -c | sort -rn | head -15
+```
+
+<details><summary>result</summary>
+
+```
+architecture
+class
+dataflow
+erd
+explainer
+lifecycle
+sequence
+shared
+timeline
+tree
+waterfall
+workflow
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/workflow/workflow-compiler.mjs:67:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/workflow/workflow-compiler.mjs:4653:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/shared/geometry.mjs:1707:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/erd/render-erd.mjs:1297:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/dataflow/dataflow-compiler.mjs:661:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/dataflow/dataflow-compiler.mjs:33:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/routing.mjs:9:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/routing.mjs:935:PortSpread
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/routing.mjs:1879:portIndex
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/routing.mjs:1878:portIndex
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/routing.mjs:1877:portIndex
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/automatic-placement.mjs:219:anchorIndex
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/automatic-placement.mjs:214:anchorIndex
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/automatic-placement.mjs:212:anchorIndex
+   1 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify/renderers/architecture/automatic-placement.mjs:211:anchorIndex
+```
+
+</details>
+
+**AI used Bash** Edit diagram source for the detector and validate it
+
+```
+cd ~/Desktop/PCB && .venv/bin/python - <<'EOF'
+import json
+from pathlib import Path
+p = Path('docs/architecture.archify.json'); d = json.loads(p.read_text())
+comps = {c['id']: c for c in d['components']}
+i = [c['id'] for c in d['components']].index('suggest')
+d['components'][i] = {"id": "detect", "type": "backend", "label": "Find and name parts",
+                      "sublabel": "detect.py, 12 kinds", "pos": [670, 120], "size": [170, 64],
+                      "tag": "Resistor, Chip, LED, ..."}
+d['components'].insert(i + 1, {"id": "parts", "type": "database", "label": "parts.onnx",
+                               "sublabel": "trained network, 6 MB", "pos": [890, 120], "size": [170, 64]})
+d['components'].insert(i + 2, {"id": "pins", "type": "backend", "label": "Pin labels",
+                               "sublabel": "pinouts.py", "pos": [230, 120], "size": [140, 64]})
+d['components'].append({"id": "train", "type": "external", "label": "Train detector",
+                        "sublabel": "bench/, 554 real photos", "pos": [1300, 120], "size": [190, 64]})
+d['meta']['viewBox'] = [1530, 830]
+d['boundaries'][0]['wraps'] = ["page", "api", "store", "pins", "detect", "parts", "imaging", "align",
+                               "evidence", "decide", "model"]
+conns = d['connections']
+for k in conns:
+    if k['id'] == 'click':
+        k.update(id="find", to="detect", label="find, click, drag")
+j = [k['id'] for k in conns].index('find')
+conns.insert(j + 1, {"id": "net", "from": "parts", "to": "detect", "fromSide": "left", "toSide": "right"})
+conns.insert(j + 2, {"id": "pinout", "from": "api", "to": "pins", "label": "pinouts", "fromSide": "top", "toSide": "right",
+                     "via": [[490, 152]]})
+conns.append({"id": "trains", "from": "train", "to": "parts", "label": "trains once", "variant": "dashed",
+              "fromSide": "left", "toSide": "right"})
+p.write_text(json.dumps(d, indent=2) + '\n')
+EOF
+export ARCHIFY_UPDATE_CHECK_DISABLED=1; AR=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify; node $AR/bin/archify.mjs validate architecture docs/architecture.archify.json 2>&1 | tail -20
+```
+
+<details><summary>result</summary>
+
+```
+Architecture layout validation failed:
+- [clean-flow/endpoint-side-direction] architecture connections[5] id "pinout" "api" -> "pins" first segment 0 [515, 290] -> [490, 152] does not honor fromSide "top" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.
+- [clean-flow/edge-through-node] architecture connections[5] id "pinout" "api" -> "pins" crosses component "store" (unrelated to this relationship) on segment 0 [515, 290] -> [490, 152] (2px clearance) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.
+[clean-flow/endpoint-side-direction] [clean-flow/endpoint-side-direction] architecture connections[5] id "pinout" "api" -> "pins" first segment 0 [515, 290] -> [490, 152] does not honor fromSide "top" — it must run vertical upward; keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments. Fix: keep automatic routing so the renderer can use a side-aware bridge, or set truthful fromSide/toSide with perpendicular via segments.
+[clean-flow/edge-through-node] [clean-flow/edge-through-node] architecture connections[5] id "pinout" "api" -> "pins" crosses component "store" (unrelated to this relationship) on segment 0 [515, 290] -> [490, 152] (2px clearance) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component. Fix: if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust fromSide/toSide, set route/via, or move the component.
+```
+
+</details>
+
+**AI used Bash** Let Archify route the pin-label edge and validate
+
+```
+.venv/bin/python - <<'EOF'
+import json
+from pathlib import Path
+p = Path('docs/architecture.archify.json'); d = json.loads(p.read_text())
+for k in d['connections']:
+    if k['id'] == 'pinout':
+        for f in ('via', 'fromSide', 'toSide'): k.pop(f, None)
+p.write_text(json.dumps(d, indent=2) + '\n')
+EOF
+export ARCHIFY_UPDATE_CHECK_DISABLED=1; AR=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify; node $AR/bin/archify.mjs validate architecture docs/architecture.archify.json 2>&1 | tail -8
+```
+
+<details><summary>result</summary>
+
+```
+Final artifact check failed.
+[composition/desktop-readability] Final artifact failed composition/desktop-readability. Fix: Preserve the semantic text and any supplied coordinates, routes, sides, channels, and labels. Compactly reflow automatic spacing and empty corridors so the complete viewBox width is at most 1395px (current 1530px; 9px source text at 930px desktop budget). If supplied geometry fixes that width, use a renderer-supported semantic text-size setting or renderer-level fix instead. Position-only label controls cannot repair its projection..
+```
+
+</details>
+
+### AI (2026-11-30 12:54 UTC)
+
+Archify caps the width, so I'm moving the training box above the frame instead of to the right.
+
+**AI used Bash** Move training above the frame and validate
+
+```
+.venv/bin/python - <<'EOF'
+import json
+from pathlib import Path
+p = Path('docs/architecture.archify.json'); d = json.loads(p.read_text())
+DY = 110
+for c in d['components']:
+    if c['id'] == 'train':
+        c['pos'] = [880, 30]
+    else:
+        c['pos'][1] += DY
+for k in d['connections']:
+    if 'via' in k:
+        k['via'] = [[x, y + DY] for x, y in k['via']]
+    if k['id'] == 'trains':
+        k.update(fromSide='bottom', toSide='top')
+d['meta']['viewBox'] = [1260, 940]
+p.write_text(json.dumps(d, indent=2) + '\n')
+EOF
+export ARCHIFY_UPDATE_CHECK_DISABLED=1; AR=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify; node $AR/bin/archify.mjs validate architecture docs/architecture.archify.json 2>&1 | tail -8
+```
+
+<details><summary>result</summary>
+
+```
+ok architecture ~/Desktop/PCB/docs/architecture.archify.json (9 artifact checks; composition showcase: 0 errors, 0 warnings)
+```
+
+</details>
+
+**AI used Bash** Render the HTML diagram and export a PNG
+
+```
+export ARCHIFY_UPDATE_CHECK_DISABLED=1; AR=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/archify331/archify; SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; mkdir -p $SP/diag && node $AR/bin/archify.mjs render architecture docs/architecture.archify.json docs/architecture.html --quality showcase 2>&1 | tail -3; node $AR/bin/archify.mjs export-svg architecture docs/architecture.archify.json $SP/diag/architecture.svg --theme light --quality showcase 2>&1 | tail -3; qlmanage -t -s 1600 -o $SP/diag $SP/diag/architecture.svg >/dev/null 2>&1; ls -la $SP/diag docs; /bin/bash -c "grep -oE 'https?://[^\"<> )]+' docs/architecture.html | sort | uniq -c | sort -rn | head -8"
+```
+
+<details><summary>result</summary>
+
+```
+~/Desktop/PCB/docs/architecture.html
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/architecture.svg
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag:
+total 728
+drwxr-xr-x@  4 [me]  wheel     128 Nov 30 18:25 .
+drwx------@ 47 [me]  wheel    1504 Nov 30 18:25 ..
+-rw-r--r--@  1 [me]  wheel  172623 Nov 30 18:25 architecture.svg
+-rw-r--r--@  1 [me]  wheel  192705 Nov 30 18:25 architecture.svg.png
+
+docs:
+total 2320
+drwxr-xr-x@  8 [me]  staff     256 Nov 30 18:25 .
+drwxr-xr-x  28 [me]  staff     896 Nov 30 08:16 ..
+-rw-r--r--@  1 [me]  staff    6385 Nov 30 18:25 architecture.archify.json
+-rw-r--r--@  1 [me]  staff  943184 Nov 30 18:25 architecture.html
+-rw-r--r--@  1 [me]  staff  105614 Nov 24 20:31 architecture.png
+-rw-r--r--@  1 [me]  staff   41904 Nov 24 20:27 missing.jpg
+-rw-r--r--@  1 [me]  staff   37224 Nov 24 20:27 naming.jpg
+-rw-r--r--@  1 [me]  staff   37940 Nov 24 20:27 ok.jpg
+  59 http://www.w3.org/2000/svg'
+   6 http://www.w3.org/2000/svg';
+   3 https://github.com/JetBrains/JetBrainsMono
+   3 http://www.w3.org/2000/svg',
+   2 https://www.apache.org/licenses/LICENSE-2.0
+   2 https://www.apache.org/foundation/marks/
+   2 https://apache.org/logos
+   1 https://www.rust-lang.org/policies/media-guide
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/architecture.svg.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/architecture.svg.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
+
+**AI used Bash** Render the full diagram to PNG with headless Chrome
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; python3 - <<EOF
+s=open('$SP/diag/architecture.svg').read()
+open('$SP/diag/arch.html','w').write('<meta charset="utf-8"><style>body{margin:0}svg{width:100%!important;height:auto!important;display:block}</style>'+s[s.index('<svg'):])
+EOF
+CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; "$CH" --headless=new --disable-gpu --user-data-dir=$SP/chrome-prof --window-size=1600,1194 --screenshot=$SP/diag/arch.png "file://$SP/diag/arch.html" >/dev/null 2>&1; ls -la $SP/diag/arch.png; sips -g pixelWidth -g pixelHeight $SP/diag/arch.png | tail -2
+```
+
+<details><summary>result</summary>
+
+```
+-rw-r--r--@ 1 [me]  wheel  134165 Nov 30 18:25 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/arch.png
+  pixelWidth: 1600
+  pixelHeight: 1194
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/arch.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/arch.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+### AI (2026-11-30 12:55 UTC)
+
+The diagram renders cleanly. Next I'm checking the interactive HTML version too.
+
+**AI used Bash** Screenshot the interactive HTML diagram
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cp ~/Desktop/PCB/docs/architecture.html $SP/diag/page.html; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; "$CH" --headless=new --disable-gpu --user-data-dir=$SP/chrome-prof --window-size=1440,1300 --screenshot=$SP/diag/page.png "file://$SP/diag/page.html" >/dev/null 2>&1; ls -la $SP/diag/page.png
+```
+
+<details><summary>result</summary>
+
+```
+-rw-r--r--@ 1 [me]  wheel  150926 Nov 30 18:25 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/page.png
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/page.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/diag/page.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "done": [
+  1,
+  2,
+  3
+ ],
+ "start": 4
+}
+```
+
+<details><summary>result</summary>
+
+```
+Plan updated: step 4 of 5 is in progress.
+```
+
+</details>
+
+**AI used Bash** Install new PNG and find text describing the diagram
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && cp $SP/diag/arch.png docs/architecture.png && grep -n "frame\|benchmark sits\|Benchmark" ARCHITECTURE.md README.md | head; grep -rn "architecture.png\|Click to box" README.md RESEARCH.md AI_COLLAB.md | head
+```
+
+<details><summary>result</summary>
+
+```
+ARCHITECTURE.md:9:Everything inside the frame runs on one laptop. There is no other service. The
+ARCHITECTURE.md:10:benchmark sits outside it: it runs before release to fit the weights, and the app
+ARCHITECTURE.md:34:| Plain JavaScript | A framework | No build step and no packages to fetch, so nothing can break offline. |
+README.md:69:light and size. Good practice: same camera, whole board in frame, in focus.
+```
+
+</details>
+
+**AI used Edit** ~/Desktop/PCB/ARCHITECTURE.md
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/ARCHITECTURE.md",
+ "old_string": "Everything inside the frame runs on one laptop. There is no other service. The\nbenchmark sits outside it: it runs before release to fit the weights, and the app\nnever imports it.",
+ "new_string": "Everything inside the frame runs on one laptop. There is no other service. The\nbenchmark and the detector's training sit outside it: they run before release, one\nto fit the weights in `model.json`, the other to train `parts.onnx`, and the app\nnever imports either. When the operator names parts, Find all parts, a click and a\ndrawn box all ask the same detector for boxes and kinds. Checking a photo does not\nuse it: a part counts as missing by comparing with the good photo."
+}
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/ARCHITECTURE.md has been updated successfully.
+```
+
+</details>
+
+**AI used Bash** Confirm the check pipeline does not use the detector
+
+```
+grep -n "detect" boardcheck/pipeline.py boardcheck/align.py boardcheck/evidence.py boardcheck/decide.py | head; grep -n "import" boardcheck/pipeline.py | head
+```
+
+<details><summary>result</summary>
+
+```
+boardcheck/align.py:105:    k1, d1 = sift.detectAndCompute(ref_gray, None if where is None else where.astype(np.uint8) * 255)
+boardcheck/align.py:106:    k2, d2 = sift.detectAndCompute(test_gray, None)
+2:from __future__ import annotations
+4:from dataclasses import dataclass
+6:import cv2
+7:import numpy as np
+9:from . import evidence as ev
+10:from .align import align, trusted_area
+11:from .decide import CHECK, MISSING, PRESENT, Model, explain
+12:from .imaging import WORK_LONG, fit_long
+```
+
+</details>
+
+**AI used Edit** ~/Desktop/PCB/ARCHITECTURE.md
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/ARCHITECTURE.md",
+ "old_string": "never imports either. When the operator names parts, Find all parts, a click and a\ndrawn box all ask the same detector for boxes and kinds. Checking a photo does not\nuse it: a part counts as missing by comparing with the good photo.",
+ "new_string": "never imports either. When the operator names parts, Find all parts, a click and a\ndrawn box all ask the same detector for boxes and kinds (a click where it found\nnothing falls back to a box drawn from edges). Checking a photo does not use it: a\npart counts as missing by comparing with the good photo."
+}
+```
+
+**AI used Bash** Show what changed in the repo
+
+```
+git status --short && git diff --stat
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/ARCHITECTURE.md has been updated successfully.
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+M ARCHITECTURE.md
+ M docs/architecture.archify.json
+ M docs/architecture.html
+ M docs/architecture.png
+?? boardcheck-before-author-change.bundle
+ ARCHITECTURE.md                |   8 +-
+ docs/architecture.archify.json | 115 ++++++++++++++----
+ docs/architecture.html         | 267 +++++++++++++++++++++++++----------------
+ docs/architecture.png          | Bin 105614 -> 134165 bytes
+ 4 files changed, 259 insertions(+), 131 deletions(-)
+```
+
+</details>
+
+### AI (2026-11-30 12:55 UTC)
+
+Docs updated. I'm checking the new files for local paths, then committing and pushing.
+
+**AI used Bash** Scan new files for local paths and check git identity
+
+```
+grep -c "[me]\|/private/tmp\|/Users/\|claude-501" docs/architecture.html docs/architecture.archify.json ARCHITECTURE.md; git config user.name; git config user.email | sed 's/[^@]*@/…@/'; git log -1 --format='%an'
+```
+
+<details><summary>result</summary>
+
+```
+docs/architecture.archify.json:0
+ARCHITECTURE.md:0
+docs/architecture.html:0
+Dhruv Sharma
+…@users.noreply.github.com
+Dhruv Sharma
+```
+
+</details>
+
+**AI used Bash** Run tests, commit the diagram and push
+
+```
+.venv/bin/python -m unittest discover -s tests 2>&1 | tail -3 && git add ARCHITECTURE.md docs/architecture.archify.json docs/architecture.html docs/architecture.png && git commit -q -m "Architecture diagram: part detector, its training, pin labels" && git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -q origin main 2>&1 | tail -2; git log -1 --format='%h %an %s'
+```
+
+<details><summary>result</summary>
+
+```
+detector, real boards: 769/1388 parts boxed (55%; 87% of parts 16 px and up), 66% of those named right, 0% left unnamed; 864 of 1633 boxes on no part (53%)
+
+  find all parts: 89/90 parts boxed, 90/90 boxes are parts
+345bb7c Dhruv Sharma Architecture diagram: part detector, its training, pin labels
+```
+
+</details>
+
+**AI used Bash** Confirm test summary and see the CI run
+
+```
+.venv/bin/python -m unittest discover -s tests 2>&1 | grep -E "^(Ran|OK|FAILED)"; gh run list -R dhruvsharma1910/boardcheck -L 2 2>&1 | head -3
+```
+
+<details><summary>result</summary>
+
+```
+Ran 61 tests in 46.186s
+OK
+queued		Architecture diagram: part detector, its training, pin labels	CI	main	push	46423500370	50s	2026-11-30T12:56:54Z
+completed	success	Chat export up to the part detector	CI	main	push	46343476228	3m20s	2026-11-30T02:51:54Z
+```
+
+</details>
+
+**AI used Bash** Wait for the CI run on the push to finish
+
+```
+gh run watch 46423500370 -R dhruvsharma1910/boardcheck --exit-status >/dev/null 2>&1; echo "exit $?"; gh run view 46423500370 -R dhruvsharma1910/boardcheck --json conclusion,jobs --jq '.conclusion + " " + ([.jobs[] | select(.conclusion=="success")] | length | tostring) + "/" + (.jobs | length | tostring)'
+```
+
+**AI used Bash** [private notes from other projects, removed]
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: bpysmthky. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bpysmthky.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+**AI used SendUserFile** 
+
+```
+{
+ "files": [
+  "~/Desktop/PCB/docs/architecture.png"
+ ],
+ "caption": "The redrawn architecture diagram, now in docs/architecture.png",
+ "status": "normal",
+ "display": "render"
+}
+```
+
+<details><summary>result</summary>
+
+```
+1 file delivered to user.
+```
+
+</details>
+
+### AI (2026-11-30 12:57 UTC)
+
+CI is running on the push. I'll wait for it before wrapping up.
+
+*(I ran the app's /model command, 2026-11-30 12:59)*
+
+## Me (2026-11-30 13:00 UTC)
+
+> update the requirements mentioned 
+> [the company's assignment brief, pasted here in full, is left out: it is theirs and is not in this repo]
+> 
+> Conduct a proper review of this project to make the best possible solution- and update the deliverables and make a fancier UI as that carries marks
+> Make sure to push all these changes
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "items": [
+  {
+   "content": "Review the app against the brief",
+   "status": "in_progress"
+  },
+  {
+   "content": "Fix what the review finds",
+   "status": "pending"
+  },
+  {
+   "content": "Redesign the UI",
+   "status": "pending"
+  },
+  {
+   "content": "Run the full demo flow in the browser",
+   "status": "pending"
+  },
+  {
+   "content": "Update the four docs and screenshots",
+   "status": "pending"
+  },
+  {
+   "content": "Re-export chat, run all tests",
+   "status": "pending"
+  },
+  {
+   "content": "Commit, push, confirm CI",
+   "status": "pending"
+  }
+ ],
+ "scope": "continuation"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Plan shown (7 steps).
+```
+
+</details>
+
+**AI used Bash** Check CI result and size up the project files
+
+```
+cd ~/Desktop/PCB && cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bpysmthky.output 2>/dev/null; git status --short; git log --oneline | wc -l; wc -l boardcheck/*.py boardcheck/static/* README.md AI_COLLAB.md RESEARCH.md ARCHITECTURE.md tests/*.py bench/*.py 2>/dev/null; ls; ls samples samples/* | head -40
+```
+
+<details><summary>result</summary>
+
+```
+?? boardcheck-before-author-change.bundle
+      40
+       0 boardcheck/__init__.py
+      38 boardcheck/__main__.py
+     242 boardcheck/align.py
+      56 boardcheck/decide.py
+     158 boardcheck/detect.py
+     246 boardcheck/evidence.py
+      82 boardcheck/imaging.py
+     167 boardcheck/pinouts.py
+     110 boardcheck/pipeline.py
+     319 boardcheck/server.py
+     115 boardcheck/store.py
+     260 boardcheck/suggest.py
+     158 boardcheck/static/app.css
+     682 boardcheck/static/app.js
+       1 boardcheck/static/icon.svg
+      24 boardcheck/static/index.html
+     162 README.md
+     231 AI_COLLAB.md
+     116 RESEARCH.md
+      49 ARCHITECTURE.md
+       0 tests/__init__.py
+      96 tests/smoke.py
+     384 tests/test_engine.py
+      94 tests/test_pinouts.py
+     230 tests/test_server.py
+       0 bench/__init__.py
+      73 bench/dark_boards.py
+     119 bench/dataset.py
+     143 bench/detect_eval.py
+      72 bench/dropped_light.py
+      95 bench/find_eval.py
+     129 bench/fit.py
+      63 bench/get_real_boards.py
+      66 bench/make_practice.py
+      28 bench/make_samples.py
+      75 bench/real_boards.py
+     506 bench/synth.py
+     362 bench/train_detector.py
+    5751 total
+AI_COLLAB.md
+ARCHITECTURE.md
+Message-for-candidates.txt
+README.md
+RESEARCH.md
+Task-B-PCB-Missing-Component.pdf
+bench
+boardcheck
+boardcheck-before-author-change.bundle
+chat
+data
+docs
+requirements-bench.txt
+requirements-train.txt
+requirements.txt
+run.bat
+run.sh
+samples
+tests
+tools
+samples/parts.json
+samples/photo-1-complete.jpg
+samples/photo-2-missing.jpg
+samples/photo-3-harsh-light.jpg
+samples/reference.jpg
+
+samples:
+boards
+parts.json
+photo-1-complete.jpg
+photo-2-missing.jpg
+photo-3-harsh-light.jpg
+reference.jpg
+
+samples/boards:
+black
+blue
+purple
+red
+white
+```
+
+</details>
+
+**AI used Agent** Code review for demo-breaking bugs
+
+```
+{
+ "description": "Code review for demo-breaking bugs",
+ "subagent_type": "general-purpose",
+ "prompt": "Read-only code review. Do not edit, create or delete any file inside ~/Desktop/PCB, do not start servers, do not use git to change anything, do not download anything.\n\nProject: BoardCheck at ~/Desktop/PCB. An offline web app (Python 3.12, FastAPI on 127.0.0.1, OpenCV, NumPy, plain JavaScript, no build step) for an internship take-home. The live demo that decides the outcome goes like this: the interviewers upload ONE reference photo of a circuit board they bring (unseen, a real photo from a phone or a fixed camera), name the parts on it in the app (by clicking a part, dragging a box, or pressing \"Find all parts\"), then upload up to 3 photos of the same board taken the same way. For each photo the app must say which named parts are missing and show where, or show \"OK\" in green when nothing is missing. The UI is scored too.\n\nI wrote this code, so I want a read that is not anchored on mine. Find real defects that could bite in that demo.\n\nRead: boardcheck/*.py (server.py, pipeline.py, align.py, evidence.py, decide.py, imaging.py, store.py, suggest.py, detect.py, pinouts.py, __main__.py) and boardcheck/static/index.html, app.js, app.css. tests/ is there for context. Out of scope: bench/, training code, the Markdown docs, chat/.\n\nYou may run read-only experiments with `~/Desktop/PCB/.venv/bin/python` (run it with cwd ~/Desktop/PCB so `import boardcheck` works). Put any temporary files only under /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/review-code/ (create it). For server behaviour use FastAPI's TestClient the way tests/test_server.py does, with a data dir inside that scratch folder, never the repo's data/ folder. Sample photos: samples/reference.jpg, samples/photo-*.jpg, samples/boards/*/.\n\nLook for, in rough order of importance:\n1. Wrong answers or crashes (HTTP 500, unhandled exceptions, hangs) on plausible demo inputs: 12 to 48 megapixel photos, PNG with transparency, EXIF-rotated phone photos, a test photo in portrait when the reference is landscape, a test photo at a different resolution or aspect ratio from the reference, greyscale files, very small images, non-image files, three uploads at once, the same file uploaded twice.\n2. Boxes drawn in the wrong place on the uploaded photo (coordinate mapping between the reference, the working size and the displayed image; device pixel ratio; window resize; zoom).\n3. Naming step problems: duplicate names, empty or very long names, names with HTML or quotes (check app.js for innerHTML with user text), boxes at the image edge, zero parts saved then a check run, renaming or deleting parts after checks exist, reloading the page mid-way and losing work.\n4. UI states that would confuse or stall a live demo: spinners that never end after an error, buttons that stay disabled, errors that are swallowed, anything that needs a page reload to recover.\n5. Anything that would reach the internet at runtime (fonts, CDNs, analytics) or break when offline.\n6. Basic accessibility and keyboard use (focus, labels, colour as the only signal for OK/missing).\n\nFor every finding give: file path and line, the concrete input or steps, what happens versus what should happen, and whether you CONFIRMED it by running code or only read it (PLAUSIBLE). Rank most severe first, at most 15 findings, and leave out style nits and specul
+[... 166 more characters cut]
+```
+
+**AI used Agent** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Read** ~/Desktop/PCB/boardcheck/static/index.html
+
+```
+{
+ "file_path": "~/Desktop/PCB/boardcheck/static/index.html"
+}
+```
+
+<details><summary>result</summary>
+
+```
+1	<!doctype html>
+2	<html lang="en">
+3	<head>
+4	<meta charset="utf-8">
+5	<meta name="viewport" content="width=device-width, initial-scale=1">
+6	<title>BoardCheck</title>
+7	<link rel="icon" href="icon.svg" type="image/svg+xml">
+8	<link rel="stylesheet" href="app.css">
+9	</head>
+10	<body>
+11	<header class="top">
+12	  <button class="brand" id="home" title="All boards">
+13	    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="5" fill="currentColor"/><rect x="8" y="9" width="7" height="5" fill="#fff"/><rect x="18" y="9" width="6" height="5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.6"/><rect x="8" y="18" width="16" height="6" fill="#fff"/></svg>
+14	    <span>BoardCheck</span>
+15	  </button>
+16	  <nav class="steps" id="steps" aria-label="Steps"></nav>
+17	  <div class="which" id="which"></div>
+18	</header>
+19	<main id="view"></main>
+20	<div id="toast" role="status" aria-live="polite"></div>
+21	<noscript>BoardCheck needs JavaScript, which is served from this computer.</noscript>
+22	<script src="app.js" type="module"></script>
+23	</body>
+24	</html>
+25
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/boardcheck/static/app.css
+
+```
+{
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.css"
+}
+```
+
+<details><summary>result</summary>
+
+```
+1	/* Green means OK and nothing else. Every verdict also has a word and an icon,
+2	   so it reads without colour. No web fonts: the app must work offline. */
+3	:root {
+4	  --bench: #e8ebee; --panel: #fff; --ink: #14202b; --muted: #566472; --line: #d0d7dd;
+5	  --action: #2340a8; --action-dark: #1a3186; --action-soft: #e6ebfa;
+6	  --ok: #0f7a3a; --ok-soft: #def3e5; --miss: #be1b1b; --miss-soft: #fde8e7;
+7	  --check: #8f5300; --check-soft: #fff0d2; --none: #4c5a67; --none-soft: #e3e8ec;
+8	  --r: 10px; --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+9	  color-scheme: light;
+10	}
+11	* { box-sizing: border-box; }
+12	html, body { height: 100%; }
+13	body { margin: 0; display: flex; flex-direction: column; background: var(--bench); color: var(--ink);
+14	  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+15	h1, h2, h3, p { margin: 0; }
+16	button, input { font: inherit; color: inherit; }
+17	button { cursor: pointer; }
+18	:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+19	[hidden] { display: none !important; }
+20	
+21	.top { flex: none; display: flex; align-items: center; gap: 24px; padding: 0 20px; min-height: 60px; background: var(--panel); border-bottom: 1px solid var(--line); }
+22	.brand { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 6px; margin-left: -6px; font-weight: 700; font-size: 18px; border-radius: 8px; color: var(--action); }
+23	.brand span { color: var(--ink); }
+24	.steps { display: flex; gap: 6px; margin: 0 auto; }
+25	.steps button { display: flex; align-items: center; gap: 9px; border: 0; background: none; border-radius: 999px; padding: 7px 16px 7px 8px; color: var(--muted); font-weight: 600; }
+26	.steps b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--none-soft); color: var(--none); font-size: 14px; }
+27	.steps [aria-current] { background: var(--action-soft); color: var(--action-dark); }
+28	.steps [aria-current] b { background: var(--action); color: #fff; }
+29	.steps button:disabled { cursor: default; opacity: .55; }
+30	.which { min-width: 150px; text-align: right; color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+31	main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+32	
+33	.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); font-weight: 650; white-space: nowrap; }
+34	.btn:hover { border-color: #9aa7b4; }
+35	.btn.main { background: var(--action); border-color: var(--action); color: #fff; }
+36	.btn.main:hover { background: var(--action-dark); }
+37	.btn:disabled { background: var(--none-soft); border-color: var(--line); color: #7d8a96; cursor: default; }
+38	.btn.small { min-height: 36px; padding: 0 12px; font-size: 14px; }
+39	.link { border: 0; background: none; padding: 4px; color: var(--action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+40	
+41	/* 1. good board */
+42	.start { width: min(980px, 100%); margin: 0 auto; padding: 44px 24px 60px; overflow: auto; }
+43	.start h1 { font-size: 32px; letter-spacing: -.02em; line-height: 1.15; }
+44	.start > p { color: var(--muted); margin: 8px 0 22px; font-size: 17px; }
+45	.drop { display: flex; flex-direction: column; align-items: center; justify-conten
+[... 10741 more characters cut]
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Async agent launched successfully. (This tool result is internal metadata — never quote or paste any part of it, including the agentId below, into a user-facing reply.)
+agentId: ac501528c2c7fe9b5 (internal ID - do not mention to user. Use SendMessage with to: 'ac501528c2c7fe9b5', summary: '<5-10 word recap>' to continue this agent.)
+The agent is working in the background. You will be notified automatically when it completes. You know nothing about its results until that notification arrives — do not report, assume, or predict them; continue other work or respond to the user in the meantime.
+Do not duplicate this agent's work — avoid working with the same files or topics it is using.
+output_file: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/ac501528c2c7fe9b5.output
+Do NOT Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+1	// BoardCheck front end. Plain JavaScript, no build step, no libraries.
+2	// User text is only ever set as text, never as HTML.
+3	
+4	const $ = (id) => document.getElementById(id);
+5	const SVG = "http://www.w3.org/2000/svg";
+6	
+7	function h(tag, props = {}, ...kids) {
+8	  const el = document.createElement(tag);
+9	  for (const [k, v] of Object.entries(props)) {
+10	    if (v == null || v === false) continue;
+11	    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+12	    else if (k === "class") el.className = v;
+13	    else if (k in el && typeof v !== "string") el[k] = v;
+14	    else el.setAttribute(k, v === true ? "" : v);
+15	  }
+16	  el.append(...kids.flat().filter((k) => k != null && k !== false));
+17	  return el;
+18	}
+19	function s(tag, props = {}) {
+20	  const el = document.createElementNS(SVG, tag);
+21	  for (const [k, v] of Object.entries(props)) if (v != null) el.setAttribute(k, v);
+22	  return el;
+23	}
+24	async function api(path, opt = {}) {
+25	  if (opt.json !== undefined) {
+26	    opt.body = JSON.stringify(opt.json);
+27	    opt.headers = { "Content-Type": "application/json" };
+28	  }
+29	  let r;
+30	  try { r = await fetch("/api" + path, opt); }
+31	  catch { throw new Error("BoardCheck has stopped running. Start it again, then reload this page."); }
+32	  const data = await r.json().catch(() => ({}));
+33	  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That did not work. Please try again.");
+34	  return data;
+35	}
+36	let toastTimer;
+37	function toast(text, { bad = false, action, run } = {}) {
+38	  clearTimeout(toastTimer);
+39	  const box = h("div", { class: bad ? "bad" : "" }, text);
+40	  if (action) box.append(h("button", { onclick: () => { $("toast").replaceChildren(); run(); } }, action));
+41	  $("toast").replaceChildren(box);
+42	  toastTimer = setTimeout(() => $("toast").replaceChildren(), action ? 8000 : 5000);
+43	}
+44	const oops = (e) => toast(e.message, { bad: true });
+45	
+46	// ---------------------------------------------------------------- state
+47	const S = { step: 1, board: null, parts: [], sel: null, undo: [], checks: [], open: null, part: null, stage: null };
+48	
+49	function steps() {
+50	  const items = [["Good board", true], ["Name parts", !!S.board], ["Check photos", !!S.board && S.parts.length > 0]];
+51	  $("steps").replaceChildren(...items.map(([t, on], i) =>
+52	    h("button", { disabled: !on, "aria-current": S.step === i + 1 ? "step" : null, onclick: () => go(i + 1) }, h("b", {}, String(i + 1)), t)));
+53	  $("which").textContent = S.board ? S.board.name : "";
+54	}
+55	async function go(step) {
+56	  await flush();
+57	  S.step = step;
+58	  if (step === 1) S.board = null;
+59	  steps();
+60	  ({ 1: viewStart, 2: viewName, 3: viewCheck })[step]();
+61	}
+62	$("home").onclick = () => go(1);
+63	
+64	function dropTarget(el, take) {
+65	  let depth = 0;
+66	  el.addEventListener("dragenter", (e) => { e.preventDefault(); depth++; el.classList.add("over"); });
+67	  el.addEventListener("dragover", (e) => e.preventDefault());
+68	  el.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; el.classList.remove("over"); } });
+69	  el.addEventListener("drop", (e) => {
+70	    e.preventDefault(); e.stopPropagation(); depth = 0; el.classList.remove("over");
+71	    const f = [...e.dataTransfer.files]; if (f.length) take(f);
+72	  });
+73	}
+74	// A photo dropped outside a target must not make the browser leave the app.
+75	addEventListener("dragover", (e) => e.preventDefault());
+76	addEven
+[... 41880 more characters cut]
+```
+
+</details>
+
+### AI (2026-11-30 13:02 UTC)
+
+Two independent reviewers are reading the code and the docs. Meanwhile I've read the whole UI and am starting a scratch copy of the app to look at it.
+
+**AI used Bash** [the app's preview settings, which list unrelated projects, removed]
+
+**AI used Bash** Verify scratch environment and copy the app there
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; $SP/venv/bin/python -c "import cv2, fastapi, uvicorn, multipart, PIL, pillow_heif, numpy; print(cv2.__version__, fastapi.__version__)" 2>&1 | tail -1; rm -rf $SP/bc && mkdir -p $SP/bc/data && cd ~/Desktop/PCB && rsync -a boardcheck samples $SP/bc/ && ls $SP/bc; cat boardcheck/__main__.py
+```
+
+<details><summary>result</summary>
+
+```
+5.1.0 0.165.0
+boardcheck
+data
+samples
+"""python -m boardcheck   starts the app and opens the browser."""
+from __future__ import annotations
+
+import argparse
+import socket
+import threading
+import webbrowser
+from pathlib import Path
+
+import uvicorn
+
+from .server import create_app
+
+
+def free_port(wanted: int) -> int:
+    for port in range(wanted, wanted + 20):
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", port)) != 0:
+                return port
+    raise SystemExit("No free port found.")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="boardcheck", description="Find missing parts on a circuit board.")
+    ap.add_argument("--port", type=int, default=8321)
+    ap.add_argument("--data", type=Path, default=Path(__file__).parent.parent / "data")
+    ap.add_argument("--no-browser", action="store_true")
+    a = ap.parse_args()
+    port = free_port(a.port)
+    url = f"http://127.0.0.1:{port}"
+    print(f"\n  BoardCheck is running at {url}\n  Close this window or press Ctrl+C to stop it.\n")
+    if not a.no_browser:
+        threading.Timer(1.0, webbrowser.open, [url]).start()
+    uvicorn.run(create_app(a.data), host="127.0.0.1", port=port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+</details>
+
+**AI used Bash** [the app's preview settings, which list unrelated projects, removed]
+
+**AI used mcp__Claude_Browser__preview_start** 
+
+```
+{
+ "name": "boardcheck-scratch"
+}
+```
+
+<details><summary>result</summary>
+
+```
+{
+  "serverId": "6c8f485b-5a75-4bcb-a70d-bd004cb4e435",
+  "port": 8377,
+  "name": "boardcheck-scratch",
+  "reused": false,
+  "previewId": "preview-local_32173126-58f3-4b8f-9b87-79cb94f9edf7",
+  "tabId": "seed"
+}
+Server started on port 8377. Opened tab "seed" at http://localhost:8377. Use tabId "seed" with read_page / computer / navigate; serverId is for preview_stop and preview_logs only.
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "resize_window",
+   "input": {
+    "width": 1440,
+    "height": 900
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot",
+    "scale": 0.6
+   }
+  },
+  {
+   "name": "find",
+   "input": {
+    "query": "Try the sample board"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[resize_window] Viewport set to 1440x900 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. If the user wants to keep a phone or tablet size after your turn, they can pick Mobile or Tablet in the pane's Viewport menu; a custom size you simply set again next turn.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+
+actions[1] (computer:screenshot) failed: screenshot failed: Screenshot timed out after 5s: the Browser pane is not displayed, so the page is not compositing frames. Display the pane and retry. (1 completed, 1 remaining)
+```
+
+</details>
+
+**AI used ToolSearch** 
+
+```
+{
+ "query": "select:mcp__ccd_view__show_pane",
+ "max_results": 3
+}
+```
+
+<details><summary>result</summary>
+
+```
+[tool_reference]
+```
+
+</details>
+
+**AI used mcp__ccd_view__show_pane** 
+
+```
+{
+ "pane": "preview"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Showing the preview pane.
+{"views":[{"placement":"popout"}],"open_panes":["preview"],"transcript_view":"normal"}
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__computer** 
+
+```
+{
+ "action": "screenshot",
+ "scale": 0.6
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796043790749-6vgulu.jpg]
+Screenshot size: 480x300 0.6-scale view; coordinate frame: 800x500.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "find",
+   "input": {
+    "query": "red"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "[...document.querySelectorAll('button.link')].find(b=>b.textContent==='red').click(); await new Promise(r=>setTimeout(r,2500)); document.title + ' | ' + document.querySelectorAll('.list li').length"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[find] Found 1 match(es) for "red":
+- button "red" [ref_21]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "BoardCheck | 16"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x500
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796043797374-19c63c.jpg]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "[...document.querySelectorAll('button')].find(b=>b.textContent==='Check photos' && b.classList.contains('main')).click(); await new Promise(r=>setTimeout(r,800)); [...document.querySelectorAll('button')].find(b=>/practice photos/.test(b.textContent)).click(); await new Promise(r=>setTimeout(r,9000)); [...document.querySelectorAll('.tile b')].map(b=>b.textContent).join(' | ')"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] "OK | MISSING | MISSING | OK | MISSING | CAN'T CHECK"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x500
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796043811300-74359y.jpg]
+```
+
+</details>
+
+**AI used Bash** Read the check pipeline and the capture simulator
+
+```
+sed -n 1,110p boardcheck/pipeline.py && grep -n "^def \|^LEVELS\|^class " bench/synth.py && sed -n '/^LEVELS/,/^}/p' bench/synth.py && sed -n '/^def capture/,/^def /p' bench/synth.py | head -60
+```
+
+<details><summary>result</summary>
+
+```
+"""Reference + named parts + one photo -> a verdict."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import cv2
+import numpy as np
+
+from . import evidence as ev
+from .align import align, trusted_area
+from .decide import CHECK, MISSING, PRESENT, Model, explain
+from .imaging import WORK_LONG, fit_long
+
+MIN_QUALITY = .30   # below this the photo is not this board, or not this view
+MIN_INSIDE = .80    # a part must be mostly in frame to be judged
+
+
+@dataclass
+class PartResult:
+    id: str
+    name: str
+    verdict: str
+    score: float          # 0 = surely there, 1 = surely gone
+    reason: str
+    quad: list            # four corners on the test photo, in its own pixels
+    features: list
+
+
+@dataclass
+class PhotoResult:
+    status: str           # "ok" | "missing" | "check" | "unreadable"
+    parts: list
+    quality: float
+    method: str
+    note: str = ""
+    warped: np.ndarray | None = None   # the photo in the reference frame, for side-by-side
+
+
+class Reference:
+    """A good board, prepared once and reused for every photo."""
+
+    def __init__(self, bgr: np.ndarray, parts: list[dict]):
+        self.work = fit_long(bgr, WORK_LONG)
+        self.scale = self.work.shape[1] / bgr.shape[1]
+        self.parts = parts
+        self.boxes = [tuple(v * self.scale for v in (p["x"], p["y"], p["w"], p["h"])) for p in parts]
+        self.view = ev.View.of(self.work)
+        near, _ = trusted_area(self.work.shape, self.boxes)
+        free = ev.board_mask(self.work.shape, self.boxes)
+        # Bare board is learned from among the parts, not from the table around it.
+        self.bare = free & near if (free & near).sum() > 3000 else free
+        self.palettes = [ev.local_palette(self.view.lab, b, self.bare, self.work.shape) for b in self.boxes]
+
+
+def features_for(ref: Reference, test_bgr: np.ndarray):
+    """Align, measure. Shared by the app and the benchmark."""
+    test = fit_long(test_bgr, WORK_LONG)
+    a = align(ref.work, test, ref.boxes)
+    view = ev.View.of(a.warped)
+    floor = ev.noise_floor(ref.view, view, ref.bare, a.inside, ref.boxes)
+    feats = [ev.measure(ref.view, view, b, pal, floor, ref.bare)[0] for b, pal in zip(ref.boxes, ref.palettes)]
+    return a, feats, test.shape[1] / test_bgr.shape[1]
+
+
+def check_photo(ref: Reference, test_bgr: np.ndarray, model: Model) -> PhotoResult:
+    a, feats, test_scale = features_for(ref, test_bgr)
+    if a.quality < MIN_QUALITY:
+        return PhotoResult("unreadable", [], a.quality, a.method,
+                           "This photo does not line up with the good board. Check that it shows the "
+                           "same board from the same camera position, then try again.", a.warped)
+    out = []
+    for p, box, f in zip(ref.parts, ref.boxes, feats):
+        x, y, w, h = box
+        corners = np.float32([[[x, y], [x + w, y], [x + w, y + h], [x, y + h]]])
+        quad = cv2.perspectiveTransform(corners, a.H)[0] / test_scale
+        x0, y0, x1, y1 = ev.clip_box(box, a.inside.shape)
+        if a.inside[y0:y1, x0:x1].mean() < MIN_INSIDE:
+            verdict, prob, why = CHECK, .5, "This part is outside the photo."
+        else:
+            prob = model.probability(f)
+            verdict = model.verdict(prob)
+            why = explain(f, verdict)
+        out.append(PartResult(p["id"], p["name"], verdict, prob, why, quad.tolist(), [float(v) for v in f]))
+    status = "missing" if any(r.verdict == MISSING for r in out) else \
+        "check" if any(r.verdict == CHECK for r 
+[... 5537 more characters cut]
+```
+
+</details>
+
+### AI (2026-11-30 13:04 UTC)
+
+I'm now testing the missing-part check itself on real board photos, the biggest untested risk for the live demo, while the reviewers finish.
+
+**AI used Bash** Look at the real photo loader and a few final-set photos
+
+```
+cat bench/real_boards.py | sed -n 1,75p; .venv/bin/python - <<'EOF'
+from bench import real_boards as R
+import numpy as np, collections
+sp = R.split()
+print({k: len(v) for k, v in sp.items()})
+for p in sp["final"][:6]:
+    img, truth = R.photo(p)
+    big = [b for b, k in truth if k not in (None, "none") and min(b[2], b[3]) >= 16]
+    print(p.name[:60], img.shape, len(truth), len(big))
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+"""The real, labelled board photos (bench/get_real_boards.py), read for training.
+
+The photo set has 34 labels. Each is mapped to the kind the app names it by
+(boardcheck/detect.py), to "none" (bare-board features such as pads and test
+points, which are not parts), or left out (too few examples to learn from, or
+labels nobody could check, such as "Unknown Unlabeled").
+
+Boards are kept apart by name, never by photo: the same board photographed
+twice must not end up on both sides. The set's own valid and test folders
+share three boards with its train folder; those three count as training.
+
+  training  every board in train/, plus the three shared ones
+  dev       the other boards in valid/   (looked at while designing)
+  final     the other boards in test/    (run once, at the end)
+"""
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import cv2
+
+HERE = Path(__file__).with_name("real")
+MAP = {
+    "Resistor": "resistor", "Resistor Jumper": "resistor", "Resistor Network": "resistor",
+    "Capacitor": "capacitor", "Capacitor Jumper": "capacitor", "Electrolytic Capacitor": "capacitor",
+    "IC": "chip", "iC": "chip",
+    "Connector": "connector", "Pins": "connector",
+    "Transistor": "transistor", "Led": "led", "Diode": "diode", "Zener Diode": "diode",
+    "Button": "button", "Switch": "switch",
+    "Inductor": "inductor", "Ferrite Bead": "inductor",
+    "Clock": "crystal", "Jumper": "jumper",
+    "Test Point": "none", "Pads": "none",
+}
+MIN_SIDE = 8  # pixels in the 640-pixel photos; smaller parts are a blur of a few pixels
+
+
+def board_of(path: Path) -> str:
+    """'Arty_Top_jpg.rf.9c4e....jpg' -> 'Arty_Top'."""
+    return re.sub(r"(_(jpg|jpeg|png|JPG))+\.rf\.[0-9a-f]+\.jpg$", "", path.name)
+
+
+@lru_cache(maxsize=None)
+def _labels() -> tuple[str, ...]:
+    return tuple(l.strip()[2:].strip("'") for l in (HERE / "data.yaml").read_text().splitlines() if l.startswith("- "))
+
+
+def _images(folder: str) -> list[Path]:
+    return sorted((HERE / folder / "images").glob("*.jpg"))
+
+
+def split() -> dict[str, list[Path]]:
+    if not (HERE / "data.yaml").exists():
+        raise SystemExit("No real photos yet: run  python -m bench.get_real_boards")
+    train_boards = {board_of(p) for p in _images("train")}
+    return {
+        "train": _images("train") + [p for f in ("valid", "test") for p in _images(f) if board_of(p) in train_boards],
+        "dev": [p for p in _images("valid") if board_of(p) not in train_boards],
+        "final": [p for p in _images("test") if board_of(p) not in train_boards],
+    }
+
+
+def photo(path: Path):
+    """(photo, [(box x, y, w, h in pixels, kind)]); kind None = a label the app does not use."""
+    img = cv2.imread(str(path))
+    H, W = img.shape[:2]
+    names, out = _labels(), []
+    for line in (path.parent.parent / "labels" / (path.stem + ".txt")).read_text().splitlines():
+        p = line.split()
+        if len(p) != 5:
+            continue
+        cx, cy, w, h = float(p[1]) * W, float(p[2]) * H, float(p[3]) * W, float(p[4]) * H
+        out.append(((cx - w / 2, cy - h / 2, w, h), MAP.get(names[int(p[0])])))
+    return img, out
+{'train': 554, 'dev': 76, 'final': 42}
+ATTIOT_Bottom_jpg.rf.6ee70cc27c3fa5cef5462787a4a20cac.jpg (640, 640, 3) 224 54
+ATTIOT_Bottom_jpg.rf.9c4e9ca21d0b83c2b40228ee38869fad.jpg (640, 640, 3) 224 55
+Arty_Bottom_jpg.rf.a40478e5f1bc476e1144746c58e6aeb9.jpg (640, 640, 3) 412 33
+Arty_Bottom_jpg.rf.baed8a051a09487fac10ca53000e393a.jpg (640, 640, 3) 412 27
+Ar
+[... 145 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Make a side-by-side of two copies of the same boards
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad && mkdir -p $SP/realcheck && .venv/bin/python - <<EOF
+from bench import real_boards as R
+import cv2, numpy as np
+sp = R.split()
+ps = [p for p in sp["final"] if R.board_of(p) in ("ATTIOT_Bottom", "Arty_Top")]
+ims = [cv2.imread(str(p)) for p in ps]
+top = np.hstack(ims[:2]); bot = np.hstack(ims[2:4])
+cv2.imwrite("$SP/realcheck/pairs.jpg", np.vstack([top, bot]))
+d = cv2.absdiff(ims[0], ims[1]).mean(); print("mean abs diff pair 1:", d, "pair 2:", cv2.absdiff(ims[2], ims[3]).mean())
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+mean abs diff pair 1: 2.7905843098958334 pair 2: 2.022421875
+```
+
+</details>
+
+**AI used Bash** Read the CI result for the diagram commit
+
+```
+cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bpysmthky.output
+```
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/realcheck/pairs.jpg
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/realcheck/pairs.jpg"
+}
+```
+
+<details><summary>result</summary>
+
+```
+exit 0
+success 10/10
+
+[exited with code 0]
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Read the decision model and benchmark results layout
+
+```
+cat boardcheck/decide.py | sed -n 1,56p; grep -n "Model\|WORK_LONG" boardcheck/server.py boardcheck/imaging.py | head; ls bench/ bench/out 2>/dev/null | head -40; sed -n 1,40p bench/RESULTS.md 2>/dev/null
+```
+
+<details><summary>result</summary>
+
+```
+"""Turn evidence into present / check by eye / missing.
+
+A logistic regression over seven readable measurements. Its weights live in
+model.json, written by bench/fit.py. It never saw the user's board: the
+measurements are comparisons, so the same weights work on any board.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .evidence import NAMES, features as to_features
+
+PRESENT, CHECK, MISSING = "present", "check", "missing"
+_FILE = Path(__file__).with_name("model.json")
+
+
+class Model:
+    def __init__(self, weights, bias, mean, scale, low, high):
+        self.w, self.b = np.array(weights, float), float(bias)
+        self.mean, self.scale = np.array(mean, float), np.array(scale, float)
+        self.low, self.high = float(low), float(high)
+
+    @classmethod
+    def load(cls, path: Path = _FILE):
+        d = json.loads(path.read_text())
+        if tuple(d["features"]) != NAMES:
+            raise ValueError("model.json was fitted for different measurements; run bench/fit.py")
+        return cls(d["weights"], d["bias"], d["mean"], d["scale"], d["low"], d["high"])
+
+    def probability(self, raw) -> float:
+        z = (to_features(raw) - self.mean) / self.scale
+        return float(1 / (1 + np.exp(-np.clip(z @ self.w + self.b, -40, 40))))
+
+    def verdict(self, p: float) -> str:
+        return MISSING if p >= self.high else CHECK if p >= self.low else PRESENT
+
+
+def explain(raw, verdict: str) -> str:
+    """One plain sentence for the operator."""
+    shape, edges, _, _, colour, outline, bare, _ = raw
+    if verdict == PRESENT:
+        return "Looks the same as the good board."
+    if bare > .12:
+        why = "The colours here match bare board."
+    elif outline > .35:
+        why = "The outline of the part is gone."
+    elif shape > .5 or edges > .6:
+        why = "The shape here does not match the part."
+    elif colour > .6:
+        why = "The colour here has changed."
+    else:
+        why = "Small differences from the good board."
+    return why if verdict == MISSING else why + " Not certain."
+boardcheck/imaging.py:19:WORK_LONG = 1280    # largest side we compare at
+boardcheck/server.py:15:from pydantic import BaseModel, Field
+boardcheck/server.py:19:from .decide import CHECK, MISSING, PRESENT, Model
+boardcheck/server.py:35:class PartIn(BaseModel):
+boardcheck/server.py:44:class Point(BaseModel):
+boardcheck/server.py:49:class Box(BaseModel):
+boardcheck/server.py:56:class Rename(BaseModel):
+boardcheck/server.py:60:class Split(BaseModel):
+boardcheck/server.py:70:class Answer(BaseModel):
+boardcheck/server.py:87:    store, model = Store(data_dir), Model.load()
+bench/:
+RESULTS-dev.md
+RESULTS.md
+__init__.py
+__pycache__
+core_vote.patch
+dark_boards.py
+dataset.py
+detect_eval.py
+dropped_light.py
+find_eval.py
+fit.py
+get_real_boards.py
+make_practice.py
+make_samples.py
+out
+real
+real_boards.py
+synth.py
+train_detector.py
+
+bench/out:
+dark.npy
+detector
+dev.npz
+test.npz
+train.npz
+wrong.npy
+# Benchmark results
+
+Generated by `python -m bench.fit test`. Set: test, 7616 part checks, 602 missing, 480 photos, boards never used for fitting. The `harsh` level is never used for fitting either. All images are synthetic. The last four columns are photos fully right at each level.
+
+| Method | AUC | Missed | False alarms | Photos fully right | easy | line | redraw | harsh |
+|---|---|---|---|---|---|---|---|---|
+| Pixel difference, as taken | 0.8181 | 92 of 602 | 2902 of 7014 | 20.4% | 78% | 1% | 3% | 0% |
+| Pixel diff
+[... 1333 more characters cut]
+```
+
+</details>
+
+**AI used Write** ~/Desktop/PCB/bench/real_check.py
+
+```
+"""Does the missing-part check hold up on photos of real boards?
+
+Nobody publishes photos of one real board with and without a part, so this makes
+the closest thing from the real, labelled photos (bench/get_real_boards.py):
+
+  good board   a real photo, as it is
+  parts        up to 12 of its labelled parts, 12 px and up (the photos are 640 px)
+  complete     the same photo photographed again (bench/synth.capture: moved, tilted,
+               relit, blurred, noisy, recompressed), nothing removed
+  missing      one to three of the named parts painted out with the board around
+               them (cv2.inpaint), then photographed again the same way
+
+The app's own path judges every photo (boardcheck/pipeline.check_photo with the
+shipped model.json). Nothing here was used to fit that model.
+
+What this measures fairly: false alarms on real board texture when the capture
+changes, and whether alignment holds on real boards. What it flatters: a painted-
+out part is smoother than a real empty footprint, which keeps its pads and solder.
+
+    python -m bench.real_check dev     # while designing
+    python -m bench.real_check final   # once, at the end
+"""
+from __future__ import annotations
+
+import sys
+from collections import Counter
+
+import cv2
+import numpy as np
+
+from bench import real_boards as R
+from bench import synth
+from boardcheck.decide import CHECK, MISSING, PRESENT, Model
+from boardcheck.pipeline import Reference, check_photo
+
+LEVELS = ("easy", "line", "harsh")
+MIN_SIDE, MOST = 12, 12
+
+
+def named_parts(truth, seed: int) -> list[dict]:
+    """Up to MOST labelled parts, MIN_SIDE px and up, none touching another."""
+    boxes = [b for b, k in truth if k not in (None, "none") and min(b[2], b[3]) >= MIN_SIDE]
+    order = np.random.default_rng(seed).permutation(len(boxes))
+    kept: list[tuple] = []
+    for i in order:
+        x, y, w, h = boxes[i]
+        if all(x + w + 4 < a or a + c + 4 < x or y + h + 4 < b or b + d + 4 < y for a, b, c, d in kept):
+            kept.append(boxes[i])
+        if len(kept) == MOST:
+            break
+    return [dict(id=f"p{i}", name=f"P{i + 1}", x=float(x), y=float(y), w=float(w), h=float(h))
+            for i, (x, y, w, h) in enumerate(kept)]
+
+
+def painted_out(img: np.ndarray, parts: list[dict]) -> np.ndarray:
+    """The photo with these parts replaced by the board around them."""
+    hole = np.zeros(img.shape[:2], np.uint8)
+    for p in parts:
+        x0, y0 = int(p["x"]) - 2, int(p["y"]) - 2
+        x1, y1 = int(np.ceil(p["x"] + p["w"])) + 2, int(np.ceil(p["y"] + p["h"])) + 2
+        hole[max(0, y0):y1, max(0, x0):x1] = 255
+    return cv2.inpaint(img, hole, 4, cv2.INPAINT_TELEA)
+
+
+def run(which: str) -> dict[str, Counter]:
+    model, out = Model.load(), {level: Counter() for level in LEVELS}
+    for n, path in enumerate(R.split()[which]):
+        img, truth = R.photo(path)
+        parts = named_parts(truth, seed=n)
+        if len(parts) < 3:
+            continue
+        ref = Reference(img, parts)
+        r = np.random.default_rng(1000 + n)
+        gone = {p["id"] for p in r.choice(parts, size=int(r.integers(1, 4)), replace=False)}
+        without = painted_out(img, [p for p in parts if p["id"] in gone])
+        for i, level in enumerate(LEVELS):
+            t = out[level]
+            for kind, shot, missing in (("complete", img, set()), ("missing", without, gone)):
+                photo, _ = synth.capture(shot, synth.LEVELS[level], seed=n * 31 + i * 7 + (kind == "missing"))
+                res = check_photo
+[... 2152 more characters cut]
+```
+
+**AI used Bash** Run the real-photo missing-part check on dev boards
+
+```
+time .venv/bin/python -m bench.real_check dev 2>&1 | tail -12
+```
+
+<details><summary>result</summary>
+
+```
+File created successfully at: ~/Desktop/PCB/bench/real_check.py (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+Real boards (dev): each photo checked against itself photographed again, complete and with 1 to 3 named parts painted out.
+
+| Capture | Complete photos: no part called missing | shown green OK | Parts in place called missing | sent to check by eye | Painted-out parts called missing | sent to check by eye | called in place | Photos refused |
+|---|---|---|---|---|---|---|---|---|
+| easy | 76 of 76 | 76 of 76 | 0 of 1607 | 0 | 161 of 161 | 0 | 0 | 0 of 152 |
+| line | 76 of 76 | 73 of 76 | 0 of 1607 | 8 | 161 of 161 | 0 | 0 | 0 of 152 |
+| harsh | 72 of 76 | 49 of 76 | 7 of 1607 | 69 | 159 of 161 | 2 | 0 | 0 of 152 |
+.venv/bin/python -m bench.real_check dev 2>&1  1134.63s user 28.35s system 398% cpu 4:52.10 total
+tail -12  0.00s user 0.00s system 0% cpu 4:52.10 total
+```
+
+</details>
+
+**AI used Bash** Run the real-photo check once on the held-out boards
+
+```
+.venv/bin/python -m bench.real_check final > /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/realcheck/final.md 2>&1; echo done
+```
+
+**AI used Bash** Read the README
+
+```
+sed -n 1,162p README.md
+```
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: bzfxnqufe. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bzfxnqufe.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+<details><summary>result</summary>
+
+````
+# BoardCheck: which part is missing?
+
+Task B. Upload one photo of a good circuit board, name its parts once, then drop
+in photos of the same board. Each photo comes back as **OK** in green, or with the
+missing parts named and marked. Runs entirely on your own laptop.
+
+![A checked photo with three missing parts named and crossed out](docs/missing.jpg)
+
+| Naming parts | A complete board |
+|---|---|
+| ![Naming parts on the good board](docs/naming.jpg) | ![OK in green](docs/ok.jpg) |
+
+## Install and run
+
+You need Python 3.12 or newer. The first run needs internet once, to install
+packages. After that it works with the network off.
+
+Mac or Linux:
+
+```bash
+./run.sh
+```
+
+Windows: double-click `run.bat`.
+
+The page opens at <http://127.0.0.1:8321>. Keep the terminal window open while you
+use it. If macOS asks whether Terminal may read the folder, allow it.
+
+By hand, if you prefer:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m boardcheck
+```
+
+No internet at all on that computer? Build a zip that carries its packages, on a
+computer of the same kind that does have internet, and copy it across. `run.sh` or
+`run.bat` inside it then installs with the network off (Python 3.12 or 3.13):
+
+```bash
+python3 tools/bundle.py
+```
+
+## Use it
+
+1. **Good board.** Drop in a photo with every part fitted. Or click *Try the sample board*, or one of the five *practice boards* whose parts are already named.
+2. **Name parts.** Press **Find all parts**: a small network trained on photos of real boards boxes every part it can see and names each one by its kind (Resistor 1, Capacitor 2, Chip 3, Connector 4, LED 5 and so on). The names are guesses: rename any you like, and remove any box that isn't a part. Or click a part: you get the network's box and name for it, or, where it found nothing, a box drawn from the edges around your click. Or drag a box yourself; it gets the name of the part it covers. Boxes move and resize, names are saved as you go.
+   **Label pins.** Select the box around a connector and press *Label pins*. Pick the board
+   and the connector, and the corner pin 1 is in. The box is split into pins, each named by
+   what it means (`D13 = SPI SCK, built-in LED`), so a missing or bent pin is reported by
+   name. Built in: Arduino Uno R3, ESP32-DevKitC V4, Basys 3, PYNQ-Z2, Boolean Board and the Intel 8085 CPU chip, with the pin tables copied from the makers' documents (each
+   file in `boardcheck/pinouts/` names its sources). For any other board, choose *Other: teach
+   a new board*: describe its connectors once and it is saved on this computer. Where a
+   maker's documents disagree (Boolean Board) or leave pin 1 unstated (ESP32-DevKitC), the
+   board's note in the panel says so. Pin-by-pin checking was measured on drawn headers only.
+3. **Check photos.** Drop in one photo or many.
+
+| Result | Meaning |
+|---|---|
+| **OK** (green) | Every named part is in place. |
+| **MISSING** (red) | The named parts are gone. Each is crossed out on the photo. |
+| **CHECK BY EYE** (amber) | The app is not certain. It shows both crops and you decide. |
+| **CAN'T CHECK** (grey) | The photo does not line up with the good board. |
+
+Each practice board comes with six photos (*Use the 6 practice photos*): complete, one part
+missing, three missing, the same in harsh light, and a different board that should come
+back CAN'T CHECK. They are also in `samples/boards/` to drag in by hand.
+
+Photos can be JPG, PNG, WebP or iPhone HEIC. Th
+[... 4830 more characters cut]
+````
+
+</details>
+
+**AI used Bash** See what the check API returns per part
+
+```
+sed -n 222,262p boardcheck/server.py && grep -n "score\|def \|low\|high" boardcheck/store.py | head -40 && cat boardcheck/model.json | head -c 600
+```
+
+<details><summary>result</summary>
+
+```
+@app.get("/api/boards/{bid}/checks")
+    def checks(bid: str):
+        return store.checks(bid)
+
+    @app.post("/api/boards/{bid}/checks")
+    async def add_check(bid: str, photo: UploadFile = File(...)):
+        board = store.board(bid)
+        if not board["parts"]:
+            raise HTTPException(422, "Name at least one part first.")
+        img = load_image(await read(photo))
+        from starlette.concurrency import run_in_threadpool
+
+        res = await run_in_threadpool(lambda: check_photo(reference(board), img, model))
+        named = {p["id"]: p for p in board["parts"]}
+        result = dict(
+            file=(photo.filename or "photo")[:120], status=res.status, note=res.note,
+            quality=round(res.quality, 3), method=res.method, width=img.shape[1], height=img.shape[0],
+            parts=[dict(id=p.id, name=p.name, verdict=p.verdict, score=round(p.score, 4), reason=p.reason,
+                        quad=[[round(v, 1) for v in c] for c in p.quad],
+                        box={k: named[p.id][k] for k in "xywh"}, answer=None) for p in res.parts])
+        return store.add_check(bid, result, jpeg(img, 92), jpeg(res.warped, 92))
+
+    @app.patch("/api/boards/{bid}/checks/{cid}")
+    def answer(bid: str, cid: str, body: Answer):
+        r = store.check(bid, cid)
+        for p in r["parts"]:
+            if p["id"] == body.part_id:
+                p["answer"] = body.answer
+                return store.save_check(bid, cid, settle(r))
+        raise NotFound(body.part_id)
+
+    @app.delete("/api/boards/{bid}/checks/{cid}")
+    def remove_check(bid: str, cid: str):
+        store.delete_check(bid, cid)
+        return {"ok": True}
+
+    @app.get("/api/boards/{bid}/checks/{cid}/{which}.jpg")
+    def check_image(bid: str, cid: str, which: Literal["photo", "aligned"]):
+        return FileResponse(store.check_dir(bid, cid) / f"{which}.jpg")
+
+    # -- sample photos shipped with the app, so it can be tried in one click
+26:def new_id() -> str:
+31:    def __init__(self, root: Path):
+37:    def board_dir(self, bid: str) -> Path:
+43:    def check_dir(self, bid: str, cid: str) -> Path:
+50:    def _write(path: Path, obj):
+58:    def create(self, name: str, jpg: bytes, width: int, height: int) -> dict:
+67:    def board(self, bid: str) -> dict:
+70:    def boards(self) -> list[dict]:
+78:    def update(self, bid: str, **changes) -> dict:
+87:    def delete(self, bid: str):
+91:    def add_check(self, bid: str, result: dict, photo: bytes, aligned: bytes) -> dict:
+101:    def checks(self, bid: str) -> list[dict]:
+106:    def check(self, bid: str, cid: str) -> dict:
+109:    def save_check(self, bid: str, cid: str, result: dict) -> dict:
+114:    def delete_check(self, bid: str, cid: str):
+{
+ "features": [
+  "shape",
+  "edges",
+  "core",
+  "core_edges",
+  "colour",
+  "outline",
+  "bare"
+ ],
+ "weights": [
+  1.89361,
+  1.02581,
+  1.76926,
+  1.23675,
+  2.14265,
+  -0.14081,
+  0.84128
+ ],
+ "bias": -12.09785,
+ "mean": [
+  -0.82393,
+  -0.4776,
+  -0.84204,
+  -0.61305,
+  -1.3877,
+  0.10196,
+  -0.42524
+ ],
+ "scale": [
+  1.01074,
+  1.01748,
+  1.0471,
+  1.12059,
+  0.57743,
+  0.15961,
+  0.21196
+ ],
+ "low": 0.0444,
+ "high": 0.9493
+}
+```
+
+</details>
+
+**AI used Bash** Check the content security policy and static file handling
+
+```
+grep -n "CSP" -A6 boardcheck/server.py | head -30; grep -n "static\|app.js\|app.css\|index.html\|icon" boardcheck/server.py tests/*.py | head -30; cat boardcheck/static/icon.svg
+```
+
+<details><summary>result</summary>
+
+```
+31:CSP = ("default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
+32-       "connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+33-
+34-
+35-class PartIn(BaseModel):
+36-    id: str = Field(min_length=1, max_length=40)
+37-    name: str = Field(min_length=1, max_length=40)
+--
+109:        response.headers["Content-Security-Policy"] = CSP
+110-        response.headers["X-Content-Type-Options"] = "nosniff"
+111-        if request.url.path.startswith("/api") or request.url.path in ("/", "/app.js", "/app.css"):
+112-            response.headers["Cache-Control"] = "no-store"
+113-        return response
+114-
+115-    @app.exception_handler(RequestValidationError)
+boardcheck/server.py:14:from fastapi.staticfiles import StaticFiles
+boardcheck/server.py:111:        if request.url.path.startswith("/api") or request.url.path in ("/", "/app.js", "/app.css"):
+boardcheck/server.py:315:    app.mount("/", StaticFiles(directory=HERE / "static", html=True), name="static")
+tests/test_server.py:23:STATIC = Path(__file__).parent.parent / "boardcheck" / "static"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="5" fill="#2340a8"/><rect x="8" y="9" width="7" height="5" fill="#fff"/><rect x="18" y="9" width="6" height="5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.6"/><rect x="8" y="18" width="16" height="6" fill="#fff"/></svg>
+```
+
+</details>
+
+**AI used Bash** See what the tests assert about static files
+
+```
+grep -n "STATIC" -B2 -A12 tests/test_server.py | sed -n 1,60p; grep -n "static\|app.js\|Find all\|querySelector\|textContent" tests/smoke.py | head -20
+```
+
+<details><summary>result</summary>
+
+```
+21-from boardcheck.server import create_app
+22-
+23:STATIC = Path(__file__).parent.parent / "boardcheck" / "static"
+24-
+25-
+26-class Server(unittest.TestCase):
+27-    @classmethod
+28-    def setUpClass(cls):
+29-        cls.tmp = tempfile.TemporaryDirectory()
+30-        with socket.socket() as s:
+31-            s.bind(("127.0.0.1", 0))
+32-            cls.port = s.getsockname()[1]
+33-        cls.server = uvicorn.Server(uvicorn.Config(create_app(Path(cls.tmp.name)), host="127.0.0.1", port=cls.port, log_level="error"))
+34-        cls.thread = threading.Thread(target=cls.server.run, daemon=True)
+35-        cls.thread.start()
+--
+222-        _, _, head = self.call("GET", "/")
+223-        self.assertIn("default-src 'self'", head["Content-Security-Policy"])
+224:        for f in STATIC.iterdir():
+225-            urls = [u for u in re.findall(r"https?://[^\s\"'`)]+", f.read_text()) if not u.startswith("http://www.w3.org/")]
+226-            self.assertEqual(urls, [], f.name)
+227-
+228-
+229-if __name__ == "__main__":
+230-    unittest.main()
+```
+
+</details>
+
+**AI used Write** ~/Desktop/PCB/boardcheck/static/index.html
+
+```
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoardCheck</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" title="All boards">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#3d5cf5"/><rect x="8" y="9" width="7" height="5" rx="1" fill="#fff"/><rect x="18" y="9" width="6" height="5" rx="1" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.6"/><rect x="8" y="18" width="16" height="6" rx="1" fill="#fff"/></svg>
+    <span>BoardCheck</span>
+  </button>
+  <nav class="steps" id="steps" aria-label="Steps"></nav>
+  <div class="right">
+    <span class="which" id="which"></span>
+    <span class="offline" title="Photos never leave this computer. BoardCheck needs no internet."><i></i>Offline</span>
+    <button class="icon-btn" id="theme" title="Switch between light and dark" aria-label="Switch between light and dark"></button>
+  </div>
+</header>
+<main id="view"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>BoardCheck needs JavaScript, which is served from this computer.</noscript>
+<script src="app.js" type="module"></script>
+</body>
+</html>
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/index.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+### AI (2026-11-30 13:11 UTC)
+
+Starting the UI redesign now: new header, styles with light and dark themes, then the three screens.
+
+**AI used Write** ~/Desktop/PCB/boardcheck/static/app.css
+
+```
+/* Green means OK and nothing else. Every verdict also has a word and an icon,
+   so it reads without colour. No web fonts and no images from outside: the app
+   must work offline. Light and dark themes share one set of names. */
+:root {
+  --bg: #eef1f6; --panel: #fff; --panel-2: #f5f7fb; --ink: #0f1a2a; --muted: #566375; --line: #d8dee8;
+  --action: #2f4fe0; --action-dark: #2440bf; --action-soft: #e6ebff; --on-action: #fff;
+  --ok: #0c7437; --ok-soft: #dff5e7; --miss: #bd1c1c; --miss-soft: #fde9e8;
+  --check: #8a5200; --check-soft: #fff1d6; --none: #4c5a6a; --none-soft: #e5e9ef;
+  --ok-solid: #0d7a3b; --miss-solid: #c21f1f; --check-solid: #ffc94d; --none-solid: #4c5a6a;
+  --top: #0e1726; --stage: #121b28;
+  --shadow-1: 0 1px 2px rgba(15,26,42,.06), 0 3px 10px rgba(15,26,42,.06);
+  --shadow-2: 0 10px 34px rgba(15,26,42,.18);
+  --r: 12px; --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  --bg: #0b131f; --panel: #152131; --panel-2: #1a283a; --ink: #e8eef7; --muted: #9dabbd; --line: #2a3b52;
+  --action: #7b95ff; --action-dark: #93a9ff; --action-soft: #1e2c55; --on-action: #0b1220;
+  --ok: #45d083; --ok-soft: #113522; --miss: #ff7a72; --miss-soft: #3b1818;
+  --check: #f5bd55; --check-soft: #3a2c0f; --none: #a3b1c2; --none-soft: #223146;
+  --top: #080e18; --stage: #0a111b;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4), 0 3px 10px rgba(0,0,0,.3);
+  --shadow-2: 0 10px 34px rgba(0,0,0,.55);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg.ico { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* top bar */
+.top { flex: none; display: flex; align-items: center; gap: 20px; padding: 0 18px; min-height: 62px; background: var(--top); color: #fff;
+  background-image: linear-gradient(90deg, rgba(61,92,245,.22), transparent 38%); border-bottom: 1px solid rgba(255,255,255,.08); }
+.top :focus-visible { outline-color: #9db1ff; }
+.brand { display: flex; align-items: center; gap: 11px; border: 0; background: none; padding: 6px; margin-left: -6px; font-weight: 750; font-size: 19px; letter-spacing: -.01em; border-radius: 10px; color: #fff; }
+.steps { display: flex; align-items: center; margin: 0 auto; }
+.steps button { display: flex; align-items: center; gap: 9px; border: 0; background: none; border-radius: 999px; padding: 6px 15px 6px 6px; color: rgba(255,255,255,.62); font-weight: 620; transition: background .18s, color .18s; }
+.steps button:not(:disabled):hover { color: #fff; background: rgba(255,255,255,.08); }
+.steps b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.12); color: rgba(255,255,255,.8); font-size: 14px; transition: background .18s; }
+.steps .done b { background: rgba(69,208,131,.2); color: #6fe3a3; }
+.steps [aria-current] { background: rgba(255,255,255,.12); color: #fff; }
+.steps [aria-current] b { background: #4f6bff; color: #fff; box-shadow:
+[... 22645 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.css has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+**AI used Bash** Read the held-out real-photo check result
+
+```
+cat /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/realcheck/final.md
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "const oops = (e) => toast(e.message, { bad: true });\n",
+ "new_string": "const oops = (e) => toast(e.message, { bad: true });\n\n// Icons are drawn from these paths, not fetched: the app uses no files from outside.\nconst ICO = {\n  upload: \"M12 16V4M7 9l5-5 5 5M5 20h14\", find: \"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15v4M17 17h4\",\n  pins: \"M4 9h16v6H4zM8 9V5M12 9V5M16 9V5M8 19v-4M12 19v-4M16 19v-4\", undo: \"M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3\",\n  save: \"M12 4v12M7 11l5 5 5-5M5 20h14\", bin: \"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13\", left: \"M15 5l-7 7 7 7\", right: \"M9 5l7 7-7 7\",\n  board: \"M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4\", tag: \"M3 12V4h8l10 10-8 8zM7.5 8.5h.01\",\n  photos: \"M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z\", search: \"M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4\",\n  moon: \"M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z\", arrow: \"M5 12h14M13 6l6 6-6 6\",\n  sun: \"M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6L4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 17a5 5 0 100-10 5 5 0 000 10z\",\n  ok: \"M5 13l5 5L20 6\", missing: \"M6 6l12 12M18 6L6 18\", check: \"M12 5v9M12 18.5v.5\", unreadable: \"M5 12h14\", busy: \"M5 12h14\" };\nconst ico = (name, size = 18, width = 2) => {\n  const g = s(\"svg\", { class: \"ico\", viewBox: \"0 0 24 24\", width: size, height: size, \"stroke-width\": width, \"aria-hidden\": \"true\" });\n  g.append(s(\"path\", { d: ICO[name] })); return g;\n};\n\n// Light or dark: the computer's own setting at first, then whatever was last picked here.\nconst kept = (() => { try { return localStorage.getItem(\"boardcheck-theme\"); } catch { return null; } })();\nlet dark = (kept ?? (matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"dark\" : \"light\")) === \"dark\";\nfunction showTheme() {\n  document.documentElement.dataset.theme = dark ? \"dark\" : \"light\";\n  $(\"theme\").replaceChildren(ico(dark ? \"sun\" : \"moon\", 20));\n}\n$(\"theme\").onclick = () => { dark = !dark; try { localStorage.setItem(\"boardcheck-theme\", dark ? \"dark\" : \"light\"); } catch { /* not kept */ } showTheme(); };\nshowTheme();\n"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  $(\"steps\").replaceChildren(...items.map(([t, on], i) =>\n    h(\"button\", { disabled: !on, \"aria-current\": S.step === i + 1 ? \"step\" : null, onclick: () => go(i + 1) }, h(\"b\", {}, String(i + 1)), t)));\n  $(\"which\").textContent = S.board ? S.board.name : \"\";\n}\nasync function go(step) {\n  await flush();\n  S.step = step;\n  if (step === 1) S.board = null;\n  steps();\n  ({ 1: viewStart, 2: viewName, 3: viewCheck })[step]();\n}",
+ "new_string": "  $(\"steps\").replaceChildren(...items.flatMap(([t, on], i) => {\n    const done = i + 1 < S.step;\n    return [i > 0 && h(\"i\", { class: i < S.step ? \"done\" : \"\" }),\n      h(\"button\", { class: done ? \"done\" : \"\", disabled: !on, \"aria-current\": S.step === i + 1 ? \"step\" : null, onclick: () => go(i + 1) },\n        h(\"b\", {}, done ? ico(\"ok\", 15, 3.2) : String(i + 1)), t)];\n  }).filter(Boolean));\n  $(\"which\").textContent = S.board ? S.board.name : \"\";\n}\nasync function go(step) {\n  await flush();\n  S.step = step;\n  if (step === 1) S.board = null;\n  steps();\n  ({ 1: viewStart, 2: viewName, 3: viewCheck })[step]();\n  $(\"view\").firstElementChild?.classList.add(\"enter\");\n}"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Real boards (final): each photo checked against itself photographed again, complete and with 1 to 3 named parts painted out.
+
+| Capture | Complete photos: no part called missing | shown green OK | Parts in place called missing | sent to check by eye | Painted-out parts called missing | sent to check by eye | called in place | Photos refused |
+|---|---|---|---|---|---|---|---|---|
+| easy | 38 of 38 | 38 of 38 | 0 of 811 | 0 | 79 of 79 | 0 | 0 | 0 of 76 |
+| line | 38 of 38 | 38 of 38 | 0 of 811 | 0 | 79 of 79 | 0 | 0 | 0 of 76 |
+| harsh | 38 of 38 | 24 of 38 | 2 of 811 | 43 | 75 of 79 | 4 | 0 | 0 of 76 |
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+### AI (2026-11-30 13:14 UTC)
+
+Held-out real boards came back clean too (no false "missing" in normal capture, every painted-out part caught or flagged). Continuing with the UI code for the three screens.
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  const zone = h(\"div\", { class: \"drop\" },\n    h(\"strong\", {}, \"Drop a photo of a good board here\"), h(\"span\", {}, \"or\"),\n    h(\"button\", { class: \"btn main\", onclick: () => input.click() }, \"Choose a photo\"), input,\n    h(\"span\", {}, \"Every part should be fitted. JPG, PNG, WebP or HEIC.\"));\n  dropTarget(zone, take);\n  const saved = h(\"section\", { class: \"saved\" }), practice = h(\"span\", {});\n  $(\"view\").replaceChildren(h(\"div\", { class: \"start\" },\n    h(\"h1\", {}, \"Start with a good board\"),\n    h(\"p\", {}, \"BoardCheck compares every photo with this one. You only name the parts once.\"),\n    zone, h(\"div\", { class: \"sample\" }, \"No photo to hand? \", h(\"button\", { class: \"link\", onclick: () => loadSample() }, \"Try the sample board\"), practice), saved));\n  try {\n    PRACTICE = await api(\"/practice\");\n    if (PRACTICE.length) practice.append(h(\"br\"), \"Practice boards, parts already named: \",\n      ...PRACTICE.map((b) => h(\"button\", { class: \"link\", onclick: () => loadSample(b) }, b.id)));\n  } catch (e) { oops(e); }",
+ "new_string": "  const zone = h(\"div\", { class: \"drop\" },\n    h(\"div\", { class: \"glyph\" }, ico(\"upload\", 30)),\n    h(\"strong\", {}, \"Drop a photo of a good board here\"),\n    h(\"button\", { class: \"btn main\", onclick: () => input.click() }, \"Choose a photo\"), input,\n    h(\"span\", {}, \"Every part should be fitted. JPG, PNG, WebP or HEIC.\"));\n  dropTarget(zone, take);\n  const saved = h(\"section\", { class: \"saved\" });\n  const tryIt = h(\"div\", { class: \"try\" }, \"No photo to hand?\", h(\"button\", { class: \"chip\", onclick: () => loadSample() }, ico(\"board\", 16), \"Try the sample board\"));\n  const how = [[\"board\", \"One good photo\", \"Every part fitted, the whole board in the frame.\"],\n    [\"tag\", \"Name the parts once\", \"Click a part, drag a box, or let the app find and name them.\"],\n    [\"photos\", \"Check every photo\", \"OK in green, or the missing parts named and marked.\"]];\n  $(\"view\").replaceChildren(h(\"div\", { class: \"start\" }, h(\"div\", {},\n    h(\"div\", { class: \"eyebrow\" }, \"Step 1 of 3\"),\n    h(\"h1\", {}, \"Start with a \", h(\"em\", {}, \"good board\")),\n    h(\"p\", { class: \"lede\" }, \"BoardCheck compares every photo with this one and tells you which named parts are missing. You only name the parts once.\"),\n    zone,\n    h(\"ol\", { class: \"how\" }, how.map(([i, t, d]) => h(\"li\", {}, h(\"b\", {}, ico(i, 20)), h(\"div\", {}, h(\"strong\", {}, t), h(\"span\", {}, d))))),\n    tryIt, saved)));\n  try {\n    PRACTICE = await api(\"/practice\");\n    const tint = { black: \"#1d2126\", blue: \"#1f4fa8\", purple: \"#5b2a86\", red: \"#b3261e\", white: \"#f1f1ec\" };\n    if (PRACTICE.length) tryIt.append(\"Practice boards, parts already named:\",\n      ...PRACTICE.map((b) => h(\"button\", { class: \"chip\", title: b.name, onclick: () => loadSample(b) }, h(\"i\", { style: `background:${tint[b.id] || \"#888\"}` }), b.id)));\n  } catch (e) { oops(e); }"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "      h(\"div\", { class: \"zoom\", onpointerdown: (e) => e.stopPropagation() },",
+ "new_string": "      h(\"div\", { class: \"zoom glass\", onpointerdown: (e) => e.stopPropagation() },"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "      if (!quiet) out.push(s(\"polygon\", { points: pts, stroke: \"#000\", \"stroke-opacity\": .55, \"stroke-width\": q.kind === \"missing\" ? 7 : 5 }));\n      out.push(s(\"polygon\", { points: pts, stroke: q.selected && this.edit ? \"#5fa8ff\" : col, \"stroke-opacity\": quiet ? .5 : 1,\n        \"stroke-width\": q.kind === \"missing\" ? 4 : quiet ? 1.5 : 2.5, \"stroke-dasharray\": q.kind === \"check\" ? \"7 5\" : null,",
+ "new_string": "      if (q.kind === \"missing\" && !this.edit) out.push(s(\"polygon\", { class: \"halo\", points: pts, stroke: col, \"stroke-opacity\": 0, \"stroke-width\": 16 }));\n      if (!quiet) out.push(s(\"polygon\", { points: pts, stroke: \"#000\", \"stroke-opacity\": .55, \"stroke-width\": q.kind === \"missing\" ? 7 : 5 }));\n      out.push(s(\"polygon\", { class: q.hot ? \"hot\" : null, points: pts, stroke: q.selected && this.edit ? \"#5fa8ff\" : col, \"stroke-opacity\": quiet ? .5 : 1,\n        \"stroke-width\": q.kind === \"missing\" ? 4 : q.hot ? 4 : quiet ? 1.5 : 2.5, \"stroke-dasharray\": q.kind === \"check\" ? \"7 5\" : null,"
+}
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  ui = { hint: h(\"div\", { class: \"hint\" }, \"Click a part, or drag a box around it\"), list: h(\"ul\", { class: \"list\" }),\n    next: h(\"button\", { class: \"btn main\", onclick: () => go(3) }, \"Check photos\"), count: h(\"p\", {}),\n    find: h(\"button\", { class: \"btn small\", onclick: findAll, title: \"Box every part the app can see and name it by its kind (Resistor, Capacitor, Chip, Connector, ...). Remove any box that is not a part.\" }, \"Find all parts\"),\n    pins: h(\"button\", { class: \"btn small\", onclick: () => labelPins(), title: \"Split the selected connector into its pins, each named by what it means\" }, \"Label pins\") };\n  st.el.append(ui.hint);\n  ui.head = h(\"header\", {}, h(\"h2\", {}, \"Parts on this board\"), ui.count, h(\"div\", { class: \"row tools\" }, ui.find, ui.pins));\n  ui.foot = h(\"footer\", {}, h(\"small\", { id: \"saved\" }), ui.next);",
+ "new_string": "  ui = { hint: h(\"div\", { class: \"hint\" }, \"Click a part, or drag a box around it\"), list: h(\"ul\", { class: \"list\" }),\n    next: h(\"button\", { class: \"btn main\", onclick: () => go(3) }, \"Check photos\", ico(\"arrow\", 18, 2.4)), count: h(\"span\", { class: \"count\" }),\n    find: h(\"button\", { class: \"btn small soft\", onclick: findAll, title: \"Box every part the app can see and name it by its kind (Resistor, Capacitor, Chip, Connector, ...). Remove any box that is not a part.\" }, ico(\"find\", 17), \"Find all parts\"),\n    pins: h(\"button\", { class: \"btn small\", onclick: () => labelPins(), title: \"Split the selected connector into its pins, each named by what it means\" }, ico(\"pins\", 17), \"Label pins\"),\n    undo: h(\"button\", { class: \"btn small square\", onclick: undo, title: \"Undo (Ctrl+Z)\", \"aria-label\": \"Undo\" }, ico(\"undo\", 17)),\n    filter: h(\"input\", { type: \"search\", placeholder: \"Filter parts by name\", \"aria-label\": \"Filter parts by name\", oninput: () => rows() }) };\n  ui.filterBox = h(\"div\", { class: \"filter\", hidden: true }, ico(\"search\", 16), ui.filter);\n  const key = (k, t) => h(\"span\", {}, h(\"kbd\", {}, k), t);\n  st.el.append(ui.hint, h(\"div\", { class: \"keys glass\" }, key(\"Click\", \"a part\"), key(\"Drag\", \"a box\"), key(\"Del\", \"removes\"), key(\"Shift + drag\", \"moves the photo\")));\n  ui.head = h(\"header\", {}, h(\"h2\", {}, \"Parts on this board\", ui.count), h(\"div\", { class: \"row tools\" }, ui.find, ui.pins, ui.undo), ui.filterBox);\n  ui.foot = h(\"footer\", {}, h(\"small\", { id: \"saved\" }), ui.next);"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "addEventListener(\"keydown\", (e) => {\n  if (S.step === 2 && (e.metaKey || e.ctrlKey) && e.key === \"z\" && ![\"INPUT\"].includes(document.activeElement?.tagName) && S.undo.length) {\n    e.preventDefault(); S.parts = JSON.parse(S.undo.pop()); S.sel = null; rows(); changed();\n  }\n});",
+ "new_string": "function undo() { if (S.undo.length) { S.parts = JSON.parse(S.undo.pop()); S.sel = null; rows(); changed(); } }\naddEventListener(\"keydown\", (e) => {\n  const typing = [\"INPUT\", \"TEXTAREA\", \"SELECT\"].includes(document.activeElement?.tagName);\n  if (S.step === 2 && (e.metaKey || e.ctrlKey) && e.key === \"z\" && !typing) { e.preventDefault(); undo(); }\n  if (S.step === 3 && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === \"ArrowLeft\" || e.key === \"ArrowRight\")) {\n    const next = S.checks[S.checks.findIndex((c) => c.id === S.open) + (e.key === \"ArrowLeft\" ? -1 : 1)];\n    if (next) { e.preventDefault(); S.open = next.id; S.part = null; drawCheck(); }\n  }\n});"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "function paint() {\n  if (S.step !== 2) return;\n  const shapes = S.parts.map((p) => ({ id: p.id, name: p.name, kind: \"part\", pts: corners(p), selected: p.id === S.sel }));\n  if (S.rubber) shapes.push({ kind: \"rubber\", pts: corners(S.rubber) });\n  const power = /^(gnd|ground|vcc|vdd|vss|vin|[0-9.]+ ?v[0-9]*)\\b/i;\n  if (S.preview) shapes.push(...S.preview.map((q, i) => ({ id: \"preview\" + i, kind: \"check\", pts: corners(q),\n    name: i === 0 ? `1: ${q.pin}` : power.test(q.pin) || power.test(q.meaning || \"\") ? q.pin : \"\" })));\n  S.stage.set(shapes);\n  for (const li of ui.list.children) li.classList.toggle(\"sel\", li.dataset.id === S.sel);\n  const bad = badNames();\n  for (const i of ui.list.querySelectorAll(\"input\")) i.classList.toggle(\"bad\", bad.has(i.dataset.id));\n  ui.next.disabled = !S.parts.length || bad.size > 0;\n  ui.count.textContent = !S.parts.length ? \"None named yet\" : S.parts.length === 1 ? \"1 part named\" : `${S.parts.length} parts named`;\n  if (bad.size) status(\"Each part needs its own name\");\n  ui.hint.hidden = S.parts.length > 3 || !!S.rubber;\n  steps();\n}\nfunction rows() {\n  ui.list.replaceChildren(...(S.parts.length ? S.parts.map((p) => h(\"li\", { \"data-id\": p.id, onclick: () => { S.sel = p.id; paint(); } },\n    h(\"input\", { value: p.name, maxLength: 40, \"aria-label\": \"Part name\", \"data-id\": p.id, onfocus: () => { remember(); S.sel = p.id; paint(); },\n      oninput: (e) => { p.name = e.target.value; changed(); }, onkeydown: (e) => { if (e.key === \"Enter\") e.target.blur(); } }),\n    h(\"span\", { class: \"tag\", hidden: true, \"data-tag\": p.id }),\n    h(\"button\", { class: \"x\", title: `Remove ${p.name}`, \"aria-label\": `Remove ${p.name}`, onclick: (e) => { e.stopPropagation(); removePart(p.id); } }, \"×\")))\n    : [h(\"div\", { class: \"empty\" }, \"Click the first part on the photo. A box appears around it and you type its name. Or press Find all parts and the app boxes them and names them by what they look like.\")]));\n}",
+ "new_string": "function boxes() {\n  const shapes = S.parts.map((p) => ({ id: p.id, name: p.name, kind: \"part\", pts: corners(p), selected: p.id === S.sel, hot: p.id === S.hover && p.id !== S.sel }));\n  if (S.rubber) shapes.push({ kind: \"rubber\", pts: corners(S.rubber) });\n  const power = /^(gnd|ground|vcc|vdd|vss|vin|[0-9.]+ ?v[0-9]*)\\b/i;\n  if (S.preview) shapes.push(...S.preview.map((q, i) => ({ id: \"preview\" + i, kind: \"check\", pts: corners(q),\n    name: i === 0 ? `1: ${q.pin}` : power.test(q.pin) || power.test(q.meaning || \"\") ? q.pin : \"\" })));\n  S.stage.set(shapes);\n}\nfunction paint() {\n  if (S.step !== 2) return;\n  boxes();\n  for (const li of ui.list.children) li.classList.toggle(\"sel\", li.dataset.id === S.sel);\n  const bad = badNames();\n  for (const i of ui.list.querySelectorAll(\"input\")) i.classList.toggle(\"bad\", bad.has(i.dataset.id));\n  ui.next.disabled = !S.parts.length || bad.size > 0;\n  ui.count.textContent = String(S.parts.length);\n  ui.count.title = S.parts.length === 1 ? \"1 part named\" : `${S.parts.length} parts named`;\n  ui.undo.disabled = !S.undo.length;\n  ui.filterBox.hidden = S.parts.length < 9 && !ui.filter.value;\n  if (bad.size) status(\"Each part needs its own name\");\n  ui.hint.hidden = S.parts.length > 3 || !!S.rubber;\n  steps();\n}\nfunction rows() {\n  const want = ui.filter.val
+[... 1530 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+### AI helper's report (2026-11-30 13:14 UTC)
+
+Review of BoardCheck docs against the brief. Reviewed at commit 345bb7c (= origin/main, repo is public, CI run 46423500370 green on all 10 jobs). Every file:line below is relative to ~/Desktop/PCB/. Nothing in the project was edited by me.
+
+Highest cost first:
+- AI_COLLAB.md has 14 decisions (brief: 5 to 10) and 7 excerpts (brief: 2 to 3). Both are outside the stated ranges.
+- The chat export is not the full chat: one message the applicant typed is missing from it, and it stops at 2026-11-30 02:51 UTC, before the last commit.
+- RESEARCH.md still says "no training" and lists a trained detector as rejected, while the app ships one. It has no research section for the detector.
+- README screenshots are from 24 November and do not show Find all parts, Label pins or kind names.
+- chat/full-chat.md contains a second personal name 38 times, including the "Who is applying" exchange.
+
+## 1. Brief requirements
+
+| Requirement (brief wording) | Status | Evidence |
+|---|---|---|
+| Upload a photo of a good board | met | README.md:45; boardcheck/server.py:134 |
+| Point out and name each part, once | met | README.md:46; server.py:157, 194, 215 |
+| Upload photos of the same board | met | README.md:55; server.py:226 |
+| Say which named parts are missing and show where | met | README.md:57-62; static/app.js:609; docs/missing.jpg |
+| "OK" in green if nothing is missing | met, with a declared deviation | app.js:549; app.css:124; docs/ok.jpg. A complete board with a doubtful part shows amber CHECK BY EYE, not OK (ARCHITECTURE.md:33) |
+| Easy to use, looks good | not assessed | App not started (no servers). Screenshots are stale, see section 2 |
+| Fully offline, no online APIs | met | tests/test_server.py:205, 221; .github/workflows/ci.yml:51-70; server.py:31, 86; README.md:15-16 |
+| AI tools only for practice data | met | No AI calls in boardcheck/; data drawn by bench/synth.py plus a public set |
+| Public or own data | met | RESEARCH.md:24-32; README.md:151-162 (CC BY 4.0 credit) |
+| Four docs present | met | All four at repo root |
+| README: how to install and run | met | README.md:13-41. No clone step; the by-hand line (32) is Mac/Linux only |
+| AI_COLLAB: shared understanding | met | AI_COLLAB.md:15-44 |
+| AI_COLLAB: steered to your own decisions | partly met | In decisions 2, 3, 4, 6, 7, 9 the applicant picked the AI's "(Recommended)" option; decisions 10-14 are labelled as the AI's (lines 12-13, 102) |
+| "Write 5 to 10 key decisions" | not met | 14 headings: lines 48, 54, 60, 66, 72, 78, 84, 90, 96, 104, 110, 116, 122, 128. Part 1 alone is 9 |
+| Each: AI suggested / decided / why / evidence | partly met | All four labels on all 14. Why is missing for decision 1 (line 51 says so). Why is the AI's option text in 2, 3, 4, 6 (57, 63, 69, 81). Line 75 adds a clause after the quote that is not the applicant's words. 107-131 are the AI's reasons |
+| "Add 2 to 3 pasted chat excerpts" | not met | 7 excerpts: lines 134, 147, 156, 164, 174, 185, 200. They are condensed, not pasted blocks |
+| Full chat history from the first prompt | partly met | chat/full-chat.md exists (1.34 MB) and starts with the first prompt (line 5-8, 2026-11-24 13:49 UTC). Gaps in section 2, item 1 |
+| RESEARCH: tools, papers, data sources | met | RESEARCH.md:13-32 |
+| RESEARCH: compared, picked, rejected | partly met | Done for the missing-part check (38-101). Nothing for the part detector |
+| RESEARCH: "Include links" | met | 9 links (17-21, 28-31). Not fetched by me. Line 22 has none |
+| ARCHITECTURE: Archify diagram in repo | met | ARCHITECTURE.md:3-7; docs/architecture.png, .html, .archify.json ("archify 3.3.1" in the html) |
+| ARCHITECTURE: short trade-offs (chose, gave up, why) | met | ARCHITECTURE.md:25-38, 10 rows |
+| Public repo, say which task | met | GitHub API: public; README.md:3 "Task B" |
+| Effort from GitHub history | present | 40 commits, 24-30 Nov, one author. Several batches share one timestamp (three at 27 Nov 20:53:43, three at 29 Nov 18:54:45) |
+
+Excerpt check: every quoted line in all 7 excerpts was found in chat/full-chat.md (ignoring bold and backticks), with two caveats:
+- AI_COLLAB.md:193-194 (and the Why at line 93) are not in the export as a message from the applicant. They appear only inside the AI's own tool calls (chat lines 23556, 23857, 23871, 27687, 27719).
+- Two elisions: line 159 starts with "..." and drops the first clause of the 25 November message (chat line 5912); line 205 "me: (…)" replaces chat line 24173.
+
+## 2. Stale or contradictory statements
+
+1. **Chat export incomplete.**
+   - AI_COLLAB.md:6-8 says every quote can be found there, and chat/export_chat.py:5 says every typed message is kept. The message typed mid-turn at 2026-11-29 13:06 UTC is in the raw transcript but not exported: export_chat.py:62-74 reads queued messages only for helper reports, and line 86 skips the rest.
+   - The export ends at chat line 31525 (2026-11-30 02:51 UTC). Two later applicant messages (12:52 and 13:00 UTC) and commit 345bb7c are not in it. The header (chat line 3) says 28 messages; the transcript now has 31.
+2. **RESEARCH.md contradicts the shipped detector.** Line 11 says "one example and no training"; line 100 rejects "YOLO or another trained detector"; lines 87-91 ("What was picked") never mention the detector. Line 29 and README.md:81-90 describe a trained detector that ships.
+3. **Board count.** RESEARCH.md:29, AI_COLLAB.md:97 and bench/get_real_boards.py:3 say 155 boards. bench/train_detector.py:3-6 gives 134 + 38 + 21 = 193; I counted 193 distinct board names in the downloaded set (672 photos). README mentions only 134 and 21.
+4. **ARCHITECTURE.md:31** says "no weights to ship"; line 30 ships a 6.4 MB network.
+5. **AI_COLLAB.md:88** cites tests/test_engine.py class `Pins` for a 23-board result. That test (300-328) stops after 3 boards and does not test "every pin flagged when the header was gone". The 23-board figure is only in the chat (line 18886).
+6. **AI_COLLAB.md:70** "103 of 120" measures the edge-based fallback (test_engine.py:173-190). A click now asks the detector first (server.py:194-204).
+7. **Previous finder on drawn boards:** 92% at AI_COLLAB.md:82, 67% at README.md:89. Different photo sets (bench/find_eval.py vs bench/detect_eval.py); neither doc says so.
+8. **Three headline figures for the same 480 photos** with no sentence linking them: 90.8% (README.md:75), 98.1% (RESEARCH.md:52, AI_COLLAB.md:58), 2 wrong. The 436 / 42 / 2 split is not in bench/RESULTS.md.
+9. **RESEARCH.md:29** says the photos were downloaded on 30 November. The chat shows approval and download on 29 November (chat lines 24669, 24935).
+10. **Screenshots.** docs/naming.jpg, missing.jpg and ok.jpg date from commit 077ea86 (24 Nov): no Find all parts or Label pins button, names like L1 not "Resistor 1" (README.md:46). missing.jpg and ok.jpg also disagree on the third thumbnail (MISSING C9 vs CHECK BY EYE C9).
+11. **README.md:122** "about 30 seconds": the chat's last run is 61 tests in 44 s (line 31351); CI takes 77-159 s.
+12. **AI_COLLAB.md:50** "the photos were never downloaded" reads against 97-98, where another photo set is downloaded.
+13. **AI_COLLAB.md:76** "all 3 bundle builds passed": the bundle workflow last ran 25 November, before parts.onnx existed.
+14. **Deleted modules.** Only AI_COLLAB.md:94 mentions them, marked as removed and in history at b683ca9 (exists). `bench/kind_eval.py` is cited there without saying it was removed; kinds.json is not mentioned. .gitignore:7 names bench/make_dataset.py, which never existed (it is bench/dataset.py).
+15. **AI_COLLAB.md:227** "boxed only 11% real parts" is garbled against the chat's "11% of its boxes are on a real part".
+
+Checked and fine: run.sh, run.bat, `python -m boardcheck` (help runs), all three requirements files, every bench command in README.md:137-149, 61 tests discovered with no load errors, UI labels quoted in README, the numbers in bench/RESULTS.md and RESULTS-dev.md against all three docs, the 10 CI jobs.
+
+## 3. Links and images
+
+None broken. All 62 links in the four docs resolve to tracked files, including the four images and the anchors `#credits` and `#chat-excerpt-1` to `-7`.
+
+## 4. What a two-minute reader hits
+
+**README.md.** The first screen gives the name, Task B, the three-step flow, OK in green, runs on your laptop, one large screenshot of a MISSING result and two small ones, then a one-command install. That is good.
+- Links to the other three required docs and the chat are at lines 116-120, below a 44-line results section.
+- Every screenshot is a drawn board in the old UI; lines 81-107 are all about real boards, with no real-board picture.
+- Line 46-54 is one 9-line paragraph holding three ways to box parts plus the whole Label pins feature.
+- The key limit (the check is measured on drawn boards only) is the last sentence of the section, lines 113-114, after 30 lines of detector caveats.
+- Lines 116-149 put tests, CI, retrain and benchmark under "More" with no headings.
+
+**AI_COLLAB.md** (4,512 words).
+- Lines 10-13 open by saying the reasons are the AI's option text, and line 51 says decision 1 has no reason. The reader meets the weakest point first.
+- Evidence lines 82 and 100 are over 1,000 characters each; the brief's example fields are one line.
+- In decisions 6-9 the applicant's own pushes sit inside "AI suggested" and "Why", not "I decided".
+- "Where the AI was wrong" (213-231, 17 items) is strong and sits last, after seven excerpts.
+- Missing: an applicant-typed reason for decisions 1, 2, 3, 4 and 6. The chat has none.
+
+**RESEARCH.md.** Reads well on a skim. Missing: any comparison or sources for the detector (what was considered, why this network). Three papers were read as abstracts only (18-20), which it states.
+
+**ARCHITECTURE.md.** Short and clear; the diagram matches the code. Only line 31 jars.
+
+## 5. Should not be published
+
+- **Second personal name.** "Dhrushaj Achar" appears 38 times in chat/full-chat.md (lines 519, 6019-6029, 6542-6550, 7432-7433, 7469, 7531, 8047-8048, 8065, 8090, 8120-8163, 8247, 15329), including the question "Who is applying for this internship with this repo?" and the author rewrite. Chat line 15329 records it was left in on purpose. AI_COLLAB.md:222 describes it as "a name saved on this computer".
+- **Untracked bundle.** boardcheck-before-author-change.bundle (1.2 MB) is in the folder and not in .gitignore; a `git add -A` would publish the pre-rewrite history.
+- **Reviewer-visible requests in the chat** (required by the brief, and the applicant agreed to publish at chat lines 14803-14807): line 5912 (hourly commits), 8431 ("maximum score"), 9166-10716 (the interview cheatsheet text, with a private artifact link at 9312), 24173.
+- **Clean:** no e-mail addresses, no tokens, no home-folder paths in tracked files. Commits use the GitHub no-reply address. A friend's Windows path (`C:\Users\admin\...`, chat 15507-15675) and gh token scope lists (chat 176, 6007, no token value) are present.
+- **Large files:** boardcheck/parts.onnx 6.4 MB (needed), chat/full-chat.md 1.34 MB (required), docs/architecture.html 0.94 MB (optional; the PNG meets the brief). Repo is 15.8 MiB of loose objects, 113 tracked files.
+
+## Notes
+
+- I did not run the test suite or the app, because both start a local server; test evidence is the green CI run on HEAD.
+- I did not fetch the external links in RESEARCH.md.
+- Read-only calls made: `git ls-remote`, `gh api` and `gh run` on the public repo, and a scan of the local session transcript to check the export.
+- The working tree changed during the review, not by me: bench/real_check.py appeared (untracked, 18:35) and boardcheck/static/index.html and app.css were modified. If real_check.py results are committed, README.md:113-114, RESEARCH.md:34-36 and AI_COLLAB.md:41-44 will need updating, and the screenshots will be further out of date.
+- My four scratch scripts are in /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/review-docs/.
+
+Files concerned: ~/Desktop/PCB/README.md, ~/Desktop/PCB/AI_COLLAB.md, ~/Desktop/PCB/RESEARCH.md, ~/Desktop/PCB/ARCHITECTURE.md, ~/Desktop/PCB/chat/full-chat.md, ~/Desktop/PCB/chat/export_chat.py, ~/Desktop/PCB/docs/naming.jpg, ~/Desktop/PCB/tests/test_engine.py, ~/Desktop/PCB/bench/train_detector.py, ~/Desktop/PCB/bench/get_real_boards.py, ~/Desktop/PCB/.gitignore, ~/Desktop/PCB/boardcheck-before-author-change.bundle.
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "const WORD = { ok: \"OK\", missing: \"MISSING\", check: \"CHECK BY EYE\", unreadable: \"CAN'T CHECK\", busy: \"Checking…\" };\nconst ICON = { ok: \"M5 13l5 5L20 6\", missing: \"M6 6l12 12M18 6L6 18\", check: \"M12 5v9M12 18.5v.5\", unreadable: \"M5 12h14\" };\nconst final = (p) => p.answer || p.verdict;",
+ "new_string": "const WORD = { ok: \"OK\", missing: \"MISSING\", check: \"CHECK BY EYE\", unreadable: \"CAN'T CHECK\", busy: \"Checking…\" };\nconst LABEL = { present: \"In place\", missing: \"Missing\", check: \"Check by eye\" };\nconst final = (p) => p.answer || p.verdict;"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "const icon = (st, size) => {\n  const g = s(\"svg\", { viewBox: \"0 0 24 24\", width: size, height: size, fill: \"none\", stroke: \"currentColor\", \"stroke-width\": 3.4, \"stroke-linecap\": \"round\", \"stroke-linejoin\": \"round\", \"aria-hidden\": \"true\" });\n  g.append(s(\"path\", { d: ICON[st] })); return g;\n};\nfunction viewCheck()",
+ "new_string": "function viewCheck()"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  if (!S.checks.length) {\n    const zone = h(\"div\", { class: \"drop\" }, h(\"strong\", {}, \"Drop photos of the same board here\"), h(\"span\", {}, \"One or many, taken from the same camera position\"),\n      h(\"button\", { class: \"btn main\", onclick: () => input.click() }, \"Choose photos\"), trySample, input);\n    dropTarget(zone, takePhotos);\n    return $(\"view\").replaceChildren(h(\"div\", { class: \"big-empty\" }, zone));\n  }\n  const add = h(\"button\", { class: \"add\", onclick: () => input.click() }, \"Add photos\", h(\"span\", {}, \"or drop them here\"));\n  const tray = h(\"div\", { class: \"tray\" }, add, input, S.checks.map((c) =>\n    h(\"button\", { class: `tile ${c.status}`, \"aria-pressed\": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },\n      h(\"img\", { src: photoUrl(c), alt: \"\" }), h(\"div\", {}, h(\"b\", {}, WORD[c.status]), h(\"span\", {}, c.status === \"busy\" || c.status === \"ok\" ? c.file : summary(c))))));\n  dropTarget(tray, takePhotos);",
+ "new_string": "  if (!S.checks.length) {\n    const zone = h(\"div\", { class: \"drop\" }, h(\"div\", { class: \"glyph\" }, ico(\"photos\", 30)),\n      h(\"strong\", {}, \"Drop photos of the same board here\"), h(\"span\", {}, \"One or many, taken from the same camera position\"),\n      h(\"button\", { class: \"btn main\", onclick: () => input.click() }, \"Choose photos\"), trySample, input);\n    dropTarget(zone, takePhotos);\n    return $(\"view\").replaceChildren(h(\"div\", { class: \"big-empty\" }, zone));\n  }\n  const counts = [\"ok\", \"missing\", \"check\", \"unreadable\"].map((st) => [st, S.checks.filter((c) => c.status === st).length]).filter(([, n]) => n);\n  const tally = h(\"div\", { class: \"tally\" }, h(\"b\", {}, String(S.checks.length), h(\"small\", {}, S.checks.length === 1 ? \"photo\" : \"photos\")),\n    h(\"div\", {}, counts.map(([st, n]) => h(\"span\", { class: `dot ${st}`, title: `${n} ${WORD[st]}` }, ico(st, 12, 3.4), String(n)))));\n  const add = h(\"button\", { class: \"add\", onclick: () => input.click() }, ico(\"upload\", 20), \"Add photos\", h(\"span\", {}, \"or drop them here\"));\n  const tray = h(\"div\", { class: \"tray\" }, tally, add, input, S.checks.map((c) =>\n    h(\"button\", { class: `tile ${c.status}`, \"aria-pressed\": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },\n      h(\"div\", { class: \"thumb\" }, h(\"img\", { src: photoUrl(c), alt: \"\" }), c.status !== \"busy\" && h(\"i\", { class: \"badge\" }, ico(c.status, 14, 3.4))),\n      h(\"div\", { class: \"txt\" }, h(\"b\", {}, WORD[c.status]), h(\"span\", {}, c.status === \"busy\" || c.status === \"ok\" ? c.file : summary(c))))));\n  dropTarget(tray, takePhotos);"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  const bannerIcon = c.status === \"busy\" ? h(\"div\", { class: \"spin\" }) : icon(c.status, 40);\n  box.append(h(\"div\", { class: `banner ${c.status}`, role: \"status\" }, bannerIcon, h(\"div\", {}, h(\"b\", {}, c.status === \"missing\" ? `MISSING: ${named(c, \"missing\").join(\", \")}` : c.status === \"check\" ? `CHECK BY EYE: ${named(c, \"check\").join(\", \")}` : WORD[c.status]),\n    h(\"br\"), h(\"span\", {}, c.status === \"missing\" ? (named(c, \"check\").length ? `Also check by eye: ${named(c, \"check\").join(\", \")}` : c.file) : c.status === \"check\" ? \"The app is not certain. Compare and decide.\" : summary(c)))));",
+ "new_string": "  const at = S.checks.indexOf(c), move = (d) => { const n = S.checks[at + d]; if (n) { S.open = n.id; S.part = null; drawCheck(); } };\n  const stats = [\"present\", \"missing\", \"check\"].map((v) => [v, c.parts.filter((p) => final(p) === v).length]).filter(([, n]) => n);\n  box.append(h(\"div\", { class: `banner ${c.status}` },\n    h(\"div\", { class: \"mark\" }, c.status === \"busy\" ? h(\"div\", { class: \"spin\" }) : ico(c.status, 32, 3.4)),\n    h(\"div\", { class: \"say\", role: \"status\" }, h(\"b\", {}, c.status === \"missing\" ? `MISSING: ${named(c, \"missing\").join(\", \")}` : c.status === \"check\" ? `CHECK BY EYE: ${named(c, \"check\").join(\", \")}` : WORD[c.status]),\n      h(\"span\", {}, c.status === \"missing\" ? (named(c, \"check\").length ? `Also check by eye: ${named(c, \"check\").join(\", \")}` : c.file) : c.status === \"check\" ? \"The app is not certain. Compare and decide.\" : summary(c))),\n    stats.length > 0 && h(\"div\", { class: \"stats\" }, stats.map(([v, n]) => h(\"span\", {}, `${n} ${LABEL[v].toLowerCase()}`))),\n    S.checks.length > 1 && h(\"div\", { class: \"nav\" },\n      h(\"button\", { title: \"Previous photo (left arrow key)\", \"aria-label\": \"Previous photo\", disabled: at === 0, onclick: () => move(-1) }, ico(\"left\", 20, 2.6)),\n      `${at + 1} / ${S.checks.length}`,\n      h(\"button\", { title: \"Next photo (right arrow key)\", \"aria-label\": \"Next photo\", disabled: at === S.checks.length - 1, onclick: () => move(1) }, ico(\"right\", 20, 2.6)))));"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  const list = h(\"ul\", { class: \"found\" }), detail = h(\"div\", {});\n  const pick = (id, zoom) => {\n    S.part = id; const p = c.parts.find((q) => q.id === id);\n    for (const b of list.querySelectorAll(\"button\")) b.setAttribute(\"aria-pressed\", String(b.dataset.id === id));\n    st.set(c.parts.map((q) => ({ id: q.id, name: q.name, kind: final(q), pts: q.quad, selected: q.id === id })));\n    detail.replaceChildren(...(p ? [compare(c, p)] : []));\n    if (zoom && p) st.focusOn(p.quad);\n  };\n  list.append(...parts.map((p) => h(\"li\", {}, h(\"button\", { \"data-id\": p.id, onclick: () => pick(p.id, true) }, h(\"code\", {}, p.name),\n    h(\"span\", { class: `pill ${final(p)}` }, { present: \"In place\", missing: \"Missing\", check: \"Check by eye\" }[final(p)] + (p.answer ? \" (you)\" : \"\"))))));\n  split.append(h(\"aside\", { class: \"side\" }, list, detail, h(\"footer\", {}, h(\"div\", { class: \"row\", style: \"margin:0\" }, h(\"button\", { class: \"btn small\", onclick: exportCsv }, \"Save results (CSV)\"), removeBtn(c)))));\n  st.on.pick = (id) => pick(id, false);\n  pick(S.part ?? parts.find((p) => final(p) !== \"present\")?.id ?? null, false);",
+ "new_string": "  const list = h(\"ul\", { class: \"found\" }), detail = h(\"div\", {});\n  const pick = (id, zoom) => {\n    S.part = id; const p = c.parts.find((q) => q.id === id);\n    for (const b of list.querySelectorAll(\"button\")) b.setAttribute(\"aria-pressed\", String(b.dataset.id === id));\n    st.set(c.parts.map((q) => ({ id: q.id, name: q.name, kind: final(q), pts: q.quad, selected: q.id === id })));\n    detail.replaceChildren(...(p ? [compare(c, p)] : []));\n    if (zoom && p) st.focusOn(p.quad);\n  };\n  // Show all the parts, or only those with one verdict.\n  const n = (v) => parts.filter((p) => final(p) === v).length;\n  const bar = h(\"div\", { class: \"pick\", role: \"group\", \"aria-label\": \"Show\" }, [[\"all\", \"All\", parts.length], ...Object.keys(LABEL).sort((a, b) => rank[a] - rank[b]).map((v) => [v, LABEL[v], n(v)])]\n    .filter(([v, , k]) => v === \"all\" || k).map(([v, t, k]) => h(\"button\", { class: `dot ${v}`, \"data-v\": v, onclick: () => { S.only = v; fill(); } }, `${t} ${k}`)));\n  const fill = () => {\n    const only = S.only && S.only !== \"all\" && n(S.only) ? S.only : \"all\";\n    for (const b of bar.children) b.setAttribute(\"aria-pressed\", String(b.dataset.v === only));\n    list.replaceChildren(...parts.filter((p) => only === \"all\" || final(p) === only).map((p) => h(\"li\", {}, h(\"button\", { \"data-id\": p.id, \"aria-pressed\": String(p.id === S.part), onclick: () => pick(p.id, true) }, h(\"code\", {}, p.name),\n      h(\"span\", { class: `pill ${final(p)}` }, LABEL[final(p)] + (p.answer ? \" (you)\" : \"\"))))));\n  };\n  fill();\n  split.append(h(\"aside\", { class: \"side\" }, bar, list, detail, h(\"footer\", {}, h(\"div\", { class: \"row\", style: \"margin:0\" },\n    h(\"button\", { class: \"btn small\", onclick: exportCsv }, ico(\"save\", 16), \"Save results (CSV)\"), removeBtn(c)))));\n  st.on.pick = (id) => pick(id, false);\n  pick(S.part ?? parts.find((p) => final(p) !== \"present\")?.id ?? null, false);"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  } }, \"Remove photo\");\n}",
+ "new_string": "  } }, ico(\"bin\", 16), \"Remove photo\");\n}"
+}
+```
+
+**AI used Edit** ~/Desktop/PCB/boardcheck/static/app.js
+
+```
+{
+ "replace_all": false,
+ "file_path": "~/Desktop/PCB/boardcheck/static/app.js",
+ "old_string": "  return h(\"div\", { class: \"compare\" }, h(\"h3\", {}, p.name, h(\"span\", { class: `pill ${f}` }, { present: \"In place\", missing: \"Missing\", check: \"Check by eye\" }[f])),\n    h(\"p\", {}, p.answer ? \"You decided this one.\" : p.reason),\n    h(\"div\", { class: \"pair\" }, h(\"figure\", {}, good, h(\"figcaption\", {}, \"Good board\")), h(\"figure\", {}, now, h(\"figcaption\", {}, \"This photo\"))),",
+ "new_string": "  return h(\"div\", { class: \"compare\" }, h(\"h3\", {}, p.name, h(\"span\", { class: `pill ${f}` }, LABEL[f])),\n    h(\"p\", {}, p.answer ? \"You decided this one.\" : p.reason),\n    h(\"div\", { class: \"pair\" }, h(\"figure\", {}, good, h(\"figcaption\", {}, \"Good board\")), h(\"figure\", {}, now, h(\"figcaption\", {}, \"This photo\"))),\n    p.gauge != null && h(\"div\", { class: \"gauge\", role: \"img\", \"aria-label\": `The app's reading: ${LABEL[p.verdict]}` },\n      h(\"div\", { class: \"bar\" }, h(\"i\", { style: `left:${Math.round(Math.min(1, Math.max(0, p.gauge)) * 100)}%` })),\n      h(\"div\", { class: \"ends\" }, h(\"span\", {}, \"In place\"), h(\"span\", {}, \"Not sure\"), h(\"span\", {}, \"Missing\"))),"
+}
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/boardcheck/static/app.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+### AI (2026-11-30 13:16 UTC)
+
+UI code for all three screens is written. Adding the small server change for the "how sure" gauge, then testing it all in the browser.
+
+**AI used Bash** Apply CSS fixes and add the gauge to the model and API
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.css"); s = p.read_text()
+a = ".tile span { color: var(--muted); font-size: 13px;"
+assert a in s; s = s.replace(a, ".tile .txt { min-width: 0; }\n.tile .txt span { color: var(--muted); font-size: 13px;")
+b = "main > * { animation: rise .22s ease-out; }"
+assert b in s; s = s.replace(b, "main > .enter { animation: rise .22s ease-out; }")
+p.write_text(s)
+
+p = Path("boardcheck/decide.py"); s = p.read_text()
+a = """    def verdict(self, p: float) -> str:
+        return MISSING if p >= self.high else CHECK if p >= self.low else PRESENT
+"""
+assert a in s
+s = s.replace(a, a + """
+    def gauge(self, p: float) -> float:
+        \"\"\"Where p sits on a 0 to 1 dial whose thirds are in place, not sure, missing.
+
+        The two cut-offs are far from one third and two thirds (a part is only called
+        missing when the model is very sure), so the dial is stretched to show them evenly.
+        \"\"\"
+        if p < self.low:
+            return p / self.low / 3
+        if p < self.high:
+            return (1 + (p - self.low) / (self.high - self.low)) / 3
+        return (2 + (p - self.high) / (1 - self.high)) / 3
+""")
+p.write_text(s)
+
+p = Path("boardcheck/server.py"); s = p.read_text()
+a = "parts=[dict(id=p.id, name=p.name, verdict=p.verdict, score=round(p.score, 4), reason=p.reason,"
+assert a in s
+s = s.replace(a, "parts=[dict(id=p.id, name=p.name, verdict=p.verdict, score=round(p.score, 4),\n                        gauge=round(model.gauge(p.score), 3), reason=p.reason,")
+p.write_text(s)
+EOF
+grep -n "outside the photo" -B3 -A3 boardcheck/pipeline.py | head -12; node --check boardcheck/static/app.js 2>&1 | head -5 || true; which node
+```
+
+<details><summary>result</summary>
+
+```
+75-        quad = cv2.perspectiveTransform(corners, a.H)[0] / test_scale
+76-        x0, y0, x1, y1 = ev.clip_box(box, a.inside.shape)
+77-        if a.inside[y0:y1, x0:x1].mean() < MIN_INSIDE:
+78:            verdict, prob, why = CHECK, .5, "This part is outside the photo."
+79-        else:
+80-            prob = model.probability(f)
+81-            verdict = model.verdict(prob)
+/usr/local/bin/node
+```
+
+</details>
+
+**AI used Bash** Copy the updated app into the scratch preview
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && rsync -a --delete --exclude __pycache__ boardcheck/ $SP/bc/boardcheck/ && echo synced
+```
+
+**AI used mcp__Claude_Browser__preview_stop** 
+
+```
+{
+ "serverId": "6c8f485b-5a75-4bcb-a70d-bd004cb4e435"
+}
+```
+
+<details><summary>result</summary>
+
+```
+synced
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+Server 6c8f485b-5a75-4bcb-a70d-bd004cb4e435 stopped
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__preview_start** 
+
+```
+{
+ "name": "boardcheck-scratch"
+}
+```
+
+<details><summary>result</summary>
+
+```
+{
+  "serverId": "dc3c6041-0030-4022-9b0d-8dac9ac16f7b",
+  "port": 8377,
+  "name": "boardcheck-scratch",
+  "reused": false,
+  "previewId": "preview-local_32173126-58f3-4b8f-9b87-79cb94f9edf7",
+  "tabId": "seed"
+}
+Server started on port 8377. Opened tab "seed" at http://localhost:8377. Use tabId "seed" with read_page / computer / navigate; serverId is for preview_stop and preview_logs only.
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "resize_window",
+   "input": {
+    "width": 1440,
+    "height": 900
+   }
+  },
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "localStorage.setItem('boardcheck-theme','light'); location.reload(); await new Promise(r=>setTimeout(r,1500)); document.documentElement.dataset.theme"
+   }
+  },
+  {
+   "name": "read_console_messages",
+   "input": {
+    "onlyErrors": true
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[resize_window] Viewport set to 1440x900 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. If the user wants to keep a phone or tablet size after your turn, they can pick Mobile or Tablet in the pane's Viewport menu; a custom size you simply set again next turn.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://localhost:8377/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] The page navigated while this script was running, so the script was cut off and any return value was lost. If the script itself navigated (clicked a link, submitted a form, changed location), do not re-run it — continue from the page the tab is on now. If it did not, something else navigated the page (a reload, a redirect, or the user); check the page and redo whatever is still missing.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+- Note: since an earlier tool call on this tab, the user clicked or pressed keys in a page the tab has since left. The tab may not be as you left it.
+[read_console_messages] [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796044617927-m99alv.jpg]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  },
+  {
+   "name": "read_network_requests",
+   "input": {
+    "limit": 15
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796044621703-pbou5z.jpg]
+[read_network_requests] [71121.184] GET http://localhost:8377/api/practice → 200 OK
+[71121.185] GET http://localhost:8377/api/boards → 200 OK
+[71121.186] GET http://localhost:8377/api/boards/5f728fa4fd5d/reference.jpg → 200 OK
+[BA7C1C95E5203E7DAA519599ADDF5EE4] GET http://localhost:8377/ → 200 OK
+[71121.188] GET http://localhost:8377/app.css → 200 OK
+[71121.189] GET http://localhost:8377/app.js → 200 OK
+[71121.192] GET http://localhost:8377/api/practice → 200 OK
+[71121.193] GET http://localhost:8377/api/boards → 200 OK
+[71121.194] GET http://localhost:8377/api/boards/5f728fa4fd5d/reference.jpg → 200 OK
+[9269EB511F2A9E08D78A28FA77328D11] GET http://localhost:8377/ → 200 OK
+[71121.196] GET http://localhost:8377/app.css → 200 OK
+[71121.197] GET http://localhost:8377/app.js → 200 OK
+[71121.200] GET http://localhost:8377/api/practice → 200 OK
+[71121.201] GET http://localhost:8377/api/boards → 200 OK
+[71121.202] GET http://localhost:8377/api/boards/5f728fa4fd5d/reference.jpg → 200 OK
+
+(Showing the last 15 of 121 matching requests; raise 'limit' to see older ones.)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "[...document.querySelectorAll('button.chip')].find(b=>b.textContent==='blue').click(); await new Promise(r=>setTimeout(r,2500)); document.querySelectorAll('.list li').length"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  },
+  {
+   "name": "read_console_messages",
+   "input": {
+    "onlyErrors": true,
+    "limit": 5
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] 16
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796044632334-55kxyg.jpg]
+[read_console_messages] [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "[...document.querySelectorAll('button')].find(b=>b.textContent==='Check photos' && b.classList.contains('main')).click(); await new Promise(r=>setTimeout(r,800)); [...document.querySelectorAll('button')].find(b=>/practice photos/.test(b.textContent)).click(); await new Promise(r=>setTimeout(r,9000)); [...document.querySelectorAll('.tile b')].map(b=>b.textContent).join(' | ')"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  },
+  {
+   "name": "read_network_requests",
+   "input": {
+    "limit": 12,
+    "urlPattern": "checks"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] "OK | MISSING | MISSING | OK | MISSING | CAN'T CHECK"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796044646542-spbc9r.jpg]
+[read_network_requests] [71121.229] POST http://localhost:8377/api/boards/ec955780e8a1/checks → 200 OK
+[71121.230] GET http://localhost:8377/api/boards/ec955780e8a1/checks/f180b92cf7ea/photo.jpg → 200 OK
+[71121.238] POST http://localhost:8377/api/boards/ec955780e8a1/checks → 200 OK
+[71121.239] GET http://localhost:8377/api/boards/ec955780e8a1/checks/c5ac3b625fd4/photo.jpg → 200 OK
+[71121.246] POST http://localhost:8377/api/boards/ec955780e8a1/checks → 200 OK
+[71121.247] GET http://localhost:8377/api/boards/ec955780e8a1/checks/831d577e5525/photo.jpg → 200 OK
+[71121.254] POST http://localhost:8377/api/boards/ec955780e8a1/checks → 200 OK
+[71121.255] GET http://localhost:8377/api/boards/ec955780e8a1/checks/0c4fece41fa7/photo.jpg → 200 OK
+[71121.262] POST http://localhost:8377/api/boards/ec955780e8a1/checks → 200 OK
+[71121.263] GET http://localhost:8377/api/boards/ec955780e8a1/checks/f2e8b7c3a686/photo.jpg → 200 OK
+[71121.277] GET http://localhost:8377/api/boards/ec955780e8a1/checks/5fb12e7376e0/photo.jpg → 200 OK
+[71121.279] GET http://localhost:8377/api/boards/ec955780e8a1/checks/c5ac3b625fd4/aligned.jpg → 200 OK
+
+(Showing the last 12 of 40 matching requests; raise 'limit' to see older ones.)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__javascript_tool** 
+
+```
+{
+ "action": "javascript_exec",
+ "text": "const es = performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).map(e => e.responseStatus + ' ' + e.name); es.join('\\n') || 'none in this page load'"
+}
+```
+
+<details><summary>result</summary>
+
+```
+"none in this page load"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used Bash** Add reload-safe addresses and tidy the footer buttons
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+def sub(a, b, count=1):
+    global s
+    assert s.count(a) == count, (s.count(a), a[:60])
+    s = s.replace(a, b)
+sub("""  ({ 1: viewStart, 2: viewName, 3: viewCheck })[step]();
+  $("view").firstElementChild?.classList.add("enter");
+}""", """  ({ 1: viewStart, 2: viewName, 3: viewCheck })[step]();
+  $("view").firstElementChild?.classList.add("enter");
+  mark();
+}
+// The address keeps the board, the step and the open photo, so a reload comes back to the same place.
+function mark() {
+  const photo = S.step === 3 && S.open && !S.open.startsWith("busy") ? "/" + S.open : "";
+  const want = S.board ? `#/${S.board.id}/${S.step}${photo}` : "#/";
+  if (location.hash !== want) history.replaceState(null, "", want);
+}
+async function resume() {
+  const m = location.hash.match(/^#\\/([\\w-]+)\\/([23])(?:\\/([\\w-]+))?$/);
+  if (m) {
+    try {
+      const board = await api(`/boards/${m[1]}`);
+      return await openBoard(board, m[2] === "3" && board.parts.length ? 3 : 2, m[3]);
+    } catch { /* that board is gone: start again */ }
+  }
+  go(1);
+}""")
+sub("""async function openBoard(board, step) {
+  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = null; S.part = null;""",
+    """async function openBoard(board, step, open = null) {
+  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = open; S.part = null;""")
+sub("""  if (c) drawOne(box, c);
+  tray.querySelector""", """  if (c) drawOne(box, c);
+  mark();
+  tray.querySelector""")
+sub('h("button", { class: "btn small", onclick: exportCsv }, ico("save", 16), "Save results (CSV)")',
+    'h("button", { class: "btn small", onclick: exportCsv, title: "Save the results of every photo as a spreadsheet file (CSV)" }, ico("save", 16), "Save results")')
+sub('  } }, ico("bin", 16), "Remove photo");', '  } }, ico("bin", 16), "Remove");')
+assert s.rstrip().endswith("go(1);")
+s = s.rstrip()[:-len("go(1);")] + "resume();\n"
+p.write_text(s)
+EOF
+grep -n "removeBtn(c)" boardcheck/static/app.js | head; node --check boardcheck/static/app.js && echo syntax-ok
+```
+
+<details><summary>result</summary>
+
+```
+705:    if (c.status === "unreadable") split.append(h("aside", { class: "side" }, h("header", {}, h("h2", {}, "This photo was not judged"), h("p", {}, c.note)), h("footer", {}, removeBtn(c))));
+731:    h("button", { class: "btn small", onclick: exportCsv, title: "Save the results of every photo as a spreadsheet file (CSV)" }, ico("save", 16), "Save results"), removeBtn(c)))));
+735:function removeBtn(c) {
+syntax-ok
+```
+
+</details>
+
+### AI (2026-11-30 13:18 UTC)
+
+Adding reload-safe addresses so a page refresh keeps your place, then checking dark mode and taking full-size screenshots.
+
+**AI used Bash** Restore the clearer button label and sync the preview
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+a = '  } }, ico("bin", 16), "Remove");'
+assert s.count(a) == 1; s = s.replace(a, '  } }, ico("bin", 16), "Remove photo");'); p.write_text(s)
+p = Path("boardcheck/static/app.css"); s = p.read_text()
+a = ".side footer small { color: var(--muted); min-height: 1.4em; }"
+assert s.count(a) == 1; s = s.replace(a, a + "\n.side footer .row { flex-wrap: nowrap; }"); p.write_text(s)
+EOF
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; rsync -a --delete --exclude __pycache__ boardcheck/ $SP/bc/boardcheck/ && echo synced
+```
+
+<details><summary>result</summary>
+
+```
+synced
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "const b = await (await fetch('/api/boards')).json(); const blue = b.find(x=>/blue/.test(x.name)); const cs = await (await fetch(`/api/boards/${blue.id}/checks`)).json(); JSON.stringify({id: blue.id, checks: cs.map(c=>[c.id,c.status])})"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] "{\"id\":\"ec955780e8a1\",\"checks\":[[\"f180b92cf7ea\",\"ok\"],[\"c5ac3b625fd4\",\"missing\"],[\"831d577e5525\",\"missing\"],[\"0c4fece41fa7\",\"ok\"],[\"f2e8b7c3a686\",\"missing\"],[\"5fb12e7376e0\",\"unreadable\"]]}"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used Bash** Take full-size screenshots of two result screens
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; mkdir -p $SP/shots; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; shot() { "$CH" --headless=new --disable-gpu --hide-scrollbars --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=6000 --screenshot=$SP/shots/$1.png "http://127.0.0.1:8377/$2" >/dev/null 2>&1; ls -la $SP/shots/$1.png | awk '{print $5, $9}'; }; shot missing3 "#/ec955780e8a1/3/831d577e5525"; shot ok "#/ec955780e8a1/3/f180b92cf7ea"
+```
+
+<details><summary>result</summary>
+
+```
+695453 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/missing3.png
+694336 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/ok.png
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/missing3.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/missing3.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Take light-theme screenshots of three screens
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; shot() { "$CH" --headless=new --disable-gpu --hide-scrollbars --blink-settings=preferredColorScheme=1 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=6000 --screenshot=$SP/shots/$1.png "http://127.0.0.1:8377/$2" >/dev/null 2>&1; ls -la $SP/shots/$1.png | awk '{print $5}'; }; shot light-missing3 "#/ec955780e8a1/3/831d577e5525"; shot light-name "#/ec955780e8a1/2"; shot light-start "#/"
+```
+
+<details><summary>result</summary>
+
+```
+696108
+611237
+224630
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/light-missing3.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/light-missing3.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/light-name.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/light-name.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Hide the shortcut legend after first use; find where model tests live
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+a = """  st.el.append(ui.hint, h("div", { class: "keys glass" }, key("Click", "a part"), key("Drag", "a box"), key("Del", "removes"), key("Shift + drag", "moves the photo")));"""
+assert s.count(a) == 1
+s = s.replace(a, """  const keys = h("div", { class: "keys glass" }, key("Click", "a part"), key("Drag", "a box"), key("Del", "removes"), key("Shift + drag", "moves the photo"));
+  st.el.append(ui.hint, keys);
+  st.el.addEventListener("pointerdown", () => { keys.hidden = true; }, { once: true });  // it has been read; give the photo its corner back""")
+p.write_text(s)
+EOF
+grep -n "class Decide\|def test_.*verdict\|Model.load\|class .*unittest" tests/test_engine.py | head -20
+```
+
+<details><summary>result</summary>
+
+```
+30:class Engine(unittest.TestCase):
+33:        cls.model = Model.load()
+173:class Click(unittest.TestCase):
+198:class Detector(unittest.TestCase):
+250:class FindAll(unittest.TestCase):
+294:        model = Model.load()
+300:class Pins(unittest.TestCase):
+305:        model = Model.load()
+331:class Practice(unittest.TestCase):
+335:        model, root = Model.load(), Path(__file__).parent.parent / "samples" / "boards"
+354:class Files(unittest.TestCase):
+```
+
+</details>
+
+**AI used Bash** Read the engine test class and server check tests
+
+```
+sed -n 28,60p tests/test_engine.py && grep -n "def test_check\|def test_a_check\|score\|\"verdict\"" tests/test_server.py | head -12
+```
+
+<details><summary>result</summary>
+
+```
+class Engine(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = Model.load()
+        cls.board = synth.make_board(42, mask="green", density=.9)
+        cls.good = synth.render(cls.board)
+        cls.ref = Reference(cls.good, parts_of(cls.board))
+        cls.gone = [cls.board.parts[0].name, cls.board.parts[-1].name]
+        cls.bad = synth.render(cls.board, cls.gone)
+
+    def verdict(self, photo, ref=None):
+        r = check_photo(ref or self.ref, photo, self.model)
+        return r, {p.name for p in r.parts if p.verdict == "missing"}
+
+    def assertOk(self, photo, ref=None):
+        r, missing = self.verdict(photo, ref)
+        self.assertEqual((r.status, missing), ("ok", set()), (r.method, r.quality))
+
+    def assertGone(self, photo, names=None, ref=None):
+        r, missing = self.verdict(photo, ref)
+        self.assertEqual(missing, set(names or self.gone), (r.method, r.quality))
+
+    def test_same_photo_is_ok(self):
+        self.assertOk(self.good)
+
+    def test_missing_parts_are_named(self):
+        self.assertGone(self.bad)
+
+    def test_marked_place_is_where_the_part_was(self):
+        photo, H = synth.capture(self.bad, synth.LEVELS["line"], 3)
+        r, _ = self.verdict(photo)
+86:        self.assertEqual([p["name"] for p in bad["parts"] if p["verdict"] == "missing"], [self.gone])
+97:        pid = next(p["id"] for p in c["parts"] if p["verdict"] == "missing")
+```
+
+</details>
+
+**AI used Bash** Add a test that the dial matches the three verdicts
+
+```
+sed -n 78,90p tests/test_server.py && .venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("tests/test_engine.py"); s = p.read_text()
+a = """    def test_same_photo_is_ok(self):
+        self.assertOk(self.good)
+"""
+assert s.count(a) == 1
+s = s.replace(a, a + """
+    def test_dial_thirds_match_the_three_answers(self):
+        m, last = self.model, -1.0
+        for p in (0, m.low / 2, m.low, (m.low + m.high) / 2, m.high, (1 + m.high) / 2, 1):
+            g = m.gauge(p)
+            self.assertEqual(m.verdict(p), ("present", "check", "missing")[min(2, int(g * 3 + 1e-9))], p)
+            self.assertGreater(g, last)
+            last = g
+        self.assertEqual((m.gauge(0), m.gauge(1)), (0, 1))
+""")
+p.write_text(s)
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+def test_whole_demo(self):
+        b = self.new_board()
+        self.assertEqual(b["name"], "good")
+        _, ok, _ = self.call("POST", f"/api/boards/{b['id']}/checks", files=[("1.jpg", self.good)])
+        _, bad, _ = self.call("POST", f"/api/boards/{b['id']}/checks", files=[("2.jpg", self.bad)])
+        self.assertEqual(ok["status"], "ok")
+        self.assertEqual(bad["status"], "missing")
+        self.assertEqual([p["name"] for p in bad["parts"] if p["verdict"] == "missing"], [self.gone])
+        # names survive: the board and its checks are read back from disk
+        self.assertEqual(len(self.call("GET", f"/api/boards/{b['id']}")[1]["parts"]), len(self.board.parts))
+        self.assertEqual(len(self.call("GET", f"/api/boards/{b['id']}/checks")[1]), 2)
+        for which in ("photo", "aligned"):
+```
+
+</details>
+
+**AI used Bash** Extend the server test and run all tests
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("tests/test_server.py"); s = p.read_text()
+a = """        self.assertEqual([p["name"] for p in bad["parts"] if p["verdict"] == "missing"], [self.gone])
+        # names survive"""
+assert s.count(a) == 1
+s = s.replace(a, """        self.assertEqual([p["name"] for p in bad["parts"] if p["verdict"] == "missing"], [self.gone])
+        for p in bad["parts"]:  # the dial shown beside each part agrees with its verdict
+            self.assertEqual(p["gauge"] >= 2 / 3, p["verdict"] == "missing", p)
+        # names survive""")
+p.write_text(s)
+EOF
+.venv/bin/python -m unittest discover -s tests 2>&1 | grep -E "^(Ran|OK|FAILED|ERROR|FAIL)"
+```
+
+<details><summary>result</summary>
+
+```
+Ran 62 tests in 46.126s
+OK
+```
+
+</details>
+
+### AI (2026-11-30 13:20 UTC)
+
+Tests pass (62). Committing the real-photo check and the UI work as separate commits now.
+
+**AI used Bash** Write the real-photo results file and count boards per split
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad && { cat <<'EOF'
+# The missing-part check on photos of real boards
+
+Generated by `python -m bench.real_check dev` and `python -m bench.real_check final`.
+
+Nobody publishes photos of one real board with and without a part, so each real
+photo (640 px, from the Roboflow 100 set the part finder was trained on, see the
+README's credits) is checked against itself photographed again by `bench/synth.capture`:
+once complete, and once with one to three of its named parts painted out with the
+board around them. Up to 12 labelled parts of 12 px and up are named per photo. The
+app's own path judges every photo with the shipped `model.json`, which was fitted on
+drawn boards only and never saw these.
+
+Read it for what it can show: false alarms on real board texture when the capture
+changes, and whether alignment holds on real boards. A painted-out part is smoother
+than a real empty footprint, which keeps its pads and solder, so the "called missing"
+columns are kinder than a real missing part would be.
+
+`easy`, `line` and `harsh` are the same capture changes as in RESULTS.md: `line` is a
+fixed camera with small drift, `harsh` adds tilt, shadow, glare, blur and heavy
+compression.
+
+## Boards looked at while designing (dev, 76 photos of 38 boards)
+
+EOF
+cat <<'EOF'
+| Capture | Complete photos: no part called missing | shown green OK | Parts in place called missing | sent to check by eye | Painted-out parts called missing | sent to check by eye | called in place | Photos refused |
+|---|---|---|---|---|---|---|---|---|
+| easy | 76 of 76 | 76 of 76 | 0 of 1607 | 0 | 161 of 161 | 0 | 0 | 0 of 152 |
+| line | 76 of 76 | 73 of 76 | 0 of 1607 | 8 | 161 of 161 | 0 | 0 | 0 of 152 |
+| harsh | 72 of 76 | 49 of 76 | 7 of 1607 | 69 | 159 of 161 | 2 | 0 | 0 of 152 |
+
+## Boards held back (final, run once: 38 photos of 19 boards; 2 boards had fewer than 3 parts big enough)
+
+EOF
+tail -n +3 $SP/realcheck/final.md; echo; echo "Nothing in the app was changed after the dev run, so the final run is the first and only look at those boards."; } > bench/RESULTS-real.md && cat bench/RESULTS-real.md | tail -12 && .venv/bin/python - <<'EOF'
+from bench import real_boards as R
+sp = R.split()
+for k, v in sp.items():
+    print(k, len(v), len({R.board_of(p) for p in v}))
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+| line | 76 of 76 | 73 of 76 | 0 of 1607 | 8 | 161 of 161 | 0 | 0 | 0 of 152 |
+| harsh | 72 of 76 | 49 of 76 | 7 of 1607 | 69 | 159 of 161 | 2 | 0 | 0 of 152 |
+
+## Boards held back (final, run once: 38 photos of 19 boards; 2 boards had fewer than 3 parts big enough)
+
+| Capture | Complete photos: no part called missing | shown green OK | Parts in place called missing | sent to check by eye | Painted-out parts called missing | sent to check by eye | called in place | Photos refused |
+|---|---|---|---|---|---|---|---|---|
+| easy | 38 of 38 | 38 of 38 | 0 of 811 | 0 | 79 of 79 | 0 | 0 | 0 of 76 |
+| line | 38 of 38 | 38 of 38 | 0 of 811 | 0 | 79 of 79 | 0 | 0 | 0 of 76 |
+| harsh | 38 of 38 | 24 of 38 | 2 of 811 | 43 | 75 of 79 | 4 | 0 | 0 of 76 |
+
+Nothing in the app was changed after the dev run, so the final run is the first and only look at those boards.
+train 554 134
+dev 76 38
+final 42 21
+```
+
+</details>
+
+**AI used Bash** Check which held-out photos were skipped
+
+```
+.venv/bin/python - <<'EOF'
+from bench import real_boards as R
+from bench.real_check import named_parts
+used, skipped = set(), []
+for n, p in enumerate(R.split()["final"]):
+    _, truth = R.photo(p)
+    k = len(named_parts(truth, seed=n))
+    (used.add(R.board_of(p)) if k >= 3 else skipped.append((R.board_of(p), k)))
+print(len(used), skipped)
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+19 [('pcb115rec1', 1), ('pcb115rec1', 1), ('pcb69rec1', 0), ('pcb69rec1', 0)]
+```
+
+</details>
+
+**AI used Bash** Commit the real-photo check, the dial and the new UI
+
+```
+git add bench/real_check.py bench/RESULTS-real.md && git commit -q -m "Missing-part check measured on photos of real boards" && git add boardcheck/decide.py boardcheck/server.py tests/test_engine.py tests/test_server.py && git commit -q -m "Each verdict carries a dial reading: in place, not sure, missing" && git add boardcheck/static && git commit -q -m "New look: light and dark themes, photo-to-photo navigation, reload keeps your place" && git log --oneline -4 && git status --short
+```
+
+<details><summary>result</summary>
+
+```
+f7a75ed New look: light and dark themes, photo-to-photo navigation, reload keeps your place
+54f11c3 Each verdict carries a dial reading: in place, not sure, missing
+d32247d Missing-part check measured on photos of real boards
+345bb7c Architecture diagram: part detector, its training, pin labels
+?? boardcheck-before-author-change.bundle
+```
+
+</details>
+
+**AI used Bash** Prepare a real-board reference and two test photos in the scratch copy
+
+```
+sed -n 268,285p boardcheck/server.py; SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; .venv/bin/python - <<EOF
+import cv2, numpy as np
+from bench import real_boards as R, synth
+from bench.real_check import named_parts, painted_out
+ps = [p for p in R.split()["dev"] if R.board_of(p) == "Zedboard"]
+img, truth = R.photo(ps[0])
+parts = named_parts(truth, seed=5)
+print(len(parts), [(round(p["w"]), round(p["h"])) for p in parts][:6])
+gone = parts[:2]
+big = lambda im: cv2.resize(im, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+cv2.imwrite("$SP/bc/samples/real-ref.jpg", big(img), [cv2.IMWRITE_JPEG_QUALITY, 92])
+ok, _ = synth.capture(big(img), synth.LEVELS["line"], 7)
+bad, _ = synth.capture(big(painted_out(img, gone)), synth.LEVELS["line"], 8)
+cv2.imwrite("$SP/bc/samples/real-complete.jpg", ok, [cv2.IMWRITE_JPEG_QUALITY, 90])
+cv2.imwrite("$SP/bc/samples/real-missing.jpg", bad, [cv2.IMWRITE_JPEG_QUALITY, 90])
+import json; json.dump([dict(x=p["x"]*3, y=p["y"]*3, w=p["w"]*3, h=p["h"]*3) for p in gone], open("$SP/realcheck/gone.json", "w"))
+print("gone boxes x3:", [(round(p["x"]*3), round(p["y"]*3), round(p["w"]*3), round(p["h"]*3)) for p in gone])
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+@app.get("/api/samples/{name}")
+    def sample(name: str):
+        if not re.fullmatch(r"[\w-]+\.(jpg|json)", name) or not (SAMPLES / name).exists():
+            raise NotFound(name)
+        return FileResponse(SAMPLES / name)
+
+    # -- pinouts: what each pin of a known connector means
+    @app.get("/api/pinouts")
+    def list_pinouts():
+        return pinouts.all_pinouts(data_dir)
+
+    @app.post("/api/pinouts")
+    def teach_pinout(spec: pinouts.PinoutIn):
+        return pinouts.teach(data_dir, spec)
+
+    @app.delete("/api/pinouts/{pid}")
+    def forget_pinout(pid: str):
+        if not pinouts.forget(data_dir, pid):
+12 [(40, 42), (18, 56), (39, 31), (40, 42), (28, 32), (20, 40)]
+gone boxes x3: [(759, 836, 120, 124), (987, 1676, 54, 166)]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/#/"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "window.dropFiles = async (sel, names) => { const dt = new DataTransfer(); for (const n of names) dt.items.add(new File([await (await fetch('/api/samples/' + n)).blob()], n, { type: 'image/jpeg' })); document.querySelector(sel).dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }; await new Promise(r=>setTimeout(r,800)); await dropFiles('.drop', ['real-ref.jpg']); await new Promise(r=>setTimeout(r,2500)); location.hash + ' | ' + document.querySelector('.side h2')?.textContent"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "const t0 = performance.now(); [...document.querySelectorAll('button')].find(b=>/Find all parts/.test(b.textContent)).click(); await new Promise(r=>setTimeout(r,3500)); document.querySelector('.count').textContent + ' parts | toast: ' + document.querySelector('#toast')?.textContent + ' | ' + [...document.querySelectorAll('.list input')].slice(0,8).map(i=>i.value).join(', ')"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[navigate] navigated to http://localhost:8377/#/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+
+actions[1] (javascript_tool:javascript_exec) failed: javascript_tool failed: TypeError: Cannot read properties of null (reading 'dispatchEvent')
+    at window.dropFiles (<anonymous>:1:228)
+    at async <anonymous>:1:366 (1 completed, 2 remaining)
+```
+
+</details>
+
+**AI used Bash** Follow hand-typed addresses too, and sync the preview
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+assert s.rstrip().endswith("resume();")
+s = s.rstrip()[:-len("resume();")] + 'addEventListener("hashchange", resume);  // an address typed or pasted by hand\nresume();\n'
+p.write_text(s)
+EOF
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; rsync -a --delete --exclude __pycache__ boardcheck/ $SP/bc/boardcheck/ && echo synced
+```
+
+<details><summary>result</summary>
+
+```
+synced
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "window.dropFiles = async (sel, names) => { const dt = new DataTransfer(); for (const n of names) dt.items.add(new File([await (await fetch('/api/samples/' + n)).blob()], n, { type: 'image/jpeg' })); document.querySelector(sel).dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }; await new Promise(r=>setTimeout(r,800)); await dropFiles('.drop', ['real-ref.jpg']); await new Promise(r=>setTimeout(r,2500)); location.hash + ' | ' + document.querySelector('.side h2')?.textContent"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "[...document.querySelectorAll('button')].find(b=>/Find all parts/.test(b.textContent)).click(); await new Promise(r=>setTimeout(r,3500)); document.querySelector('.count').textContent + ' parts | toast: ' + document.querySelector('#toast')?.textContent + ' | ' + [...document.querySelectorAll('.list input')].slice(0,8).map(i=>i.value).join(', ')"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[navigate] navigated to http://localhost:8377/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "#/1aa15d7b3153/2 | Parts on this board0"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "223 parts | toast: Found 223 parts and named 223 by what they look like (a guess: click a name to change it). Click any box that is not a part and press Delete.Undo | Capacitor 1, Connector 1, Crystal 1, Capacitor 2, Connector 2, Connector 3, Connector 4, Connector 5"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796044875590-zldgiv.jpg]
+```
+
+</details>
+
+**AI used Bash** Declutter part names and link hovering between photo and list
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+def sub(a, b):
+    global s
+    assert s.count(a) == 1, (s.count(a), a[:70])
+    s = s.replace(a, b)
+
+# 1. labels: drawn after every box, and only where they do not cover another label
+sub("""    const u = 1 / this.k, out = [];
+    const order = [...this.shapes].sort((a, b) => (a.selected ? 1 : 0) - (b.selected ? 1 : 0));""",
+    """    const u = 1 / this.k, out = [], labels = [], grips = [];
+    const order = [...this.shapes].sort((a, b) => (a.selected ? 1 : 0) - (b.selected ? 1 : 0));""")
+sub("""      if (q.name && (!quiet || q.selected)) {
+        const size = (q.kind === "missing" ? 15 : 13) * u, x = Math.min(...q.pts.map((p) => p[0])), top = Math.min(...q.pts.map((p) => p[1]));
+        const bot = Math.max(...q.pts.map((p) => p[1])), inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, y = inside ? bot + 3 * u : top - size * 1.5 - 3 * u;
+        const t = s("text", { x: x + size * .45, y: y + size * 1.08, "font-size": size, "font-family": "ui-monospace, SF Mono, Consolas, monospace", "font-weight": 700,
+          fill: q.kind === "missing" ? "#fff" : "#14202b", style: "pointer-events:none" });
+        t.textContent = q.name;
+        out.push(s("rect", { x, y, width: w, height: size * 1.5, rx: 3 * u, fill: q.selected && this.edit ? "#9cc9ff" : col, style: "pointer-events:none" }), t);
+      }
+      if (q.selected && this.edit) q.pts.forEach((p, i) => out.push(s("rect", {""",
+    """      if (q.name && (!quiet || q.selected)) labels.push(q);
+      if (q.selected && this.edit) q.pts.forEach((p, i) => grips.push(s("rect", {""")
+sub("""        style: `pointer-events:all;cursor:${i % 2 ? "nesw" : "nwse"}-resize` })));
+    }
+    this.svg.replaceChildren(...out);
+  }""",
+    """        style: `pointer-events:all;cursor:${i % 2 ? "nesw" : "nwse"}-resize` })));
+    }
+    // Names: the ones that matter first. A name that would cover another is left out
+    // until the user zooms in or points at its part, so a crowded board stays readable.
+    const span = (q, f) => f(...q.pts.map((p) => p[0])) , rise = (q, f) => f(...q.pts.map((p) => p[1]));
+    const weight = (q) => (q.selected ? 8 : 0) + (q.hot ? 4 : 0) + (q.kind === "missing" ? 2 : 0) + (q.kind === "check" ? 1 : 0);
+    const area = (q) => (span(q, Math.max) - span(q, Math.min)) * (rise(q, Math.max) - rise(q, Math.min));
+    const taken = [];
+    for (const q of labels.sort((a, b) => weight(b) - weight(a) || area(b) - area(a))) {
+      const size = (q.kind === "missing" ? 15 : 13) * u, x = span(q, Math.min), top = rise(q, Math.min);
+      const inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, hh = size * 1.5, y = inside ? rise(q, Math.max) + 3 * u : top - hh - 3 * u;
+      if (!weight(q) && taken.some((r) => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + hh)) continue;
+      taken.push([x, y, w, hh]);
+      const t = s("text", { x: x + size * .45, y: y + size * 1.08, "font-size": size, "font-family": "ui-monospace, SF Mono, Consolas, monospace", "font-weight": 700,
+        fill: q.kind === "missing" ? "#fff" : "#14202b", style: "pointer-events:none" });
+      t.textContent = q.name;
+      out.push(s("rect", { x, y, width: w, height: hh, rx: 3 * u, fill: q.selected && this.edit ? "#9cc9ff" : col(q), style: "pointer-events:none" }), t);
+    }
+    this.svg.replaceChildren(...out, ...grips);
+  }""")
+# the colour lookup becomes a function, 
+[... 2347 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+syntax-ok
+  draw() {
+    const u = 1 / this.k, out = [], labels = [], grips = [];
+    const colour = (q) => ({ part: "#ffd23f", present: "#ffffff", missing: "#ff3b30", check: "#ffb300", rubber: "#ffd23f" })[q.kind], col = colour;
+    const order = [...this.shapes].sort((a, b) => (a.selected ? 1 : 0) - (b.selected ? 1 : 0));
+    for (const q of order) {
+      const col = colour(q);  // shadows the function inside this loop
+      const pts = q.pts.map((p) => p.join(",")).join(" "), quiet = q.kind === "present" && !q.selected;
+      if (q.kind === "missing" && !this.edit) out.push(s("polygon", { class: "halo", points: pts, stroke: col, "stroke-opacity": 0, "stroke-width": 16 }));
+      if (!quiet) out.push(s("polygon", { points: pts, stroke: "#000", "stroke-opacity": .55, "stroke-width": q.kind === "missing" ? 7 : 5 }));
+      out.push(s("polygon", { class: q.hot ? "hot" : null, points: pts, stroke: q.selected && this.edit ? "#5fa8ff" : col, "stroke-opacity": quiet ? .5 : 1,
+        "stroke-width": q.kind === "missing" ? 4 : q.hot ? 4 : quiet ? 1.5 : 2.5, "stroke-dasharray": q.kind === "check" ? "7 5" : null,
+        "data-id": q.id, style: "pointer-events:all;cursor:" + (this.edit ? "move" : "pointer") }));
+      if (q.kind === "missing") {  // a cross as well as a colour
+        const [a, b, c, d] = q.pts;
+        for (const [m, n] of [[a, c], [b, d]]) out.push(s("line", { x1: m[0], y1: m[1], x2: n[0], y2: n[1], stroke: col, "stroke-width": 2, "stroke-opacity": .8, "vector-effect": "non-scaling-stroke", style: "pointer-events:none" }));
+      }
+      if (q.name && (!quiet || q.selected)) labels.push(q);
+      if (q.selected && this.edit) q.pts.forEach((p, i) => grips.push(s("rect", { x: p[0] - 6 * u, y: p[1] - 6 * u, width: 12 * u, height: 12 * u, rx: 2 * u,
+        fill: "#fff", stroke: "#2340a8", "stroke-width": 2, "vector-effect": "non-scaling-stroke", "data-id": q.id, "data-corner": i,
+        style: `pointer-events:all;cursor:${i % 2 ? "nesw" : "nwse"}-resize` })));
+    }
+    // Names: the ones that matter first. A name that would cover another is left out
+    // until the user zooms in or points at its part, so a crowded board stays readable.
+    const span = (q, f) => f(...q.pts.map((p) => p[0])) , rise = (q, f) => f(...q.pts.map((p) => p[1]));
+    const weight = (q) => (q.selected ? 8 : 0) + (q.hot ? 4 : 0) + (q.kind === "missing" ? 2 : 0) + (q.kind === "check" ? 1 : 0);
+    const area = (q) => (span(q, Math.max) - span(q, Math.min)) * (rise(q, Math.max) - rise(q, Math.min));
+    const taken = [];
+    for (const q of labels.sort((a, b) => weight(b) - weight(a) || area(b) - area(a))) {
+      const size = (q.kind === "missing" ? 15 : 13) * u, x = span(q, Math.min), top = rise(q, Math.min);
+      const inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, hh = size * 1.5, y = inside ? rise(q, Math.max) + 3 * u : top - hh - 3 * u;
+      if (!weight(q) && taken.some((r) => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + hh)) continue;
+      taken.push([x, y, w, hh]);
+      const t = s("text", { x: x + size * .45, y: y + size * 1.08, "font-size": size, "font-family": "ui-monospace, SF Mono, Consolas, monospace", "font-weight": 700,
+        fill: q.kind === "missing" ? "#fff" : "#14202b", style: "pointer-events:none" });
+      t.textContent = q.name;
+      out.push(s("rect", { x, y, width: w, height: hh, rx: 3 * u, fill: q.selected && this.edit ? "#9cc9ff" : col(q), style: "pointer-events:none" }), t);
+    }
+[... 64 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Tidy the label code and sync the preview
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+def sub(a, b):
+    global s
+    assert s.count(a) == 1, (s.count(a), a[:70])
+    s = s.replace(a, b)
+sub("""    const colour = (q) => ({ part: "#ffd23f", present: "#ffffff", missing: "#ff3b30", check: "#ffb300", rubber: "#ffd23f" })[q.kind], col = colour;""",
+    """    const colour = (q) => ({ part: "#ffd23f", present: "#ffffff", missing: "#ff3b30", check: "#ffb300", rubber: "#ffd23f" })[q.kind];""")
+sub("""      const col = colour(q);  // shadows the function inside this loop""", """      const col = colour(q);""")
+sub("""    const span = (q, f) => f(...q.pts.map((p) => p[0])) , rise = (q, f) => f(...q.pts.map((p) => p[1]));""",
+    """    const span = (q, f) => f(...q.pts.map((p) => p[0])), rise = (q, f) => f(...q.pts.map((p) => p[1]));""")
+sub("""    const taken = [];
+    for (const q of labels.sort""", """    const taken = [], names = [];
+    for (const q of labels.sort""")
+sub("""      out.push(s("rect", { x, y, width: w, height: hh, rx: 3 * u, fill: q.selected && this.edit ? "#9cc9ff" : col(q), style: "pointer-events:none" }), t);
+    }
+    this.svg.replaceChildren(...out, ...grips);""",
+    """      names.unshift(s("rect", { x, y, width: w, height: hh, rx: 3 * u, fill: q.selected && this.edit ? "#9cc9ff" : colour(q), style: "pointer-events:none" }), t);
+    }
+    this.svg.replaceChildren(...out, ...names, ...grips);  // the names that matter most are drawn last, on top""")
+p.write_text(s)
+EOF
+node --check boardcheck/static/app.js && echo syntax-ok; SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; rsync -a --delete --exclude __pycache__ boardcheck/ $SP/bc/boardcheck/ && echo synced
+```
+
+<details><summary>result</summary>
+
+```
+syntax-ok
+synced
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/#/1aa15d7b3153/2"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "location.reload(); 1"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  },
+  {
+   "name": "read_console_messages",
+   "input": {
+    "onlyErrors": true,
+    "limit": 5
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[navigate] navigated to http://localhost:8377/#/1aa15d7b3153/2
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] 1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796044938487-b8vb9h.jpg]
+[read_console_messages] [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__javascript_tool** 
+
+```
+{
+ "action": "javascript_exec",
+ "text": "const es = performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).map(e => e.responseStatus + ' ' + e.name); es.join('\\n') || 'none in this page load'"
+}
+```
+
+<details><summary>result</summary>
+
+```
+"none in this page load"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "window.dropFiles = async (sel, names) => { const dt = new DataTransfer(); for (const n of names) dt.items.add(new File([await (await fetch('/api/samples/' + n)).blob()], n, { type: 'image/jpeg' })); document.querySelector(sel).dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }; [...document.querySelectorAll('button')].find(b=>/^Check photos/.test(b.textContent) && b.classList.contains('main')).click(); await new Promise(r=>setTimeout(r,1200)); const t0 = performance.now(); await dropFiles('.drop', ['real-complete.jpg', 'real-missing.jpg']); for (let i = 0; i < 60 && (document.querySelectorAll('.tile').length < 2 || document.querySelector('.tile.busy')); i++) await new Promise(r=>setTimeout(r,500)); Math.round(performance.now() - t0) + ' ms | ' + [...document.querySelectorAll('.tile')].map(t=>t.textContent).join(' || ') + ' | ' + document.querySelector('.banner .say').textContent"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] "2033 ms | OKreal-complete.jpg || MISSINGChip 6, Resistor 59, Resistor 63 | MISSING: Chip 6, Resistor 59, Resistor 63real-missing.jpg"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/3/646a9fc7b7cc")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/1aa15d7b3153/3/646a9fc7b7cc")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796044951561-w6h4gl.jpg]
+```
+
+</details>
+
+**AI used Bash** Screenshot the start and naming screens in dark theme
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; shot() { "$CH" --headless=new --disable-gpu --hide-scrollbars $3 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=6000 --screenshot=$SP/shots/$1.png "http://127.0.0.1:8377/$2" >/dev/null 2>&1; }; shot dark-start "#/"; shot dark-name "#/ec955780e8a1/2"; cd $SP/shots && ~/Desktop/PCB/.venv/bin/python -c "
+import cv2, numpy as np
+a, b = cv2.imread('dark-start.png'), cv2.imread('dark-name.png')
+cv2.imwrite('dark-pair.jpg', np.hstack([cv2.resize(a, None, fx=.55, fy=.55, interpolation=cv2.INTER_AREA), cv2.resize(b, None, fx=.55, fy=.55, interpolation=cv2.INTER_AREA)]), [cv2.IMWRITE_JPEG_QUALITY, 88])"
+```
+
+<details><summary>result</summary>
+
+```
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/dark-pair.jpg
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/dark-pair.jpg"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Fix a dark-theme chip detail and read the AI collaboration doc
+
+```
+cd ~/Desktop/PCB && sed -i '' 's/.chip i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); }/.chip i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(128,128,128,.7); }/' boardcheck/static/app.css && grep -c "rgba(128,128,128,.7)" boardcheck/static/app.css && cat AI_COLLAB.md
+```
+
+<details><summary>result</summary>
+
+```
+1
+# How I worked with the AI
+
+I built this with Claude Code. The AI wrote the code, the tests, the benchmark and
+the documents. That includes this file, which I asked it to write from the chat
+record. I set the limits, chose between the options it gave me, and asked for the
+testing and CI. The full chat, from my first prompt, is in
+[chat/full-chat.md](chat/full-chat.md), and every decision and quote below can be
+found there.
+
+A note on the "Why" lines. In decisions 2 to 4 and 6 to 9 I picked one of the options
+the AI offered and did not type a reason, so the reason quoted is the text written on the
+option I picked, plus my own words where I added some. Decisions 10 to 14 were made by the
+AI while building, with its measured reasons. I left them in place.
+
+## How we reached a shared understanding
+
+1. **Before any code.** The AI read the brief and asked me four questions at once:
+   what it could download, how to choose the detector, what a close call should
+   look like, and how parts are pointed out. Each question came with options and
+   one recommendation. My answers are [excerpt #1](#chat-excerpt-1).
+2. **After the first build.** It reported what worked and what didn't, including a
+   conflict between two of my answers: I asked for a benchmark against a neural
+   model but did not allow the model to be downloaded. It also named its own weak
+   spots. See [excerpt #2](#chat-excerpt-2).
+3. **Required diagram.** It asked again for Archify, which the brief requires, and
+   I approved it.
+4. **Next day.** I moved the project to this GitHub account and asked for testing
+   with CI/CD. See [excerpt #3](#chat-excerpt-3).
+5. **Getting ready for the demo.** I asked for demo boards I would not have to name,
+   then for a saved list of real boards (Arduino, ESP32, 8085, PYNQ, Basys). The AI
+   explained why a list could not place parts on my own photos, and asked how to
+   solve the naming instead. See [excerpt #4](#chat-excerpt-4). When I then asked for
+   the meaning of each pin, it asked what that should do in the app, and I added that I
+   must be able to teach it new boards. See [excerpt #5](#chat-excerpt-5). Later I asked why
+   the app could not learn to recognise the parts itself, since I was doing the naming. The
+   AI explained what was already learned and what was not, and offered to train a
+   recogniser of part kinds. See [excerpt #6](#chat-excerpt-6). When I said it still
+   named parts "Part n", the AI tested on real labelled photos for the first time, found
+   that finding the parts was the bigger problem, and asked before each download. See
+   [excerpt #7](#chat-excerpt-7).
+6. **Every result** came back with what had not been checked. The biggest open
+   risk is the same throughout: the missing-part check is measured on boards drawn by
+   code, not real photographs. Finding and naming parts is now also measured on real
+   photos.
+
+## Part 1. Decisions I made
+
+## Decision 1: what may be downloaded
+AI suggested: four downloads: Python packages (~150 MB), the Archify diagram tool, DINOv2-small weights (~85 MB), and real board photos (the VisA set, a 1.8 GB file)
+I decided: Python packages only. Later, when the AI asked again because the brief requires the diagram, I approved Archify too. DINOv2 and the photos were never downloaded
+Why: the chat records the choice but no reason for it
+Evidence: chat excerpts #1 and #2. It shaped everything after: the practice boards are drawn by our own code ([bench/synth.py](bench/synth.py)), and D
+[... 21897 more characters cut]
+```
+
+</details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** Count distinct boards in the real set and check related headers
+
+```
+.venv/bin/python - <<'EOF'
+from bench import real_boards as R
+allp = [p for f in ("train", "valid", "test") for p in R._images(f)]
+print(len(allp), len({R.board_of(p) for p in allp}))
+sp = R.split(); print(sum(len(v) for v in sp.values()), len({R.board_of(p) for v in sp.values() for p in v}))
+EOF
+sed -n 1,12p bench/get_real_boards.py; sed -n 1,12p bench/train_detector.py; cat .gitignore; grep -n "436\|90.8\|fully right\|exactly right" bench/fit.py | head
+```
+
+<details><summary>result</summary>
+
+```
+672 193
+672 193
+"""Download the real, labelled board photos the part namer learns from.
+
+672 photos of 155 real boards (Arduino Mega, Raspberry Pi 3B, Arty, Spartan and
+more), every part boxed and labelled: Roboflow 100 "printed-circuit-board",
+CC BY 4.0, https://universe.roboflow.com/roboflow-100/printed-circuit-board
+(copy at huggingface.co/datasets/LibreYOLO/printed-circuit-board). About 60 MB.
+It goes to bench/real/, which git ignores; only what is learned from it is kept.
+
+    python -m bench.get_real_boards
+"""
+from __future__ import annotations
+
+"""Train the part detector (boardcheck/parts.onnx): find and name every part.
+
+  real photos   bench/real_boards.py: 554 photos of 134 real boards to learn from,
+                76 photos of 38 other boards to check against while designing (dev),
+                42 photos of 21 more boards run once at the end (final, bench/detect_eval.py)
+  drawn boards  bench/synth.py seeds 3000..3099, four photos each and once more held
+                small in a busy photo (a paper bag, a tiled floor, a hand, a cable), so
+                the drawn practice boards are found and clutter is not taken for parts
+
+The network is small (CenterNet-style): for every 4x4 patch of the board it
+scores each kind of part and predicts the size of a part centred there. Every
+batch is cut at a random place and scale from the photos, turned, flipped,
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# boards and photos the user adds at runtime
+data/
+# generated benchmark images (recreated by bench/make_dataset.py)
+bench/out/
+# the assignment brief belongs to the company, not to this repo
+Task-B-PCB-Missing-Component.pdf
+Message-for-candidates.txt
+# offline bundles (tools/bundle.py)
+dist/
+wheels/
+# real labelled board photos (bench/get_real_boards.py)
+bench/real/
+.venv-train/
+92:    lines = ["| Method | AUC | Missed | False alarms | Photos fully right | " + " | ".join(f"{l}" for l in levels) + " |",
+123:                      "The last four columns are photos fully right at each level.", "", *lines, *three, *q, *per]) + "\n"
+```
+
+</details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** Read the benchmark report code
+
+```
+sed -n 44,129p bench/fit.py
+```
+
+<details><summary>result</summary>
+
+```
+def load(split):
+    d = np.load(HERE / "out" / f"{split}.npz")
+    out = {k: d[k] for k in d.files}
+    for k in ("feat", "with_light", "no_align"):
+        out[k] = features(out[k])
+    return out
+
+
+def main(split="dev"):
+    tr, te = load("train"), load(split)
+    y, yt = tr["gone"].astype(bool), te["gone"].astype(bool)
+    mean, scale = tr["feat"].mean(0), tr["feat"].std(0) + 1e-6
+    w, b = logistic((tr["feat"] - mean) / scale, y)
+    prob = lambda f: 1 / (1 + np.exp(-np.clip((f - mean) / scale @ w + b, -40, 40)))
+
+    ptr = prob(tr["feat"])
+    cut = best_cut(ptr, y)
+    # "check by eye" is the band around the cut, capped at 2% of training parts
+    logit = lambda p: np.log(p / (1 - p))
+    sig = lambda z: 1 / (1 + np.exp(-z))
+    c = float(np.clip(logit(np.clip(cut, 1e-6, 1 - 1e-6)), -3, 3))
+    band = .2
+    while band < 3 and ((ptr > sig(c - band - .1)) & (ptr < sig(c + band + .1))).mean() < .02:
+        band += .1
+    low, high = float(sig(c - band)), float(sig(c + band))
+    (HERE.parent / "boardcheck" / "model.json").write_text(json.dumps(dict(
+        features=list(NAMES), weights=[round(float(v), 5) for v in w], bias=round(float(b), 5),
+        mean=[round(float(v), 5) for v in mean], scale=[round(float(v), 5) for v in scale],
+        low=round(low, 4), high=round(high, 4)), indent=1) + "\n")
+    print("weights", dict(zip(NAMES, np.round(w, 2))), "bias", round(b, 2), "band", round(low, 3), round(high, 3))
+
+    methods = {}
+    for i, name in enumerate(("Pixel difference, as taken", "Pixel difference, aligned", "SSIM, aligned",
+                              "Template match (NCC), aligned")):
+        methods[name] = (tr["base"][:, i], te["base"][:, i])
+    for key, name in (("no_align", "This app without alignment"), ("with_light", "This app plus light matching (dropped)")):
+        m, s = tr[key].mean(0), tr[key].std(0) + 1e-6
+        ww, bb = logistic((tr[key] - m) / s, y)
+        methods[name] = ((tr[key] - m) / s @ ww + bb, (te[key] - m) / s @ ww + bb)
+    drop = [i for i, n in enumerate(NAMES) if n != "bare"]
+    m, s = mean[drop], scale[drop]
+    ww, bb = logistic((tr["feat"][:, drop] - m) / s, y)
+    methods["This app without the bare-board vote"] = ((tr["feat"][:, drop] - m) / s @ ww + bb, (te["feat"][:, drop] - m) / s @ ww + bb)
+    methods["This app"] = (ptr, prob(te["feat"]))
+
+    levels = ["easy", "line", "redraw", "harsh"]
+    lines = ["| Method | AUC | Missed | False alarms | Photos fully right | " + " | ".join(f"{l}" for l in levels) + " |",
+             "|---|---|---|---|---|" + "---|" * len(levels)]
+    photos = te["photo"]
+    uniq, inv = np.unique(photos, return_inverse=True)
+    plevel = np.array([u.split("-")[1] for u in uniq])
+    for name, (a, t) in methods.items():
+        k = best_cut(a, y)
+        pred = t >= k
+        wrong = np.bincount(inv, weights=(pred != yt).astype(float)) > 0
+        cells = [f"{100 * (1 - wrong[plevel == l].mean()):.0f}%" for l in levels]
+        lines.append(f"| {name} | {auc(t, yt):.4f} | {(~pred & yt).sum()} of {yt.sum()} | {(pred & ~yt).sum()} of {(~yt).sum()} | "
+                     f"{100 * (1 - wrong.mean()):.1f}% | " + " | ".join(cells) + " |")
+
+    pt = prob(te["feat"])
+    v = np.where(pt >= high, 2, np.where(pt >= low, 1, 0))
+    three = ["", "Shipped three-way verdict, same unseen boards:", "",
+             "| | said present | said check by eye | said missing |", "|---|---|---|---|",
+             *(f"| really {n} | {(v[mask] == 0).sum()} | {(v[mask] == 1).sum()}
+[... 1347 more characters cut]
+```
+
+</details>
+
+### AI (2026-11-30 13:23 UTC)
+
+Docs review found the headline photo counts in the README weren't reproducible from the benchmark output. Adding them to the benchmark report so every number has a source.
+
+**AI used Bash** Add per-photo counts to the benchmark report and regenerate it
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("bench/fit.py"); s = p.read_text()
+a = """               for n, mask in (("present", ~yt), ("missing", yt)))]
+"""
+assert s.count(a) == 1
+s = s.replace(a, a + """    called_wrong = np.bincount(inv, weights=((v != np.where(yt, 2, 0)) & (v != 1)).astype(float)) > 0
+    asks = np.bincount(inv, weights=(v == 1).astype(float)) > 0
+    three += ["", f"By photo, with that verdict: {(~called_wrong & ~asks).sum()} answered exactly right, "
+              f"{(~called_wrong & asks).sum()} right but with a part sent to check by eye, "
+              f"{called_wrong.sum()} containing a wrong answer."]
+""")
+p.write_text(s)
+EOF
+.venv/bin/python -m bench.fit dev > /dev/null 2>&1; .venv/bin/python -m bench.fit test 2>&1 | grep -n "By photo"; git status --short; git diff --stat
+```
+
+<details><summary>result</summary>
+
+```
+24:By photo, with that verdict: 436 answered exactly right, 42 right but with a part sent to check by eye, 2 containing a wrong answer.
+ M bench/RESULTS-dev.md
+ M bench/RESULTS.md
+ M bench/fit.py
+ M boardcheck/static/app.css
+ M boardcheck/static/app.js
+?? boardcheck-before-author-change.bundle
+ bench/RESULTS-dev.md      |  2 ++
+ bench/RESULTS.md          |  2 ++
+ bench/fit.py              |  5 +++++
+ boardcheck/static/app.css |  4 ++--
+ boardcheck/static/app.js  | 49 ++++++++++++++++++++++++++++++++---------------
+ 5 files changed, 45 insertions(+), 17 deletions(-)
+```
+
+</details>
+
+**AI used Bash** Read the chat exporter
+
+```
+wc -l chat/export_chat.py && sed -n 1,130p chat/export_chat.py
+```
+
+<details><summary>result</summary>
+
+```
+128 chat/export_chat.py
+"""Turns the Claude Code transcript into chat/full-chat.md.
+
+  python3 chat/export_chat.py ~/.claude/projects/<project>/<session>.jsonl
+
+Every message I typed and everything the AI said or did is kept, in order.
+Removed, and marked where it happens: e-mail addresses, GitHub account names in
+login checks, the AI's searches of this file for private data (each one lists
+the private words it looks for), the AI's private notes about me from unrelated projects, the
+app's preview settings (they list my unrelated projects), and the home folder
+name. Reports from AI helpers the AI started (to look things up) are kept and
+marked as theirs. When a chat grows too long the app writes its own summary of
+it; that is marked as the app's, because I did not type it. Long tool output is
+cut at LIMIT characters and says so. The AI's hidden reasoning and the app's
+system messages are not part of the conversation and are not included.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+LIMIT = 3500
+MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+OUT = Path(__file__).with_name("full-chat.md")
+hidden = set()  # tool calls whose content is private
+
+
+def clean(text):
+    text = re.sub(r"]*>", "", text, flags=re.S)
+    text = MAIL.sub(lambda m: m[0] if m[0].endswith((".py", ".jpg", "example")) or m[0].startswith("python@") else "[e-mail removed]", text)
+    text = re.sub(r"(grep -[a-zA-Z]*Ei )(\"[^\"]*\"|'[^']*')", r"\1[private word list removed]", text)
+    text = re.sub(r"(github\.com account )[A-Za-z0-9-]+", r"\1[account name removed]", text)
+    text = re.sub(r"(Available servers: [names of unrelated projects removed]. Pass one)", r"\1[names of unrelated projects removed]\2", text)
+    text = re.sub(r"(name: )\([^)]*\)", r"\1([names of private notes removed])", text)
+    text = text.replace(str(Path.home()), "~")
+    return re.sub(rf"(?<![A-Za-z]){re.escape(Path.home().name)}(?![A-Za-z])", "[me]", text).strip()
+
+
+def fence(text, lang=""):
+    tick = "`" * max(3, max((len(m) for m in re.findall(r"`+", text)), default=0) + 1)
+    return f"{tick}{lang}\n{text}\n{tick}"
+
+
+def cut(text):
+    return text if len(text) <= LIMIT else text[:LIMIT] + f"\n[... {len(text) - LIMIT} more characters cut]"
+
+
+def private(block):
+    """Why this tool call is left out, or None."""
+    inp = json.dumps(block.get("input", {}))
+    if "/memory" in inp and ".claude/projects" in inp:
+        return "private notes from other projects"
+    if "full-chat.md" in inp and ("grep" in inp or "findall" in inp):
+        return "a search of this file for private data, which lists the words searched for"
+    if "Desktop/.claude/launch.json" in inp:
+        return "the app's preview settings, which list unrelated projects"
+    return None
+
+
+HELPER = re.compile(r'<agent-message from="[^"]*">(.*?)</agent-message>', re.S)
+
+
+def helper_reports(d):
+    """Reports from AI helpers, which the app stores as queued or hidden messages."""
+    if d.get("type") == "attachment" and (d.get("attachment") or {}).get("type") == "queued_command":
+        raw = d["attachment"].get("prompt") or ""
+    elif d.get("type") == "user" and d.get("isMeta") and isinstance(d["message"]["content"], str):
+        raw = d["message"]["content"]
+    else:
+        return []
+    out = []
+    for report in HELPER.findall(raw):
+        body = report.split("The report follows:", 1)[-1]  # drop the app's standard frame
+        out.append("\n".join(x[2:] if x.startswith("  ") else x for x in body.strip("\
+[... 2898 more characters cut]
+```
+
+</details>
+
+**AI used Bash** [a search of the raw chat record, which repeats earlier messages, private ones included, removed]
+
+**AI used Bash** Make the chat exporter keep messages typed mid-turn
+
+```
+cd ~/Desktop/PCB && .venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("chat/export_chat.py"); s = p.read_text()
+a = """def main(path):
+    out, me, ai, seen = [], 0, 0, set()
+    for line in Path(path).read_text().splitlines():
+        d = json.loads(line)
+"""
+assert s.count(a) == 1
+s = s.replace(a, """def typed_while_working(d):
+    \"\"\"A message I typed while the AI was still working. The app stores it as a queued
+    command, not as an ordinary message, so it has to be picked up separately.\"\"\"
+    a = d.get("attachment") or {}
+    if d.get("type") == "attachment" and a.get("type") == "queued_command" and (a.get("origin") or {}).get("kind") == "human":
+        return a.get("prompt") if isinstance(a.get("prompt"), str) else None
+    return None
+
+
+def main(path):
+    out, me, ai, seen = [], 0, 0, set()
+    for line in Path(path).read_text().splitlines():
+        d = json.loads(line)
+        if typed_while_working(d):
+            me += 1
+            when = (d.get("timestamp") or "")[:16].replace("T", " ")
+            out.append(f"## Me ({when} UTC, typed while the AI was working)\\n\\n" + "\\n".join("> " + x for x in clean(typed_while_working(d)).splitlines()) + "\\n")
+""")
+p.write_text(s)
+EOF
+.venv/bin/python -c "import ast,sys; ast.parse(open('chat/export_chat.py').read()); print('ok')"
+```
+
+<details><summary>result</summary>
+
+```
+ok
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "location.hash = '#/'; location.reload(); 1"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "window.dropFiles = async (sel, names) => { const dt = new DataTransfer(); for (const n of names) dt.items.add(new File([await (await fetch('/api/samples/' + n)).blob()], n === 'reference.jpg' ? 'Controller board.jpg' : n, { type: 'image/jpeg' })); document.querySelector(sel).dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }; await dropFiles('.drop', ['reference.jpg']); await new Promise(r=>setTimeout(r,2500)); [...document.querySelectorAll('button')].find(b=>/Find all parts/.test(b.textContent)).click(); await new Promise(r=>setTimeout(r,4000)); location.hash + ' | ' + document.querySelector('.count').textContent + ' | ' + document.querySelector('#saved').textContent + ' | ' + [...document.querySelectorAll('.list input')].map(i=>i.value).join(', ')"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[navigate] navigated to http://localhost:8377/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] 1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "#/26d16d53a31f/2 | 30 | Saved on this computer | Capacitor 1, Resistor 1, Resistor 2, Inductor 1, Capacitor 2, LED 1, Capacitor 3, Connector 1, Resistor 3, Resistor 4, Capacitor 4, Inductor 2, Connector 2, Inductor 3, Connector 3, Resistor 5, Crystal 1, Resistor 6, Capacitor 5, Transistor 1, Capacitor 6, Resistor 7, Button 1, Connector 4, Capacitor 7, Resistor 8, Capacitor 8, Crystal 2, Capacitor 9, Resistor 9"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "[...document.querySelectorAll('button')].find(b=>/^Check photos/.test(b.textContent) && b.classList.contains('main')).click(); await new Promise(r=>setTimeout(r,1200)); await dropFiles('.drop', ['photo-1-complete.jpg', 'photo-2-missing.jpg', 'photo-3-harsh-light.jpg']); for (let i = 0; i < 60 && (document.querySelectorAll('.tile').length < 3 || document.querySelector('.tile.busy')); i++) await new Promise(r=>setTimeout(r,500)); const cs = await (await fetch('/api/boards/26d16d53a31f/checks')).json(); JSON.stringify(cs.map(c=>[c.id,c.status,c.parts.filter(p=>p.verdict!=='present').map(p=>p.name+':'+p.verdict)]))"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] "[[\"a514788c6ef1\",\"ok\",[]],[\"111ae05a6122\",\"missing\",[\"LED 1:missing\",\"Connector 1:missing\",\"Resistor 6:missing\"]],[\"3e81b5c584cc\",\"missing\",[\"Capacitor 9:missing\"]]]"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/111ae05a6122")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/111ae05a6122")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796045094602-yzb9lh.jpg]
+```
+
+</details>
+
+**AI used Bash** Capture README screenshots from the new UI
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; shot() { "$CH" --headless=new --disable-gpu --hide-scrollbars $3 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=7000 --screenshot=$SP/shots/$1.png "http://127.0.0.1:8377/$2" >/dev/null 2>&1; }; L=--blink-settings=preferredColorScheme=1; shot r-missing "#/26d16d53a31f/3/111ae05a6122" $L; shot r-ok "#/26d16d53a31f/3/a514788c6ef1" $L; shot r-naming "#/26d16d53a31f/2" $L; shot r-dark "#/26d16d53a31f/3/3e81b5c584cc"; ls -la $SP/shots/r-*.png | awk '{print $5, $9}'
+```
+
+<details><summary>result</summary>
+
+```
+819333 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-dark.png
+680798 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-missing.png
+649898 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-naming.png
+701648 /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-ok.png
+```
+
+</details>
+
+### AI (2026-11-30 13:25 UTC)
+
+Capturing fresh screenshots of the new UI for the README; next I'll rewrite the four docs to match the brief.
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-ok.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-ok.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Save the new screenshots into docs
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && .venv/bin/python - <<EOF
+import cv2
+for a, b in (("r-missing", "missing"), ("r-ok", "ok"), ("r-naming", "naming"), ("r-dark", "dark")):
+    im = cv2.imread("$SP/shots/%s.png" % a)
+    cv2.imwrite("docs/%s.jpg" % b, im, [cv2.IMWRITE_JPEG_QUALITY, 86])
+    print(b, im.shape)
+EOF
+ls -la docs/*.jpg | awk '{print $5, $9}'
+```
+
+<details><summary>result</summary>
+
+```
+missing (900, 1440, 3)
+ok (900, 1440, 3)
+naming (900, 1440, 3)
+dark (900, 1440, 3)
+183764 docs/dark.jpg
+181492 docs/missing.jpg
+184353 docs/naming.jpg
+158142 docs/ok.jpg
+```
+
+</details>
+
+**AI used Write** ~/Desktop/PCB/README.md
+
+````
+# BoardCheck: which part is missing?
+
+Task B. Upload one photo of a good circuit board, name its parts once, then drop
+in photos of the same board. Each photo comes back as **OK** in green, or with the
+missing parts named and marked. Runs entirely on your own laptop.
+
+![A checked photo: three missing parts named in the banner and crossed out on the board](docs/missing.jpg)
+
+| Naming parts: found and named by the app | A complete board | Dark theme |
+|---|---|---|
+| ![Naming parts on the good board](docs/naming.jpg) | ![OK in green](docs/ok.jpg) | ![The same screen in the dark theme](docs/dark.jpg) |
+
+The other three documents: [ARCHITECTURE.md](ARCHITECTURE.md) (how it works, the
+diagram, the trade-offs), [RESEARCH.md](RESEARCH.md) (what was compared and why this
+was chosen), [AI_COLLAB.md](AI_COLLAB.md) (how the AI was used). The full AI chat is
+in [chat/full-chat.md](chat/full-chat.md).
+
+## Install and run
+
+You need Python 3.12 or newer. The first run needs internet once, to install
+packages. After that it works with the network off.
+
+```bash
+git clone https://github.com/dhruvsharma1910/boardcheck.git
+cd boardcheck
+./run.sh
+```
+
+On Windows, double-click `run.bat` instead of the last line (or type `.\run.bat`).
+
+The page opens at <http://127.0.0.1:8321>. Keep the terminal window open while you
+use it. If macOS asks whether Terminal may read the folder, allow it.
+
+By hand, if you prefer (Mac or Linux):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m boardcheck
+```
+
+No internet at all on that computer? Build a zip that carries its packages, on a
+computer of the same kind that does have internet, and copy it across. `run.sh` or
+`run.bat` inside it then installs with the network off (Python 3.12 or 3.13):
+
+```bash
+python3 tools/bundle.py
+```
+
+## Use it
+
+1. **Good board.** Drop in a photo with every part fitted. No photo to hand? Click
+   *Try the sample board*, or one of the five *practice boards* whose parts are
+   already named.
+2. **Name parts.** Three ways, and you can mix them:
+   - **Find all parts.** A small network trained on photos of real boards boxes every
+     part it can see and names each by its kind (Resistor 1, Capacitor 2, Chip 3,
+     Connector 4, LED 5 and so on). The names are guesses: rename any you like, and
+     remove any box that isn't a part.
+   - **Click a part.** You get the network's box and name for it, or, where it found
+     nothing, a box drawn from the edges around your click.
+   - **Drag a box** yourself. It gets the name of the part it covers.
+
+   Boxes move and resize, names save as you type, and Ctrl+Z undoes. On a crowded board
+   a name is drawn only where it has room; point at any box to see its name.
+3. **Check photos.** Drop in one photo or many.
+
+| Result | Meaning |
+|---|---|
+| **OK** (green) | Every named part is in place. |
+| **MISSING** (red) | The named parts are gone. Each is crossed out on the photo. |
+| **CHECK BY EYE** (amber) | The app is not certain. It shows both crops and you decide. |
+| **CAN'T CHECK** (grey) | The photo does not line up with the good board. |
+
+Click a part in the list to zoom to it and see it beside the good board, with a dial
+showing how sure the app is. The left and right arrow keys move between photos. A
+reload comes back to the same board and photo. *Save results* writes a CSV of every
+photo. The moon button in the top bar switches between light and dark.
+
+Each practice board comes with six photos (*Use the 6 p
+[... 7055 more characters cut]
+````
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/README.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+### AI (2026-11-30 13:26 UTC)
+
+README is rewritten with the new screenshots and real-board numbers. Now fixing RESEARCH.md, which still described the app as having no trained model.
+
+**AI used Bash** Update the research doc for the detector and the real-board check
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("RESEARCH.md"); s = p.read_text()
+def sub(a, b):
+    global s
+    assert s.count(a) == 1, (s.count(a), a[:70])
+    s = s.replace(a, b)
+
+sub("""One photo of a good board, boxes named by the user, then photos of the same
+board from a fixed camera. The board at the demo is unseen, so whatever is
+chosen has to work with **one example and no training**.""",
+"""One photo of a good board, boxes named by the user, then photos of the same
+board from a fixed camera. The board at the demo is unseen, so whatever decides
+"missing" has to work from **one example of that board, with no training on it**.
+
+That splits the job in two, and they were researched separately:
+
+1. **The check** (is each named part still there?). It cannot be trained on the
+   demo board, so it compares each photo with the one good photo. Most of this
+   document is about that.
+2. **Help with naming** (where are the parts, and what kind is each?). This can
+   be learned from other boards, because a resistor looks like a resistor on any
+   board. See [Finding and naming parts](#finding-and-naming-parts).""")
+
+sub("""672 photos of 155 real boards (Arduino Mega, Raspberry Pi 3B, Arty, Zedboard and many unnamed ones)""",
+    """672 photos of 193 real boards, counted by name (Arduino Mega, Raspberry Pi 3B, Arty, Zedboard and many unnamed ones)""")
+sub("""downloaded with my approval on 30 November). It has no photos of boards with parts missing, so it cannot measure the check itself. |""",
+    """downloaded with my approval on 29 November). It has no photos of boards with parts missing, so for the check it is only used with parts painted out ([bench/real_check.py](bench/real_check.py)). |""")
+
+sub("""**The honest gap:** the missing-part check is measured on drawn boards only.
+Finding and naming parts is also measured on real photos of 21 boards it never
+learned from (see README). Nothing has been measured on real AI-edited images.""",
+"""**The honest gap:** no photo of a real board with a part really removed has been
+tested. The check is measured on drawn boards, and on real photos with parts
+painted out (below). Finding and naming parts is measured on real photos of 21
+boards it never learned from. Nothing has been measured on real AI-edited images.""")
+
+sub("""## What was picked and why
+
+Align, measure each named part, judge the difference against the photo's own
+noise, decide with a 7-weight model. It beats the simple methods where they
+break (light, redrawn texture), runs on a CPU, and can say why.""",
+"""### The same check on photos of real boards
+
+The method was fitted on drawn boards only, so the open question was whether real
+board texture sets it off. Each real photo was checked against itself photographed
+again by the same camera model, once complete and once with one to three named
+parts painted out ([bench/real_check.py](bench/real_check.py), results in
+[bench/RESULTS-real.md](bench/RESULTS-real.md)). On 38 photos of 19 boards held
+back and run once:
+
+| Capture change | Parts in place called missing | sent to check by eye | Painted-out parts called missing | sent to check by eye | called in place |
+|---|---|---|---|---|---|
+| easy | 0 of 811 | 0 | 79 of 79 | 0 | 0 |
+| line | 0 of 811 | 0 | 79 of 79 | 0 | 0 |
+| harsh | 2 of 811 | 43 | 75 of 79 | 4 | 0 |
+
+No photo was refused, so alignment held on all of them. Nothing in the app was
+changed after the development run (76 photos of 38 other boards: 7 false alarms in
+[... 3339 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+7:## The question
+22:## Existing tools and papers
+33:## Data sources
+48:## Options compared
+77:### Black parts on black boards
+97:### The same check on photos of real boards
+118:## Finding and naming parts
+152:## What was picked and why
+162:## What was tried and dropped, or rejected
+172:## Not tested: DINOv2
+179:## How the numbers were kept honest
+```
+
+</details>
+
+**AI used Bash** Correct three claims and tidy small factual slips
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("RESEARCH.md"); s = p.read_text()
+def sub(a, b):
+    global s
+    assert s.count(a) == 1, (s.count(a), a[:70])
+    s = s.replace(a, b)
+sub("""| The same boxes, named by a small classifier trained on drawn boards (removed) | 16% | none: it left real parts as "Part n" | 67% | 99% of the boxed parts |""",
+    """| The same boxes, named by a small classifier trained on drawn boards (removed) | 16% | not measured; on my own board photo it left the parts as "Part n" | 67% | 99% of the boxed parts |""")
+sub("""Not tried: a ready-made detector library such as Ultralytics YOLO. It would likely
+find more of the small parts. It was left out because the app would then need
+PyTorch or a much larger model at install time, and because writing the small
+network kept every step explainable in an interview.""",
+    """Not tried: a ready-made detector such as Ultralytics YOLO, so no claim is made about
+which would find more parts. The small network was written by hand so that training
+needs only PyTorch, the app needs only OpenCV, and every step can be explained.""")
+sub("""it misses 29% of the larger real parts, which would be 29% false alarms if it were the checker.""",
+    """it misses 29% of the larger parts on real boards, and as the checker each miss would be a false alarm.""")
+p.write_text(s)
+
+p = Path("ARCHITECTURE.md"); s = p.read_text()
+sub("""Runs in well under a second on a CPU, no weights to ship, and every verdict can be explained.""",
+    """Runs in about a second or less on a CPU, the whole model is seven numbers in `model.json`, and every verdict can be explained.""")
+p.write_text(s)
+
+p = Path("bench/get_real_boards.py"); s = p.read_text()
+sub("672 photos of 155 real boards", "672 photos of 193 real boards"); p.write_text(s)
+
+p = Path(".gitignore"); s = p.read_text()
+sub("# generated benchmark images (recreated by bench/make_dataset.py)", "# generated benchmark images (recreated by bench/dataset.py)")
+s = s.rstrip("\n") + "\n# a local backup of the history, never to be published\n*.bundle\n"
+p.write_text(s)
+EOF
+git status --short
+```
+
+<details><summary>result</summary>
+
+```
+M .gitignore
+ M ARCHITECTURE.md
+ M README.md
+ M RESEARCH.md
+ M bench/RESULTS-dev.md
+ M bench/RESULTS.md
+ M bench/fit.py
+ M bench/get_real_boards.py
+ M boardcheck/static/app.css
+ M boardcheck/static/app.js
+ M chat/export_chat.py
+ M docs/missing.jpg
+ M docs/naming.jpg
+ M docs/ok.jpg
+?? docs/dark.jpg
+```
+
+</details>
+
+**AI used Bash** Commit the UI fix, benchmark report, exporter fix and docs separately
+
+```
+node --check boardcheck/static/app.js && git add boardcheck/static && git commit -q -m "Crowded boards stay readable: names drawn only where there is room, point at a box to see its name" && git add bench/fit.py bench/RESULTS.md bench/RESULTS-dev.md && git commit -q -m "Benchmark report counts photos by outcome, so the README figures come from it" && git add chat/export_chat.py && git commit -q -m "Chat export keeps a message typed while the AI was working" && git add .gitignore bench/get_real_boards.py && git commit -q -m "Board count corrected to 193; ignore local history backups" && git add README.md docs/missing.jpg docs/naming.jpg docs/ok.jpg docs/dark.jpg && git commit -q -m "README: new screenshots, real-board check results, clearer sections" && git add RESEARCH.md ARCHITECTURE.md && git commit -q -m "Research: the part finder's options and the check on real boards" && git log --oneline | head -7 && git status --short
+```
+
+<details><summary>result</summary>
+
+```
+0e92fb2 Research: the part finder's options and the check on real boards
+3364cd8 README: new screenshots, real-board check results, clearer sections
+e86bd09 Board count corrected to 193; ignore local history backups
+0ee0b18 Chat export keeps a message typed while the AI was working
+42623df Benchmark report counts photos by outcome, so the README figures come from it
+d80cbf5 Crowded boards stay readable: names drawn only where there is room, point at a box to see its name
+f7a75ed New look: light and dark themes, photo-to-photo navigation, reload keeps your place
+```
+
+</details>
+
+**AI used Bash** Check the pin test, the bundle workflow trigger and its last runs
+
+```
+sed -n '/^class Pins/,/^class Practice/p' tests/test_engine.py | head -40; grep -n "^on:" -A8 .github/workflows/release.yml | head -14; grep -n "onnx\|package_data\|boardcheck" tools/bundle.py | head -12; gh run list -R dhruvsharma1910/boardcheck --workflow release.yml -L 3 2>&1 | head -4
+```
+
+<details><summary>result</summary>
+
+```
+class Pins(unittest.TestCase):
+    """A header split into pins: each pin is checked on its own."""
+
+    def test_one_pulled_pin_is_named(self):
+        from boardcheck import pinouts
+        model = Model.load()
+        done = 0
+        for seed in range(830, 860):
+            b = synth.make_board(seed)
+            hd = next((p for p in b.parts if p.kind == "header"), None)
+            if hd is None:
+                continue
+            n = max(3, int(max(hd.w, hd.h) / 26))
+            pins = pinouts.split((hd.x, hd.y, hd.w, hd.h), dict(id="J", layout="row", pins=[[f"J-{i + 1}", ""] for i in range(n)]))
+            parts = [dict(id=p.name, name=p.name, x=p.x, y=p.y, w=p.w, h=p.h) for p in b.parts if p is not hd]
+            parts += [dict(id=q["name"], **{k: q[k] for k in ("name", "x", "y", "w", "h")}) for q in pins]
+            ref = Reference(synth.render(b), parts)
+            self.assertEqual(check_photo(ref, synth.render(b), model).status, "ok")
+            q = pins[n // 2]
+            art = synth.render(b).copy()
+            body = art[int(hd.y + hd.h / 2), int(hd.x + 3)] if hd.w >= hd.h else art[int(hd.y + 3), int(hd.x + hd.w / 2)]
+            cx, cy = q["x"] + q["w"] / 2, q["y"] + q["h"] / 2
+            cv2.rectangle(art, (int(cx - 9), int(cy - 9)), (int(cx + 9), int(cy + 9)), tuple(int(c) for c in body), -1)
+            r = check_photo(ref, art, model)
+            self.assertEqual({p.name for p in r.parts if p.verdict == "missing"}, {q["name"]}, seed)
+            done += 1
+            if done == 3:
+                break
+        self.assertEqual(done, 3)
+
+
+class Practice(unittest.TestCase):
+4:on:
+5-  workflow_dispatch:
+6-  push:
+7-    tags: ["v*"]
+8-
+9-permissions:
+10-  contents: read
+11-
+12-jobs:
+16:TAKE = ["run.bat" if sys.platform == "win32" else "run.sh", "requirements.txt", "README.md", "boardcheck", "samples"]
+completed	success	Offline bundle	Offline bundle	main	workflow_dispatch	45631997197	3m2s	2026-11-25T14:15:04Z
+```
+
+</details>
+
+**AI used Bash** Check the recorded 23-board pin result in the chat
+
+```
+sed -n 18880,18890p chat/full-chat.md | cut -c1-500; awk 'NR<=18886 && /^(## Me|### AI) \(/ {l=$0} END{print l}' chat/full-chat.md
+```
+
+<details><summary>result</summary>
+
+````
+Built in: Arduino Uno R3 and ESP32-DevKitC V4, copied from Arduino's
+datasheet and pinout and Espressif's user guide (sources in each file).
+\"Other: teach a new board\" describes any board's connectors once; it is
+saved in the data folder and offered for every photo after that.
+
+On 23 drawn boards with a header split into pins: no false alarms on
+complete photos, every pin flagged when the header is gone, and one painted-
+out pin named in all 23 with no other pin flagged." && git log --oneline -1
+```
+
+### AI (2026-11-27 19:47 UTC)
+````
+
+</details>
+
+### AI (2026-11-30 13:28 UTC)
+
+Now rewriting AI_COLLAB.md so it meets the brief's counts (10 decisions, 3 excerpts) without changing any quoted words.
+
+**AI used Write** ~/Desktop/PCB/AI_COLLAB.md
+
+```
+# How I worked with the AI
+
+I built this with Claude Code. The AI wrote the code, the tests, the benchmark and
+the documents. That includes this file, which I asked it to write from the chat
+record. I set the limits, chose between the options it gave me, and pushed back when
+the result was not good enough. The full chat, from my first prompt, is in
+[chat/full-chat.md](chat/full-chat.md), and every decision and quote below can be
+found there.
+
+How to read the "Why" lines: where I typed a reason, it is quoted. Where I only
+picked one of the options the AI offered, the text of that option is quoted and
+marked as such. Nothing here was reworded to sound better than the chat.
+
+## How we reached a shared understanding
+
+1. **Before any code.** The AI read the brief and asked me four questions at once:
+   what it could download, how to choose the detector, what a close call should
+   look like, and how parts are pointed out. Each question came with options and
+   one recommendation. My answers are [excerpt #1](#chat-excerpt-1).
+2. **After the first build.** It reported what worked and what didn't, including a
+   conflict between two of my answers: I asked for a benchmark against a neural
+   model but did not allow the model to be downloaded. It also named its own weak
+   spots, and asked again for Archify, which the brief requires. I approved it.
+3. **Next day.** I moved the project to this GitHub account and asked for testing
+   with CI/CD (decision 5).
+4. **Getting ready for the demo.** I asked for demo boards I would not have to name,
+   then for a saved list of real boards. The AI explained why a list could not place
+   parts on my own photos and asked how to solve the naming instead. When I asked for
+   the meaning of each pin, it asked what that should do in the app, and I added that
+   I must be able to teach it new boards. See [excerpt #2](#chat-excerpt-2).
+5. **Making it learn.** I asked why the app could not learn to recognise the parts
+   itself, since I was doing the naming. When its first answer still named parts
+   "Part n", the AI tested on real labelled photos for the first time, found that
+   finding the parts was the bigger problem, and asked before each download. See
+   [excerpt #3](#chat-excerpt-3).
+6. **A review before submitting.** I asked for a proper review of the whole project
+   against the brief and for a fancier UI (decision 10).
+7. **Every result** came back with what had not been checked. The biggest open risk
+   is stated the same way throughout: no photo of a real board with a part really
+   removed has been tested.
+
+## Ten key decisions
+
+## Decision 1: what may be downloaded
+AI suggested: four downloads: Python packages (~150 MB), the Archify diagram tool, DINOv2-small weights (~85 MB), and real board photos (the VisA set, a 1.8 GB file)
+I decided: Python packages only. Later I approved Archify, which the brief requires, and in decision 9 a smaller photo set and PyTorch for training. DINOv2 and the VisA photos were never downloaded
+Why: the chat records the choice but no reason for it
+Evidence: chat excerpt #1. It shaped everything after: the practice boards are drawn by our own code ([bench/synth.py](bench/synth.py)), and DINOv2 is listed in [RESEARCH.md](RESEARCH.md) as "not tested" instead of being given a score
+
+## Decision 2: how to choose the detection method
+AI suggested: three ways: benchmark first, classical only, or neural from the start. It recommended the benchmark
+I decided: benchmark, then choose
+W
+[... 18741 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/AI_COLLAB.md
+
+```
+{
+ "file_path": "~/Desktop/PCB/AI_COLLAB.md",
+ "limit": 12
+}
+```
+
+<details><summary>result</summary>
+
+```
+1	# How I worked with the AI
+2	
+3	I built this with Claude Code. The AI wrote the code, the tests, the benchmark and
+4	the documents. That includes this file, which I asked it to write from the chat
+5	record. I set the limits, chose between the options it gave me, and asked for the
+6	testing and CI. The full chat, from my first prompt, is in
+7	[chat/full-chat.md](chat/full-chat.md), and every decision and quote below can be
+8	found there.
+9	
+10	A note on the "Why" lines. In decisions 2 to 4 and 6 to 9 I picked one of the options
+11	the AI offered and did not type a reason, so the reason quoted is the text written on the
+12	option I picked, plus my own words where I added some. Decisions 10 to 14 were made by the
+```
+
+</details>
+
+**AI used Write** ~/Desktop/PCB/AI_COLLAB.md
+
+```
+# How I worked with the AI
+
+I built this with Claude Code. The AI wrote the code, the tests, the benchmark and
+the documents. That includes this file, which I asked it to write from the chat
+record. I set the limits, chose between the options it gave me, and pushed back when
+the result was not good enough. The full chat, from my first prompt, is in
+[chat/full-chat.md](chat/full-chat.md), and every decision and quote below can be
+found there.
+
+How to read the "Why" lines: where I typed a reason, it is quoted. Where I only
+picked one of the options the AI offered, the text of that option is quoted and
+marked as such. Nothing here was reworded to sound better than the chat.
+
+## How we reached a shared understanding
+
+1. **Before any code.** The AI read the brief and asked me four questions at once:
+   what it could download, how to choose the detector, what a close call should
+   look like, and how parts are pointed out. Each question came with options and
+   one recommendation. My answers are [excerpt #1](#chat-excerpt-1).
+2. **After the first build.** It reported what worked and what didn't, including a
+   conflict between two of my answers: I asked for a benchmark against a neural
+   model but did not allow the model to be downloaded. It also named its own weak
+   spots, and asked again for Archify, which the brief requires. I approved it.
+3. **Next day.** I moved the project to this GitHub account and asked for testing
+   with CI/CD (decision 5).
+4. **Getting ready for the demo.** I asked for demo boards I would not have to name,
+   then for a saved list of real boards. The AI explained why a list could not place
+   parts on my own photos and asked how to solve the naming instead. When I asked for
+   the meaning of each pin, it asked what that should do in the app, and I added that
+   I must be able to teach it new boards. See [excerpt #2](#chat-excerpt-2).
+5. **Making it learn.** I asked why the app could not learn to recognise the parts
+   itself, since I was doing the naming. When its first answer still named parts
+   "Part n", the AI tested on real labelled photos for the first time, found that
+   finding the parts was the bigger problem, and asked before each download. See
+   [excerpt #3](#chat-excerpt-3).
+6. **A review before submitting.** I asked for a proper review of the whole project
+   against the brief and for a fancier UI (decision 10).
+7. **Every result** came back with what had not been checked. The biggest open risk
+   is stated the same way throughout: no photo of a real board with a part really
+   removed has been tested.
+
+## Ten key decisions
+
+## Decision 1: what may be downloaded
+AI suggested: four downloads: Python packages (~150 MB), the Archify diagram tool, DINOv2-small weights (~85 MB), and real board photos (the VisA set, a 1.8 GB file)
+I decided: Python packages only. Later I approved Archify, which the brief requires, and in decision 9 a smaller photo set and PyTorch for training. DINOv2 and the VisA photos were never downloaded
+Why: the chat records the choice but no reason for it
+Evidence: chat excerpt #1. It shaped everything after: the practice boards are drawn by our own code ([bench/synth.py](bench/synth.py)), and DINOv2 is listed in [RESEARCH.md](RESEARCH.md) as "not tested" instead of being given a score
+
+## Decision 2: how to choose the detection method
+AI suggested: three ways: benchmark first, classical only, or neural from the start. It recommended the benchmark
+I decided: benchmark, then choose
+W
+[... 18741 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+The file ~/Desktop/PCB/AI_COLLAB.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+### AI (2026-11-30 13:30 UTC)
+
+AI_COLLAB.md now has 10 decisions and 3 excerpts, every quote checked against the chat. Marking one mid-sentence quote honestly, then waiting on the code reviewer.
+
+**AI used Bash** Mark the shortened quote and check every doc link resolves
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("AI_COLLAB.md"); s = p.read_text()
+a = 'Why: in my own words, "BUILD UP THIS PROJECT BY FRIDAY EVENING'
+assert s.count(a) == 1
+s = s.replace(a, 'Why: in my own words, "… BUILD UP THIS PROJECT BY FRIDAY EVENING')
+p.write_text(s)
+EOF
+# every link in the four docs resolves
+.venv/bin/python - <<'EOF'
+import re
+from pathlib import Path
+bad = []
+for doc in ("README.md", "AI_COLLAB.md", "RESEARCH.md", "ARCHITECTURE.md"):
+    s = Path(doc).read_text()
+    heads = {re.sub(r"[^\w\- ]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.*)$", s, flags=re.M)}
+    for target in re.findall(r"\]\(([^)]+)\)", s):
+        if target.startswith("http"):
+            continue
+        if target.startswith("#"):
+            if target[1:] not in heads: bad.append((doc, target))
+        elif not Path(target.split("#")[0]).exists():
+            bad.append((doc, target))
+print("broken:", bad)
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+broken: []
+```
+
+</details>
+
+**AI used Bash** Commit the collaboration doc and run tests plus the smoke check
+
+```
+git add AI_COLLAB.md && git commit -q -m "AI collaboration doc: ten decisions and three excerpts, as the brief asks; the review as decision 10" && .venv/bin/python -m unittest discover -s tests 2>&1 | grep -E "^(Ran|OK|FAILED|ERROR|FAIL)"; .venv/bin/python tests/smoke.py 2>&1 | tail -4
+```
+
+<details><summary>result</summary>
+
+```
+Ran 62 tests in 45.150s
+OK
+ok    reference: missing nothing
+ok    photo-1-complete: missing nothing
+ok    photo-2-missing: missing ['J2', 'LED1', 'R3']
+ok    photo-3-harsh-light: missing nothing, unsure about ['C9']
+```
+
+</details>
+
+**AI used Bash** Push the commits so far
+
+```
+git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -q origin main 2>&1 | tail -2; git log origin/main --oneline | head -3; git status --short | head
+```
+
+<details><summary>result</summary>
+
+```
+73d0fc0 AI collaboration doc: ten decisions and three excerpts, as the brief asks; the review as decision 10
+0e92fb2 Research: the part finder's options and the check on real boards
+3364cd8 README: new screenshots, real-board check results, clearer sections
+```
+
+</details>
+
+**AI used ListAgents** [the app's list of my other chat sessions, which names unrelated projects, removed]
+
+### AI (2026-11-30 13:31 UTC)
+
+Pushed so far. While the code reviewer finishes, I'm re-running the offline-bundle build on GitHub to confirm it still works now that the app ships the part finder.
+
+**AI used Bash** Start the offline bundle build and re-read the architecture text
+
+```
+gh workflow run release.yml -R dhruvsharma1910/boardcheck --ref main 2>&1 | tail -2; sed -n 1,30p .github/workflows/release.yml; sed -n 9,24p ARCHITECTURE.md
+```
+
+<details><summary>result</summary>
+
+```
+name: Offline bundle
+
+# Run by hand to test the bundles. Pushing a tag like v1.0 also drafts a release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: bundle (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python tools/bundle.py
+      - name: Unpack it somewhere else and run the sample photos from it
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+Everything inside the frame runs on one laptop. There is no other service. The
+benchmark and the detector's training sit outside it: they run before release, one
+to fit the weights in `model.json`, the other to train `parts.onnx`, and the app
+never imports either. When the operator names parts, Find all parts, a click and a
+drawn box all ask the same detector for boxes and kinds (a click where it found
+nothing falls back to a box drawn from edges). Checking a photo does not use it: a
+part counts as missing by comparing with the good photo.
+
+## What happens to one photo
+
+1. **Decode** (`imaging.py`). Apply the phone's rotation tag, flatten transparency, cap the size. Unreadable files get a plain message.
+2. **Align** (`align.py`). Propose up to four alignments (as taken, feature match, feature match near the parts, fine-tuned), score each on the board right around the named parts, keep the best. Then remove small local bends. If the best score is below 0.30 the photo is refused, not judged.
+3. **Measure** (`evidence.py`). For each named part: shape, edges, the same two on the part's core, colour, outline, and whether the box now looks like bare board. The structural ones are divided by this photo's own noise floor, measured on board that should not have changed.
+4. **Decide** (`decide.py`). A logistic regression over those seven numbers gives 0 to 1. Two cut-offs make three answers: in place, check by eye, missing.
+5. **Show** (`static/app.js`). The boxes are mapped back on to the uploaded photo. A close call shows both crops side by side and the operator decides.
+```
+
+</details>
+
+**AI used Bash** List the latest GitHub runs
+
+```
+gh run list -R dhruvsharma1910/boardcheck -L 4 2>&1 | head -6
+```
+
+<details><summary>result</summary>
+
+```
+queued		Offline bundle	Offline bundle	main	workflow_dispatch	46429317341	5s	2026-11-30T13:31:50Z
+in_progress		AI collaboration doc: ten decisions and three excerpts, as the brief …	CI	main	push	46429282812	18s	2026-11-30T13:31:37Z
+completed	success	Architecture diagram: part detector, its training, pin labels	CI	main	push	46423500370	7m29s	2026-11-30T12:56:54Z
+completed	success	Chat export up to the part detector	CI	main	push	46343476228	3m20s	2026-11-30T02:51:54Z
+```
+
+</details>
+
+**AI used Bash** Wait for the CI and bundle runs to finish
+
+```
+R=dhruvsharma1910/boardcheck; gh run watch 46429282812 -R $R --exit-status >/dev/null 2>&1; echo "ci exit $?"; gh run view 46429282812 -R $R --json conclusion,jobs --jq '.conclusion + " " + ([.jobs[] | select(.conclusion=="success")] | length | tostring) + "/" + (.jobs | length | tostring)'; gh run watch 46429317341 -R $R --exit-status >/dev/null 2>&1; echo "bundle exit $?"; gh run view 46429317341 -R $R --json conclusion,jobs --jq '.conclusion + " " + ([.jobs[] | select(.conclusion=="success")] | length | tostring) + "/" + (.jobs | length | tostring)'
+```
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: blae1ctw1. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/blae1ctw1.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+### AI helper's report (2026-11-30 13:31 UTC)
+
+BoardCheck review: the engine and server held up on every input I tried; the defects that could bite in the demo are all in the front end. Nothing in ~/Desktop/PCB was touched.
+
+**How I tested, and two caveats**
+- **Files changed under me.** Between 18:41 and 18:52 another session rewrote `app.js`, `app.css`, `index.html` and edited `server.py` and `decide.py` (new look, hash resume, gauge, hover). Line numbers below are for the tree as of 18:52 (`app.js` is 52,339 bytes); I re-ran every front-end check against that version.
+- **No TestClient.** `httpx` is not in `.venv`, so I drove the ASGI app in-process without opening a socket.
+- **Front end.** I ran a scratch copy of the static files in headless Chrome from `file://` with a fake backend. No server was started.
+
+All paths below are under `~/Desktop/PCB/boardcheck/`.
+
+## Findings, most severe first
+
+**1. A second click while a suggestion is pending leaves a naming popup that cannot be closed. CONFIRMED.**
+- Where: `static/app.js:386-396` (`st.on.point`), `612-628` (`openNamer`), `644` (`closeNamer`).
+- Steps: in Name parts, click a part twice quickly, or click again because nothing visibly happens. Each click first awaits the pending save at line 390 (0.35 to 0.6 s for 14 to 30 parts), then `/suggest`, with no busy indicator.
+- What happens: both responses call `openNamer`, which overwrites `namer` without removing the earlier popup. The orphan stays on the photo. Its Cancel does nothing, clicking elsewhere does nothing, and its Add creates a second part and it still stays.
+- Should: only the latest click's popup exists. Only leaving the step or reloading clears it today.
+- Evidence: two clicks 80 ms apart gave 2 `.namer` elements; 1 remained after every dismissal route.
+
+**2. The result screen's side panel does not fit a laptop-height window. CONFIRMED.**
+- Where: `static/app.css:137` (`.side` has no overflow), `222`, `230`; panel built at `static/app.js:750`.
+- Steps: open any MISSING or CHECK photo (a part is auto-selected, so the comparison shows) in a viewport under about 870 px tall.
+- What happens: the panel content ends 870 px from the top of the page and the panel cannot scroll. At 1440x813 the Save results / Remove photo row is cut. At 700 px and below, "It's there / It's missing" is below the fold too. The page itself becomes scrollable, but the wheel over the photo pans the photo.
+- Should: the panel scrolls internally, or the comparison shrinks.
+- Evidence: measured at 1440x813, 1440x700, 1280x633 and 1024x613; a 1280x720 screenshot shows the cut.
+
+**3. Box outlines get thinner as photo resolution goes up, so phone photos get roughly 1 px boxes. CONFIRMED.**
+- Where: `static/app.js:257-268` (fixed stroke widths), `246` (scale on the HTML wrapper), `static/app.css:119`.
+- Input: any photo stored at 2600 px, which is every 12 to 48 MP phone photo.
+- What happens: `vector-effect: non-scaling-stroke` does not compensate for a CSS transform on an HTML ancestor, so every stroke is multiplied by the zoom (0.31 to 0.37 at fit). The 2.5 px part outline measured exactly 1 px. The MISSING outline is under 1.5 px, its cross under 1 px, and "in place" outlines are effectively invisible.
+- Should: constant on-screen thickness, as labels and grips already have via `1/k`. The 1280 px samples hide this.
+
+**4. Unsaved names or boxes do not stop a check, so photos are judged against an older parts list. CONFIRMED.**
+- Bad name: any empty or duplicate name makes `flush()` return without saving anything, new boxes included (`static/app.js:331`). The side button is disabled (`455`) but the "3 Check photos" pill stays enabled (`75`). Result: browser held [L1, L1, J2], server still [L1, Changed, J2], step 3 opened, no warning.
+- Failed save: the catch at `static/app.js:339` shows a 5 s toast and "Not saved", then `go(3)` carries on (`84-85`). Result: 14 parts in the browser, 0 on the server; the real server then answers each upload with 422 "Name at least one part first".
+- Should: block both entry points to step 3 until the list is saved, and say why.
+
+**5. Photos stay on "Checking…" forever after visiting step 2 mid-batch. CONFIRMED.**
+- Where: `static/app.js:671`; busy photos get no Remove button (`723-727`).
+- Steps: drop 3 photos, click "Name parts" while the first is checking, come back.
+- What happens: the loop returns after the first result. Only 1 of 3 POSTs is sent; the other two tiles spin until a reload.
+- Should: finish the batch regardless of step, or drop the unsent ones.
+
+**6. The banner grows without limit and squeezes the photo. CONFIRMED.**
+- Where: `static/app.js:712`, `static/app.css:206`.
+- Input: 40 parts flagged on one photo, at 1280x720.
+- What happens: the banner is 306 px tall, the photo is left 152 px, labels overlap into strips, and the side panel is pushed off screen.
+- Should: cap the names ("and 37 more"); the list already has them.
+
+**7. Arrow-key nudge has no right or bottom limit. CONFIRMED.**
+- Where: `static/app.js:418`; `server.py:168-171`.
+- Steps: select a part, press Shift+ArrowRight about 40 times.
+- What happens: the box leaves the photo. Partly off, the server silently shrinks it (w 78 stored as 30) while the browser still draws 78. Fully off, the server returns 422 "The box for L1 is outside the photo" and no later edit saves, which leads into finding 4.
+
+**8. Keyboard focus is dropped on re-render. CONFIRMED for tiles, Previous/Next photo and step pills; the decide buttons by reading.**
+- Where: `drawCheck` rebuilds the whole view (`static/app.js:679-705`); `steps()` rebuilds the pills on every `paint()` (`74-82`).
+- What happens: after activating one of these, `document.activeElement` is BODY. The left/right arrow keys still switch photos.
+
+**9. Every edit re-saves and re-measures every part, and the next action waits silently. Timings CONFIRMED; the perceived stall is PLAUSIBLE.**
+- Where: `server.py:173-177`, `pipeline.py:89-110`; client queue at `static/app.js:327-342`, awaited at `85`, `390`, `491`.
+- Measured PUT time: 0.35 s at 14 parts, 0.55 s at 30, 4.3 s at 300. With 100+ parts, "Check photos" would look dead for seconds; this also feeds finding 1.
+
+**10. Old results are not marked stale after parts change. PLAUSIBLE (read).**
+- Each check stores its own names and boxes (`server.py:236-243`). After adding or renaming a part, earlier tiles still say "OK, All 14 parts are in place", and the only way to re-check is to re-upload.
+
+**11. Invalid names are flagged by colour only. PLAUSIBLE (read).**
+- Where: `static/app.css:166`, `static/app.js:454`. Red border plus small footer text, no `aria-invalid`; if the filter hides the row, nothing points at it.
+
+**12. Minor.**
+- "Hard to see / Faint" tags vanish after reopening or reloading a board, because visibility is only in the PUT response (`server.py:173-177`). CONFIRMED.
+- After a reload that resumes into a board, `PRACTICE` is empty, so "Use the N practice photos" is not offered (`static/app.js:99-109`, `681`). Read.
+- Toast Undo pops whatever is on top of the undo stack, and focusing a name field pushes a state (`static/app.js:469`, `506`, `609`). Read.
+- HEIC test photos show a broken thumbnail while checking in Chrome. Read.
+- The "under 80 megapixels" message (`imaging.py:17`, `40-41`) only fires above 160 MP; a 108 MP file was accepted with a console warning. CONFIRMED.
+
+## Areas that are clean
+- **Decoding and crashes:** no 500s or hangs. RGBA, palette and LA PNG, greyscale and CMYK JPEG, WebP, BMP, TIFF, GIF, HEIC, and EXIF orientations 3/6/8 in JPEG and HEIC all gave the baseline verdict. 12, 48 and 108 MP took 0.6 to 1.2 s. Empty, text, PDF, SVG, zip and truncated files all returned a 422 with a plain message. One edge: a 16-bit greyscale PNG decodes as white and gives CAN'T CHECK.
+- **Orientation, resolution, aspect:** tests rotated 90/180/270, portrait against landscape both ways, resized, padded, stretched, shifted and tilted all kept the baseline verdict on all 6 sample boards.
+- **Box placement:** with the reference as the test photo, worst corner error was 0.5 px or less across 800 px and 12 MP copies, all three rotations and an offset frame. Image and overlay share one transformed container, so zoom, resize and device pixel ratio cannot separate them.
+- **Wrong board:** refused for real photos with 1 to 6 parts named. Edge: with exactly one part named, a sibling practice board passes the gate and reads MISSING or CHECK.
+- **Engine edge cases:** 4x4 boxes, a whole-image box, edge boxes, 300 parts and a 128 px reference ran without error; 13 concurrent requests all returned 200.
+- **HTML in names:** no `innerHTML` anywhere; a name of `<img src=x onerror=alert(1)>"'` is stored and rendered as text.
+- **Offline:** no external URL in any static file or Python module; the CSP is `default-src 'self'`.
+- **OK / missing signalling:** word plus icon on banner, tiles and pills; cross and label on the photo. Only finding 11 is colour-led.
+- **Reload:** hash resume returns to the same board, step and photo; only edits inside the 350 ms save delay are lost.
+
+## The three I would fix first
+1. **Naming popup race (finding 1).** Call `closeNamer()` at the top of `openNamer`, drop stale suggest responses, and show a busy cursor while a click is pending.
+2. **Result panel overflow (finding 2), with the banner cap from finding 6.** Make `.side` scroll and limit the names in the banner; then check at 1280x720.
+3. **Outline thickness (finding 3).** Multiply stroke widths by `1/k` in `Stage.draw`; then look at a real 12 MP photo, not a 1280 px sample.
+
+Next, if there is time: finding 4, by disabling the step 3 pill while names are bad or a save has failed.
+
+Experiment scripts and screenshots are in /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/review-code/ (front-end harness and PNGs in its `web` subfolder).
+
+**AI used Bash** Read the save route and the photo decoder
+
+```
+sed -n 84,99p boardcheck/server.py && sed -n 129,192p boardcheck/server.py && sed -n 1,82p boardcheck/imaging.py
+```
+
+<details><summary>result</summary>
+
+```
+def create_app(data_dir: Path) -> FastAPI:
+    app = FastAPI(title="BoardCheck", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    store, model = Store(data_dir), Model.load()
+    cache: OrderedDict[tuple, Reference] = OrderedDict()
+
+    def reference(board: dict) -> Reference:
+        key = (board["id"], board["rev"])
+        if key not in cache:
+            img = cv2.imread(str(store.board_dir(board["id"]) / "reference.jpg"))
+            cache[key] = Reference(img, board["parts"])
+            while len(cache) > 4:
+                cache.popitem(last=False)
+        cache.move_to_end(key)
+        return cache[key]
+
+    # -- boards
+    @app.get("/api/boards")
+    def boards():
+        return store.boards()
+
+    @app.post("/api/boards")
+    async def add_board(photo: UploadFile = File(...), name: str = Form("")):
+        img = load_image(await read(photo))
+        title = name.strip()[:60] or re.sub(r"\.[^.]*$", "", photo.filename or "").strip()[:60] or "New board"
+        return store.create(title, jpeg(img, 95), img.shape[1], img.shape[0])
+
+    @app.get("/api/boards/{bid}")
+    def get_board(bid: str):
+        return store.board(bid)
+
+    @app.patch("/api/boards/{bid}")
+    def rename(bid: str, body: Rename):
+        return store.update(bid, name=body.name.strip())
+
+    @app.delete("/api/boards/{bid}")
+    def remove(bid: str):
+        store.delete(bid)
+        return {"ok": True}
+
+    @app.get("/api/boards/{bid}/reference.jpg")
+    def reference_image(bid: str):
+        return FileResponse(store.board_dir(bid) / "reference.jpg")
+
+    @app.put("/api/boards/{bid}/parts")
+    def save_parts(bid: str, parts: list[PartIn]):
+        b = store.board(bid)
+        seen, clean = set(), []
+        for p in parts:
+            name = p.name.strip()
+            if not name:
+                raise HTTPException(422, "Every part needs a name.")
+            if name.lower() in seen:
+                raise HTTPException(422, f"Two parts are called {name}. Give each part its own name.")
+            seen.add(name.lower())
+            x, y = max(0.0, p.x), max(0.0, p.y)
+            w, h = min(p.w, b["width"] - x), min(p.h, b["height"] - y)
+            if w < 4 or h < 4:
+                raise HTTPException(422, f"The box for {name} is outside the photo.")
+            clean.append(dict(id=p.id, name=name, x=x, y=y, w=w, h=h))
+        b = store.update(bid, parts=clean)
+        if clean:
+            for p, v in zip(b["parts"], visibility(reference(b), model)):
+                p["visibility"] = v
+        return b
+
+    found_cache: dict[str, tuple[int, list]] = {}
+
+    def found_on(bid, img, named):
+        """[(box, name)] for the parts the detector finds on a board, minus the named ones.
+        The detector runs once per reference photo; clicks and drags reuse its answer."""
+        stamp = (store.board_dir(bid) / "reference.jpg").stat().st_mtime_ns
+        if found_cache.get(bid, (None,))[0] != stamp:
+            found_cache[bid] = (stamp, detect.parts_on(img))
+        return [(b, n) for b, n in found_cache[bid][1] if not any(_overlaps(b, t) for t in named)]
+
+    def board_and_named(bid):
+        b = store.board(bid)
+        img = cv2.imread(str(store.board_dir(bid) / "reference.jpg"))
+        return img, [(p["x"], p["y"], p["w"], p["h"]) for p in b["parts"]]
+"""Reading photos safely and putting them on a common footing."""
+from __future__ import annotations
+
+import io
+
+im
+[... 2823 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Time where saving 223 parts spends its time
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad && .venv/bin/python - <<EOF
+import time, json, cv2
+from pathlib import Path
+from boardcheck.pipeline import Reference, visibility
+from boardcheck.decide import Model
+d = Path("$SP/bc/data")
+bd = next(p for p in d.glob("boards/*") if (p / "board.json").exists() and len(json.loads((p / "board.json").read_text())["parts"]) > 200) if (d / "boards").exists() else None
+print(bd, [p.name for p in d.iterdir()][:6])
+b = json.loads((bd / "board.json").read_text()); img = cv2.imread(str(bd / "reference.jpg"))
+t = time.time(); ref = Reference(img, b["parts"]); t1 = time.time() - t
+t = time.time(); v = visibility(ref, Model.load()); t2 = time.time() - t
+print(len(b["parts"]), "parts: Reference %.2fs, visibility %.2fs" % (t1, t2), {k: v.count(k) for k in set(v)})
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/bc/data/boards/1aa15d7b3153 ['boards']
+223 parts: Reference 1.94s, visibility 2.60s {'fair': 11, 'clear': 212}
+```
+
+</details>
+
+**AI used Bash** Speed up saving on crowded boards and fix two photo-decoding edges
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+def patch(path, pairs):
+    p = Path(path); s = p.read_text()
+    for a, b in pairs:
+        assert s.count(a) == 1, (path, s.count(a), a[:70])
+        s = s.replace(a, b)
+    p.write_text(s)
+
+patch("boardcheck/pipeline.py", [
+("""        self.bare = free & near if (free & near).sum() > 3000 else free
+        self.palettes = [ev.local_palette(self.view.lab, b, self.bare, self.work.shape) for b in self.boxes]
+""", """        self.bare = free & near if (free & near).sum() > 3000 else free
+        self._palettes: dict[int, object] = {}
+
+    def palette(self, i: int):
+        \"\"\"The colours of part i against the board around it. Worked out when first asked
+        for: on a board with hundreds of parts, saving one new box should not wait for all.\"\"\"
+        if i not in self._palettes:
+            self._palettes[i] = ev.local_palette(self.view.lab, self.boxes[i], self.bare, self.work.shape)
+        return self._palettes[i]
+
+    @property
+    def palettes(self) -> list:
+        return [self.palette(i) for i in range(len(self.boxes))]
+"""),
+("""def visibility(ref: Reference, model: Model) -> list[str]:
+    \"\"\"For each part: if it vanished, would this app notice?
+""", """def visibility(ref: Reference, model: Model, only=None) -> list[str]:
+    \"\"\"For each part (or each part whose index is in `only`): if it vanished, would this app notice?
+"""),
+("""    out = []
+    for box, pal in zip(ref.boxes, ref.palettes):
+        x0, y0, x1, y1 = ev.clip_box(box, ref.work.shape)""", """    out = []
+    for i in range(len(ref.boxes)) if only is None else only:
+        box, pal = ref.boxes[i], ref.palette(i)
+        x0, y0, x1, y1 = ev.clip_box(box, ref.work.shape)"""),
+])
+
+patch("boardcheck/server.py", [
+("""            clean.append(dict(id=p.id, name=name, x=x, y=y, w=w, h=h))
+        b = store.update(bid, parts=clean)
+        if clean:
+            for p, v in zip(b["parts"], visibility(reference(b), model)):
+                p["visibility"] = v
+        return b
+""", """            clean.append(dict(id=p.id, name=name, x=x, y=y, w=w, h=h))
+        # How easy each part is to see is measured once per box and kept with the part, so
+        # renaming or removing a part on a board with hundreds of them saves at once.
+        was = {p["id"]: p for p in b["parts"]}
+        for p in clean:
+            q = was.get(p["id"])
+            if q and "visibility" in q and all(abs(q[k] - p[k]) < .01 for k in "xywh"):
+                p["visibility"] = q["visibility"]
+        new = [i for i, p in enumerate(clean) if "visibility" not in p]
+        ref = None
+        if new:
+            ref = Reference(cv2.imread(str(store.board_dir(bid) / "reference.jpg")), clean)
+            for i, v in zip(new, visibility(ref, model, new)):
+                clean[i]["visibility"] = v
+        b = store.update(bid, parts=clean)
+        if ref is not None:  # the next check of this board can use it as it is
+            cache[(b["id"], b["rev"])] = ref
+            while len(cache) > 4:
+                cache.popitem(last=False)
+        return b
+"""),
+])
+
+patch("boardcheck/imaging.py", [
+("""import io
+
+import cv2""", """import io
+import warnings
+
+import cv2"""),
+("""Image.MAX_IMAGE_PIXELS = 80_000_000
+""", """BIGGEST = 160_000_000                    # pixels: larger uploads are refused before they are decoded
+Image.MAX_IMAGE_PIXELS = BIGGEST // 2    # Pillow refuses at twice this number, and only warns below that
+warnings.simplefilter
+[... 831 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+78:    def update(self, bid: str, **changes) -> dict:
+79-        with self.lock:
+80-            b = self.board(bid)
+81-            b.update(changes)
+82-            if "parts" in changes:
+83-                b["rev"] += 1
+84-            self._write(self.board_dir(bid) / "board.json", b)
+85-            return b
+86-
+21:from .pipeline import Reference, check_photo, visibility
+88:    cache: OrderedDict[tuple, Reference] = OrderedDict()
+90:    def reference(board: dict) -> Reference:
+94:            cache[key] = Reference(img, board["parts"])
+178:            if q and "visibility" in q and all(abs(q[k] - p[k]) < .01 for k in "xywh"):
+179:                p["visibility"] = q["visibility"]
+180:        new = [i for i, p in enumerate(clean) if "visibility" not in p]
+183:            ref = Reference(cv2.imread(str(store.board_dir(bid) / "reference.jpg")), clean)
+184:            for i, v in zip(new, visibility(ref, model, new)):
+185:                clean[i]["visibility"] = v
+```
+
+</details>
+
+### AI (2026-11-30 13:34 UTC)
+
+Server side is done: saving a crowded board no longer re-measures every part. Adding tests for it, then the page fixes.
+
+**AI used Bash** Read the decoding tests and server test helpers
+
+```
+sed -n '/^class Files/,/^class /p' tests/test_engine.py | head -40; grep -n "def new_board\|def call\|def test_" tests/test_server.py | head -30; sed -n '/def new_board/,/^    def test/p' tests/test_server.py | head -14
+```
+
+<details><summary>result</summary>
+
+```
+class Files(unittest.TestCase):
+    def png(self, mode, size=(200, 150)):
+        f = io.BytesIO()
+        Image.new(mode, size, 120).save(f, "PNG")
+        return f.getvalue()
+
+    def test_formats(self):
+        for mode in ("L", "P", "RGB", "RGBA", "LA", "1", "I;16"):
+            self.assertEqual(load_image(self.png(mode)).shape, (150, 200, 3), mode)
+
+    def test_phone_rotation_tag_is_applied(self):
+        im = Image.new("RGB", (300, 200), "red")
+        ex = im.getexif()
+        ex[0x0112] = 6
+        f = io.BytesIO()
+        im.save(f, "JPEG", exif=ex)
+        self.assertEqual(load_image(f.getvalue()).shape[:2], (300, 200))
+
+    def test_heic(self):
+        f = io.BytesIO()
+        Image.new("RGB", (200, 150), "green").save(f, "HEIF")
+        self.assertEqual(load_image(f.getvalue()).shape, (150, 200, 3))
+
+    def test_bad_files_are_explained(self):
+        for data in (b"", b"not a photo", self.png("RGB")[:60], self.png("RGB", (20, 20)), b"<svg/>"):
+            with self.assertRaises(BadPhoto):
+                load_image(data)
+
+
+if __name__ == "__main__":
+    unittest.main()
+49:    def call(self, method, path, body=None, files=None, host=None):
+71:    def new_board(self, named=True):
+79:    def test_whole_demo(self):
+96:    def test_operator_answer_changes_the_result_and_can_be_undone(self):
+104:    def test_naming_rules(self):
+113:    def test_bad_upload_gets_a_plain_message(self):
+118:    def test_click_suggests_a_box(self):
+130:    def test_find_all_parts(self):
+142:    def test_found_boxes_can_be_saved(self):
+152:    def test_kind_of_one_box(self):
+160:    def test_pinouts(self):
+184:    def test_practice_boards(self):
+193:    def test_cannot_climb_out_of_the_data_folder(self):
+199:    def test_other_websites_cannot_talk_to_it(self):
+202:    def test_delete(self):
+207:    def test_works_with_no_network(self):
+223:    def test_page_loads_nothing_from_elsewhere(self):
+    def new_board(self, named=True):
+        _, b, _ = self.call("POST", "/api/boards", files=[("good.jpg", self.good)])
+        if named:
+            parts = [dict(id=p.name, name=p.name, x=p.x, y=p.y, w=p.w, h=p.h) for p in self.board.parts]
+            code, b, _ = self.call("PUT", f"/api/boards/{b['id']}/parts", parts)
+            self.assertEqual(code, 200)
+        return b
+
+    def test_whole_demo(self):
+```
+
+</details>
+
+**AI used Bash** Add tests for kept visibility and 16-bit photos, then run all tests
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("tests/test_engine.py"); s = p.read_text()
+a = """    def test_phone_rotation_tag_is_applied(self):"""
+assert s.count(a) == 1
+s = s.replace(a, """    def test_sixteen_bit_grey_keeps_its_shades(self):
+        f = io.BytesIO()
+        Image.fromarray((np.arange(200 * 150, dtype=np.uint32).reshape(150, 200) % 60000).astype(np.uint16)).save(f, "PNG")
+        img = load_image(f.getvalue())
+        self.assertLess(img.min(), 20)      # it used to come out all white
+        self.assertGreater(img.max(), 200)
+
+""" + a)
+p.write_text(s)
+
+p = Path("tests/test_server.py"); s = p.read_text()
+a = """    def test_naming_rules(self):"""
+assert s.count(a) == 1
+s = s.replace(a, """    def test_how_visible_each_part_is_is_kept_with_the_board(self):
+        b = self.new_board()
+        self.assertTrue(all(p["visibility"] in ("clear", "fair", "hard") for p in b["parts"]))
+        again = self.call("GET", f"/api/boards/{b['id']}")[1]  # a reload still shows the Faint and Hard to see tags
+        self.assertEqual([p["visibility"] for p in again["parts"]], [p["visibility"] for p in b["parts"]])
+        # renaming one part and removing another measures nothing again, and checks still work
+        parts = [{k: p[k] for k in ("id", "name", "x", "y", "w", "h")} for p in b["parts"][1:]]
+        parts[0]["name"] = "Renamed"
+        code, after, _ = self.call("PUT", f"/api/boards/{b['id']}/parts", parts)
+        self.assertEqual(code, 200)
+        self.assertEqual([p["visibility"] for p in after["parts"]], [p["visibility"] for p in b["parts"][1:]])
+        _, ok, _ = self.call("POST", f"/api/boards/{b['id']}/checks", files=[("1.jpg", self.good)])
+        self.assertEqual((ok["status"], len(ok["parts"])), ("ok", len(parts)))
+
+""" + a)
+p.write_text(s)
+EOF
+grep -n "^import\|^from" tests/test_engine.py | head -12; .venv/bin/python -m unittest discover -s tests 2>&1 | grep -E "^(Ran|OK|FAILED|ERROR|FAIL)|Error|assert" | head
+```
+
+<details><summary>result</summary>
+
+```
+2:import io
+3:import json
+4:import unittest
+5:from collections import Counter
+6:from pathlib import Path
+8:import cv2
+9:import numpy as np
+10:from PIL import Image
+12:from bench import synth
+13:from boardcheck.decide import Model
+14:from boardcheck.imaging import BadPhoto, load_image
+15:from boardcheck.pipeline import Reference, check_photo, visibility
+FAIL: test_sixteen_bit_grey_keeps_its_shades (test_engine.Files.test_sixteen_bit_grey_keeps_its_shades)
+    self.assertGreater(img.max(), 200)
+AssertionError: np.uint8(116) not greater than 200
+Ran 64 tests in 46.471s
+FAILED (failures=1)
+```
+
+</details>
+
+**AI used Bash** Fix the test data and confirm the test fails on the old decoder
+
+```
+sed -i '' 's/Image.fromarray((np.arange(200 \* 150, dtype=np.uint32).reshape(150, 200) % 60000).astype(np.uint16)).save(f, "PNG")/Image.fromarray((np.arange(200 * 150, dtype=np.uint32).reshape(150, 200) * 2).astype(np.uint16)).save(f, "PNG")/' tests/test_engine.py && .venv/bin/python -m unittest tests.test_engine.Files 2>&1 | tail -3; git stash -q && .venv/bin/python - <<'EOF'
+# does the new test fail on the old code? (the 16-bit one)
+import io, numpy as np
+from PIL import Image
+from boardcheck.imaging import load_image
+f = io.BytesIO(); Image.fromarray((np.arange(200 * 150, dtype=np.uint32).reshape(150, 200) * 2).astype(np.uint16)).save(f, "PNG")
+img = load_image(f.getvalue()); print("old code: min", img.min(), "max", img.max())
+EOF
+git stash pop -q && git status --short
+```
+
+<details><summary>result</summary>
+
+```
+Ran 5 tests in 0.048s
+
+OK
+old code: min 0 max 255
+ M boardcheck/imaging.py
+ M boardcheck/pipeline.py
+ M boardcheck/server.py
+ M tests/test_engine.py
+ M tests/test_server.py
+[This command modified 2 files you've previously read: boardcheck/server.py, boardcheck/imaging.py. Call Read before editing.]
+```
+
+</details>
+
+**AI used Bash** Make the 16-bit test discriminating and confirm
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("tests/test_engine.py"); s = p.read_text()
+a = """        img = load_image(f.getvalue())
+        self.assertLess(img.min(), 20)      # it used to come out all white
+        self.assertGreater(img.max(), 200)
+"""
+assert s.count(a) == 1
+s = s.replace(a, """        self.assertTrue(60 < load_image(f.getvalue()).mean() < 190)  # it used to come out nearly all white
+""")
+p.write_text(s)
+EOF
+.venv/bin/python -m unittest tests.test_engine.Files 2>&1 | tail -2; .venv/bin/python - <<'EOF'
+import io, numpy as np
+from PIL import Image
+f = io.BytesIO(); Image.fromarray((np.arange(200 * 150, dtype=np.uint32).reshape(150, 200) * 2).astype(np.uint16)).save(f, "PNG")
+im = Image.open(io.BytesIO(f.getvalue())); print("old path mean:", np.asarray(im.convert("RGB")).mean())
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+OK
+old path mean: 254.45386666666667
+```
+
+</details>
+
+### AI (2026-11-30 13:35 UTC)
+
+Now the page fixes from the review: stuck popup, short screens, thin outlines, unsaved names, stuck "Checking…", long banners, focus and stale results.
+
+**AI used Bash** Outline the current page script
+
+```
+grep -n "^function \|^async function \|^const \|^let \|^class \|^  [a-z]*(.*) {$" boardcheck/static/app.js | cut -c1-110
+```
+
+<details><summary>result</summary>
+
+```
+4:const $ = (id) => document.getElementById(id);
+5:const SVG = "http://www.w3.org/2000/svg";
+7:function h(tag, props = {}, ...kids) {
+19:function s(tag, props = {}) {
+24:async function api(path, opt = {}) {
+36:let toastTimer;
+37:function toast(text, { bad = false, action, run } = {}) {
+44:const oops = (e) => toast(e.message, { bad: true });
+47:const ICO = {
+56:const ico = (name, size = 18, width = 2) => {
+62:const kept = (() => { try { return localStorage.getItem("boardcheck-theme"); } catch { return null; } })();
+63:let dark = (kept ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+64:function showTheme() {
+72:const S = { step: 1, board: null, parts: [], sel: null, undo: [], checks: [], open: null, part: null, stage
+74:function steps() {
+84:async function go(step) {
+94:function mark() {
+99:async function resume() {
+111:function dropTarget(el, take) {
+125:function picker(multiple, take) {
+132:async function viewStart() {
+178:async function openBoard(board, step, open = null) {
+183:let PRACTICE = [];
+184:async function loadSample(practice) {
+197:class Stage {
+198:  constructor({ edit = false, label = "" } = {}) {
+219:  load(url, w, hh) {
+225:  fit() {
+231:  zoom(f, cx, cy) {
+250:  draw() {
+289:  down(e) {
+313:const corners = (b) => [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]];
+316:let saveTimer = null, saving = Promise.resolve();
+317:const badNames = () => {
+326:function remember() { S.undo.push(JSON.stringify(S.parts)); if (S.undo.length > 60) S.undo.shift(); }
+327:function changed() { paint(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 350); }
+328:async function flush() {
+343:const status = (t) => { const el = $("saved"); if (el) el.textContent = t; };
+344:function nextName() {
+352:function freshName(kind, used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()))) {
+357:let ui = {};
+358:function viewName() {
+423:function undo() { if (S.undo.length) { S.parts = JSON.parse(S.undo.pop()); S.sel = null; rows(); changed()
+432:function clampBox(b) {
+436:function hover(id) {
+441:function boxes() {
+449:function paint() {
+464:function rows() {
+479:function tags() {
+487:async function findAll() {
+509:let PINOUTS = null;
+510:const sideBack = () => { S.preview = null; ui.side.replaceChildren(ui.head, ui.list, ui.foot); paint(); };
+511:async function labelPins(want) {
+569:function teachBoard(part) {
+606:function removePart(id) {
+611:let namer = null;
+612:function openNamer(box, kind) {
+629:function placeNamer() {
+637:async function guessKind(box) {
+644:function closeNamer() { namer?.el.remove(); namer = null; S.rubber = null; if (S.step === 2) paint(); }
+647:const WORD = { ok: "OK", missing: "MISSING", check: "CHECK BY EYE", unreadable: "CAN'T CHECK", busy: "Chec
+648:const LABEL = { present: "In place", missing: "Missing", check: "Check by eye" };
+649:const final = (p) => p.answer || p.verdict;
+650:const named = (c, v) => c.parts.filter((p) => final(p) === v).map((p) => p.name);
+651:function summary(c) {
+658:function viewCheck() { S.stage = null; S.part = null; if (!S.checks.some((c) => c.id === S.open)) S.open =
+660:async function takePhotos(files) {
+676:function replaceCheck(old, now) { const i = S.checks.indexOf(old); if (i >= 0) S.checks[i] = now; if (S.op
+677:const photoUrl = (c) => c.url || `/api/boards/${S.board.id}/checks/${c.id}/photo.jpg`;
+679:function drawCheck() {
+707:function drawOne(box, c) {
+755:function removeBtn(c) {
+761:function compare(c, p) {
+789
+[... 67 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Print the exact code regions to patch
+
+```
+sed -n '178,182p;386,397p;416,420p;496,507p;553,558p;606,628p;651,676p' boardcheck/static/app.js | cut -c1-400
+```
+
+<details><summary>result</summary>
+
+```
+async function openBoard(board, step, open = null) {
+  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = open; S.part = null;
+  S.checks = await api(`/boards/${board.id}/checks`);
+  await go(step);
+}
+  st.on.point = async ([x, y]) => {
+    closeNamer();
+    if (x < 0 || y < 0 || x > S.board.width || y > S.board.height) { S.sel = null; return paint(); }
+    try {
+      await flush();
+      const { box, kind } = await api(`/boards/${S.board.id}/suggest`, { method: "POST", json: { x, y } });
+      if (S.stage !== st) return;
+      if (!box) return toast("No clear part there. Drag a box around it instead.");
+      S.rubber = clampBox(box); paint(); openNamer(S.rubber, kind);
+    } catch (e) { oops(e); }
+  };
+  let before = null;
+    const p = S.parts.find((q) => q.id === S.sel), n = e.shiftKey ? 10 : 1;
+    const d = { ArrowLeft: [-n, 0], ArrowRight: [n, 0], ArrowUp: [0, -n], ArrowDown: [0, n] }[e.key];
+    if (p && d) { e.preventDefault(); remember(); p.x = Math.max(0, p.x + d[0]); p.y = Math.max(0, p.y + d[1]); changed(); }
+    else if (p && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); removePart(p.id); }
+  });
+    const used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()));
+    for (const { kind, ...box } of boxes) {
+      const name = freshName(kind || "Part", used);
+      used.add(name.toLowerCase());
+      S.parts.push({ id: "p" + Math.random().toString(36).slice(2, 10), name, ...clampBox(box) });
+    }
+    S.sel = null; rows(); changed(); status("Saving…");
+    const typed = boxes.filter((b) => b.kind).length;
+    toast(`Found ${boxes.length} parts${typed ? ` and named ${typed} by what they look like (a guess: click a name to change it)` : ""}. ` +
+      "Click any box that is not a part and press Delete.",
+      { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
+  } catch (e) { oops(e); status(""); } finally { ui.find.disabled = false; }
+    remember();
+    S.parts.splice(S.parts.indexOf(p), 1, ...pins.map((q) => ({ id: "p" + Math.random().toString(36).slice(2, 10), name: q.name, x: q.x, y: q.y, w: q.w, h: q.h })));
+    S.sel = null; sideBack(); rows(); changed();
+    toast(`${p.name} is now ${pins.length} pins, each named by what it means.`, { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
+  };
+  board.onchange = fill; conn.onchange = preview;
+function removePart(id) {
+  remember(); const p = S.parts.find((q) => q.id === id);
+  S.parts = S.parts.filter((q) => q.id !== id); S.sel = null; rows(); changed();
+  toast(`${p.name} removed`, { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
+}
+let namer = null;
+function openNamer(box, kind) {
+  const input = h("input", { placeholder: "Part name, e.g. R1", maxLength: 40, "aria-label": "Part name", value: kind ? freshName(kind) : nextName() });
+  const err = h("div", { class: "err", hidden: true });
+  const ok = () => {
+    const name = input.value.trim();
+    if (!name) { err.textContent = "Type a name for this part"; err.hidden = false; return input.focus(); }
+    if (S.parts.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) { err.textContent = `${name} is already used`; err.hidden = false; return input.select(); }
+    remember();
+    const id = "p" + Math.random().toString(36).slice(2, 10);
+    S.parts.push({ id, name, ...box }); S.sel = id; closeNamer(); rows(); changed();
+    ui.list.lastEl
+[... 2136 more characters cut]
+```
+
+</details>
+
+### AI (2026-11-30 13:36 UTC)
+
+CI and the offline-bundle build both finished. Now applying the page fixes in one pass.
+
+**AI used Bash** Read CI results and apply the reviewed page fixes
+
+```
+cat /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/blae1ctw1.output; cd ~/Desktop/PCB && .venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+def sub(a, b, n=1):
+    global s
+    assert s.count(a) == n, (s.count(a), a[:80])
+    s = s.replace(a, b)
+
+# A. step 3 only with a saved, valid parts list; keyboard focus kept on the pills; busy cursor while a save is awaited
+sub("""["Check photos", !!S.board && S.parts.length > 0]];
+  $("steps").replaceChildren(""", """["Check photos", !!S.board && S.parts.length > 0 && !badNames().size]];
+  const at = [...$("steps").querySelectorAll("button")].indexOf(document.activeElement);  // the pills are rebuilt: keep the keyboard's place
+  $("steps").replaceChildren(""")
+sub("""  }).filter(Boolean));
+  $("which").textContent = S.board ? S.board.name : "";
+}
+async function go(step) {
+  await flush();
+  S.step = step;""", """  }).filter(Boolean));
+  if (at >= 0) $("steps").querySelectorAll("button")[at]?.focus({ preventScroll: true });
+  $("which").textContent = S.board ? S.board.name : "";
+}
+async function go(step) {
+  const slow = setTimeout(() => document.body.classList.add("busy"), 150);
+  await flush(true);
+  clearTimeout(slow); document.body.classList.remove("busy");
+  if (step === 3 && S.step === 2 && S.board) {  // photos must be judged against the parts on screen, never an older list
+    if (badNames().size) return toast("Each part needs its own name before photos can be checked.", { bad: true });
+    if (S.unsaved) return toast("The parts could not be saved, so photos can't be checked yet. Change any part to try again.", { bad: true });
+  }
+  S.step = step;""")
+sub("""async function flush() {
+  if (!saveTimer) return saving;
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!S.board || badNames().size) return;
+  const id = S.board.id, body""", """async function flush(retry = false) {
+  if (!saveTimer && !(retry && S.unsaved)) return saving;
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!S.board || badNames().size) return saving;
+  status("Saving…");
+  const id = S.board.id, body""")
+sub("""      status("Saved on this computer"); tags();
+    } catch (e) { oops(e); status("Not saved"); }""", """      S.unsaved = false; status("Saved on this computer"); tags();
+    } catch (e) { S.unsaved = true; oops(e); status("Not saved"); }""")
+sub("""  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = open; S.part = null;""",
+    """  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = open; S.part = null; S.unsaved = false;""")
+
+# B. outlines keep their thickness on screen whatever the photo's size (the zoom is a CSS transform, which SVG does not undo)
+sub("""stroke: col, "stroke-opacity": 0, "stroke-width": 16 }));""", """stroke: col, "stroke-opacity": 0, "stroke-width": 16 * u }));""")
+sub(""""stroke-opacity": .55, "stroke-width": q.kind === "missing" ? 7 : 5 }));""", """"stroke-opacity": .55, "stroke-width": (q.kind === "missing" ? 7 : 5) * u }));""")
+sub(""""stroke-width": q.kind === "missing" ? 4 : q.hot ? 4 : quiet ? 1.5 : 2.5, "stroke-dasharray": q.kind === "check" ? "7 5" : null,""",
+    """"stroke-width": (q.kind === "missing" ? 4 : q.hot ? 4 : quiet ? 1.5 : 2.5) * u, "stroke-dasharray": q.kind === "check" ? `${7 * u} ${5 * u}` : null,""")
+sub("""stroke: col, "stroke-width": 2, "stroke-opacity": .8, "vector-effect": "non-scaling-stroke", style: "pointer-
+[... 7203 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+ci exit 0
+success 10/10
+bundle exit 0
+success 3/4
+
+[exited with code 0]
+syntax-ok
+```
+
+</details>
+
+**AI used Bash** Check bundle job results and print the result-screen code
+
+```
+gh run view 46429317341 -R dhruvsharma1910/boardcheck --json jobs --jq '.jobs[] | .name + ": " + .conclusion'; sed -n '/^function viewCheck/p;/^function drawCheck/,/^function removeBtn/p' boardcheck/static/app.js | cut -c1-330
+```
+
+<details><summary>result</summary>
+
+```
+bundle (ubuntu-latest): success
+bundle (macos-latest): success
+bundle (windows-latest): success
+draft a release: skipped
+function viewCheck() { S.stage = null; S.part = null; if (!S.checks.some((c) => c.id === S.open)) S.open = S.checks.at(-1)?.id ?? null; drawCheck(); }
+function drawCheck() {
+  const input = picker(true, takePhotos);
+  const own = PRACTICE.find((b) => b.name === S.board.name);
+  const trySample = (S.board.name === "Sample board" || own) &&
+    h("button", { class: "btn", onclick: () => sampleChecks(own) }, own ? `Use the ${own.photos.length} practice photos` : "Use the 3 sample photos");
+  if (!S.checks.length) {
+    const zone = h("div", { class: "drop" }, h("div", { class: "glyph" }, ico("photos", 30)),
+      h("strong", {}, "Drop photos of the same board here"), h("span", {}, "One or many, taken from the same camera position"),
+      h("button", { class: "btn main", onclick: () => input.click() }, "Choose photos"), trySample, input);
+    dropTarget(zone, takePhotos);
+    return $("view").replaceChildren(h("div", { class: "big-empty" }, zone));
+  }
+  const counts = ["ok", "missing", "check", "unreadable"].map((st) => [st, S.checks.filter((c) => c.status === st).length]).filter(([, n]) => n);
+  const tally = h("div", { class: "tally" }, h("b", {}, String(S.checks.length), h("small", {}, S.checks.length === 1 ? "photo" : "photos")),
+    h("div", {}, counts.map(([st, n]) => h("span", { class: `dot ${st}`, title: `${n} ${WORD[st]}` }, ico(st, 12, 3.4), String(n)))));
+  const add = h("button", { class: "add", onclick: () => input.click() }, ico("upload", 20), "Add photos", h("span", {}, "or drop them here"));
+  const tray = h("div", { class: "tray" }, tally, add, input, S.checks.map((c) =>
+    h("button", { class: `tile ${c.status}`, "aria-pressed": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },
+      h("div", { class: "thumb" }, h("img", { src: photoUrl(c), alt: "" }), c.status !== "busy" && h("i", { class: "badge" }, ico(c.status, 14, 3.4))),
+      h("div", { class: "txt" }, h("b", {}, WORD[c.status]), h("span", {}, c.status === "busy" || c.status === "ok" ? c.file : summary(c))))));
+  dropTarget(tray, takePhotos);
+  const c = S.checks.find((q) => q.id === S.open);
+  const box = h("div", { class: "checks" }, tray);
+  $("view").replaceChildren(box);
+  if (c) drawOne(box, c);
+  mark();
+  tray.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function drawOne(box, c) {
+  const at = S.checks.indexOf(c), move = (d) => { const n = S.checks[at + d]; if (n) { S.open = n.id; S.part = null; drawCheck(); } };
+  const stats = ["present", "missing", "check"].map((v) => [v, c.parts.filter((p) => final(p) === v).length]).filter(([, n]) => n);
+  box.append(h("div", { class: `banner ${c.status}` },
+    h("div", { class: "mark" }, c.status === "busy" ? h("div", { class: "spin" }) : ico(c.status, 32, 3.4)),
+    h("div", { class: "say", role: "status" }, h("b", {}, c.status === "missing" ? `MISSING: ${some(named(c, "missing"))}` : c.status === "check" ? `CHECK BY EYE: ${some(named(c, "check"))}` : WORD[c.status]),
+      h("span", {}, c.status === "missing" ? (named(c, "check").length ? `Also check by eye: ${some(named(c, "check"))}` : c.file) : c.status === "check" ? "The app is not certain. Compare and decide." : summary(c))),
+    stats.length > 0 && h("div", { class: "stats" }, stats.map(([v, n]) => h("span", {}, `${n} ${LABEL[v].toLowerCase()}`))),
+[... 3113 more characters cut]
+```
+
+</details>
+
+**AI used Bash** Add focus keeping, stale-result recheck and compact layout for short screens
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+def sub(a, b, n=1):
+    global s
+    assert s.count(a) == n, (s.count(a), a[:80])
+    s = s.replace(a, b)
+
+# G. the keyboard's place survives a redraw of the result screen
+sub("""function drawCheck() {
+  const input = picker(true, takePhotos);""", """function drawCheck() {
+  const held = document.activeElement?.dataset?.k;  // the screen is rebuilt below: remember which control had the keyboard
+  const input = picker(true, takePhotos);""")
+sub("""  const add = h("button", { class: "add", onclick: () => input.click() }, ico("upload", 20), "Add photos", h("span", {}, "or drop them here"));""",
+    """  const add = h("button", { class: "add", "data-k": "add", onclick: () => input.click() }, ico("upload", 20), "Add photos", h("span", {}, "or drop them here"));""")
+sub("""    h("button", { class: `tile ${c.status}`, "aria-pressed": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },
+      h("div", { class: "thumb" }, h("img", { src: photoUrl(c), alt: "" }),""",
+    """    h("button", { class: `tile ${c.status}`, "data-k": "t" + c.id, "aria-pressed": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },
+      h("div", { class: "thumb" }, h("img", { src: photoUrl(c), alt: "", onerror: (e) => { e.target.style.visibility = "hidden"; } }),""")
+sub("""  if (c) drawOne(box, c);
+  mark();
+  tray.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}""", """  if (c) drawOne(box, c);
+  mark();
+  const now = tray.querySelector("[aria-pressed=true]");
+  now?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (held) ([...box.querySelectorAll("[data-k]")].find((el) => el.dataset.k === held && !el.disabled) ?? now)?.focus({ preventScroll: true });
+}""")
+sub("""h("button", { title: "Previous photo (left arrow key)", "aria-label": "Previous photo", disabled:""",
+    """h("button", { "data-k": "prev", title: "Previous photo (left arrow key)", "aria-label": "Previous photo", disabled:""")
+sub("""h("button", { title: "Next photo (right arrow key)", "aria-label": "Next photo", disabled:""",
+    """h("button", { "data-k": "next", title: "Next photo (right arrow key)", "aria-label": "Next photo", disabled:""")
+
+# H. a photo checked before the parts were changed says so, and can be checked again
+sub("""function viewCheck() { S.stage = null; S.part = null; if (!S.checks.some((c) => c.id === S.open)) S.open = S.checks.at(-1)?.id ?? null; drawCheck(); }""",
+    """function viewCheck() {
+  S.stage = null; S.part = null;
+  if (!S.checks.some((c) => c.id === S.open)) S.open = S.checks.at(-1)?.id ?? null;
+  drawCheck();
+  const old = S.checks.filter(stale);
+  if (old.length) toast(`${old.length === 1 ? "1 photo was" : old.length + " photos were"} checked before the parts were changed.`, { action: "Check again", run: () => recheck(old) });
+}
+// A result belongs to the parts list it was checked with. Has that list changed since?
+function stale(c) {
+  if (!c.parts.length || c.status === "busy") return false;
+  return c.parts.length !== S.parts.length || c.parts.some((p) => {
+    const q = S.parts.find((r) => r.id === p.id);
+    return !q || q.name.trim() !== p.name || ["x", "y", "w", "h"].some((k) => Math.abs(q[k] - p.box[k]) > .5);
+  });
+}
+async function recheck(list) {
+  const board = S.board;
+  for (const c of list) {
+    if (!S.checks.inclu
+[... 4700 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+syntax-ok
+synced
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__preview_stop** 
+
+```
+{
+ "serverId": "dc3c6041-0030-4022-9b0d-8dac9ac16f7b"
+}
+```
+
+**AI used mcp__Claude_Browser__preview_start** 
+
+```
+{
+ "name": "boardcheck-scratch"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Server dc3c6041-0030-4022-9b0d-8dac9ac16f7b stopped
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+{
+  "serverId": "44cf0aa6-6dd0-4bd7-8c5b-dea44efcce6a",
+  "port": 8377,
+  "name": "boardcheck-scratch",
+  "reused": false,
+  "previewId": "preview-local_32173126-58f3-4b8f-9b87-79cb94f9edf7",
+  "tabId": "seed"
+}
+Server started on port 8377. Opened tab "seed" at http://localhost:8377. Use tabId "seed" with read_page / computer / navigate; serverId is for preview_stop and preview_logs only.
+```
+
+</details>
+
+**AI used Bash** Screenshot the result screen at two short laptop sizes
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; shot() { "$CH" --headless=new --disable-gpu --hide-scrollbars --blink-settings=preferredColorScheme=1 --user-data-dir=$SP/chrome-prof --window-size=$3 --virtual-time-budget=7000 --screenshot=$SP/shots/$1.png "http://127.0.0.1:8377/$2" >/dev/null 2>&1; }; shot s720 "#/26d16d53a31f/3/111ae05a6122" 1280,720; shot s620 "#/26d16d53a31f/3/111ae05a6122" 1280,620; cd $SP/shots && ~/Desktop/PCB/.venv/bin/python -c "
+import cv2, numpy as np
+a, b = cv2.imread('s720.png'), cv2.imread('s620.png')
+b = cv2.copyMakeBorder(b, 0, a.shape[0]-b.shape[0], 0, 0, cv2.BORDER_CONSTANT, value=(255,255,255))
+cv2.imwrite('short.jpg', np.hstack([a, np.full((a.shape[0], 12, 3), 255, np.uint8), b]), [cv2.IMWRITE_JPEG_QUALITY, 90]); print(a.shape, b.shape)"
+```
+
+<details><summary>result</summary>
+
+```
+(720, 1280, 3) (720, 1280, 3)
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+### AI (2026-11-30 13:38 UTC)
+
+Checking the result screen now fits short laptop windows (1280×720 and 1280×620).
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/short.jpg
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/short.jpg"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "resize_window",
+   "input": {
+    "width": 1440,
+    "height": 900
+   }
+  },
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "location.hash = '#/'; await new Promise(r=>setTimeout(r,900)); window.dropFiles = async (sel, names) => { const dt = new DataTransfer(); for (const n of names) dt.items.add(new File([await (await fetch('/api/samples/' + n)).blob()], n, { type: 'image/jpeg' })); document.querySelector(sel).dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }; await dropFiles('.drop', ['reference.jpg']); await new Promise(r=>setTimeout(r,2500)); location.hash"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[resize_window] Viewport set to 1440x900 on this tab (scaled down to fit if larger than the pane). Reset it with preset "desktop" as soon as you finish testing; the desktop app also clears a size you set when your turn ends or the pane's width changes, so set it again if you still need it. If the user wants to keep a phone or tablet size after your turn, they can pick Mobile or Tablet in the pane's Viewport menu; a custom size you simply set again next turn.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://localhost:8377/
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "#/493fc0179447/2"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796045900226-tleke9.jpg]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "coordinate": [
+     280,
+     305
+    ],
+    "action_summary": "Clicks the push button on the board photo"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "coordinate": [
+     485,
+     187
+    ],
+    "action_summary": "Clicks an inductor on the board photo"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "document.querySelectorAll('.namer').length + ' namer(s), value: ' + document.querySelector('.namer input')?.value + ', wait class: ' + document.querySelector('.stage').classList.contains('wait')"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:left_click] left_click at (280, 305)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:left_click] left_click at (485, 187)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "1 namer(s), value: Inductor 1, wait class: false"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796045909419-d2ef40.jpg]
+```
+
+</details>
+
+**AI used Bash** Fix the empty-list layout and sync the preview
+
+```
+cd ~/Desktop/PCB && .venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.css"); c = p.read_text()
+a = ".empty b { color: var(--ink); }"
+assert c.count(a) == 1
+c = c.replace(a, a + "\n.list .empty li { display: list-item; padding: 0; border-radius: 0; background: none; }")
+p.write_text(c)
+EOF
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; rsync -a --delete --exclude __pycache__ boardcheck/ $SP/bc/boardcheck/ && echo synced
+```
+
+<details><summary>result</summary>
+
+```
+synced
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "const b = await (await fetch('/api/boards/26d16d53a31f')).json(); const parts = b.parts.map(({id,name,x,y,w,h}) => ({id,name,x,y,w,h})); parts[0].name = 'C-test'; const r = await fetch('/api/boards/26d16d53a31f/parts', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(parts)}); r.status + ' ' + (await r.json()).parts[0].name"
+   }
+  },
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/#/26d16d53a31f/3"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "location.reload(); 1"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "document.querySelector('#toast').textContent + ' | again button: ' + !!document.querySelector('.again') + ' | ' + document.querySelector('.banner .say').textContent"
+   }
+  },
+  {
+   "name": "find",
+   "input": {
+    "query": "Check again"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] "200 C-test"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/493fc0179447/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[navigate] navigated to http://localhost:8377/#/26d16d53a31f/3
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] 1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/3e81b5c584cc")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/3e81b5c584cc")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "3 photos were checked before the parts were changed.Check again | again button: true | MISSING: Capacitor 9photo-3-harsh-light.jpg"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/3e81b5c584cc")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[find] Found 1 match(es) for "Check again":
+- button "Check again" [ref_182]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/3e81b5c584cc")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "ref": "ref_182",
+    "action_summary": "Re-checks the three photos against the changed parts list"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "for (let i = 0; i < 40 && (document.querySelector('.tile.busy') || document.querySelector('.again')); i++) await new Promise(r=>setTimeout(r,500)); const cs = await (await fetch('/api/boards/26d16d53a31f/checks')).json(); JSON.stringify({n: cs.length, statuses: cs.map(c=>c.status), first: cs.map(c=>c.parts[0].name), again: !!document.querySelector('.again'), tiles: document.querySelectorAll('.tile').length, hash: location.hash})"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "screenshot"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:left_click] left_click at (928, 848) [ref_182]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/3e81b5c584cc")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "{\"n\":3,\"statuses\":[\"ok\",\"missing\",\"missing\"],\"first\":[\"C-test\",\"C-test\",\"C-test\"],\"again\":false,\"tiles\":3,\"hash\":\"#/26d16d53a31f/3/27a90a923c0c\"}"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/27a90a923c0c")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:screenshot] Screenshot size: 800x499
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/27a90a923c0c")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[image]
+[Image: source: ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tool-results/mcp-Claude_Browser-blob-1796045932323-v5rmmc.jpg]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "const b = await (await fetch('/api/boards/26d16d53a31f')).json(); const parts = b.parts.map(({id,name,x,y,w,h}) => ({id,name,x,y,w,h})); parts[0].name = 'Capacitor 1'; const r = await fetch('/api/boards/26d16d53a31f/parts', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(parts)}); location.reload(); r.status"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "find",
+   "input": {
+    "query": "Check again"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] 200
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/27a90a923c0c")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/27a90a923c0c")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[find] Found 1 match(es) for "Check again":
+- button "Check again" [ref_182]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/27a90a923c0c")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "computer",
+   "input": {
+    "action": "left_click",
+    "ref": "ref_182",
+    "action_summary": "Re-checks the three photos against the restored parts list"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "for (let i = 0; i < 40 && (document.querySelector('.tile.busy') || document.querySelector('.again')); i++) await new Promise(r=>setTimeout(r,500)); const cs = await (await fetch('/api/boards/26d16d53a31f/checks')).json(); JSON.stringify(cs.map(c=>[c.id, c.status, c.file]))"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[computer:left_click] left_click at (928, 848) [ref_182]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/27a90a923c0c")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "[[\"de2b2e032a1c\",\"ok\",\"photo-1-complete.jpg\"],[\"4e84983ac836\",\"missing\",\"photo-2-missing.jpg\"],[\"1d3db9a7c316\",\"missing\",\"photo-3-harsh-light.jpg\"]]"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/3/1d3db9a7c316")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+### AI (2026-11-30 13:39 UTC)
+
+All the review fixes check out in the browser (one naming box at a time, recheck after parts change, fits short screens). Running tests, re-capturing the screenshots, and committing.
+
+**AI used Bash** Run all tests and re-capture the README screenshots
+
+```
+.venv/bin/python -m unittest discover -s tests 2>&1 | grep -E "^(Ran|OK|FAILED|ERROR|FAIL)"; SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; shot() { "$CH" --headless=new --disable-gpu --hide-scrollbars $3 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=7000 --screenshot=$SP/shots/$1.png "http://127.0.0.1:8377/$2" >/dev/null 2>&1; }; L=--blink-settings=preferredColorScheme=1; shot r-missing "#/26d16d53a31f/3/4e84983ac836" $L; shot r-ok "#/26d16d53a31f/3/de2b2e032a1c" $L; shot r-naming "#/26d16d53a31f/2" $L; shot r-dark "#/26d16d53a31f/3/1d3db9a7c316"; .venv/bin/python - <<EOF
+import cv2
+for a, b in (("r-missing", "missing"), ("r-ok", "ok"), ("r-naming", "naming"), ("r-dark", "dark")):
+    cv2.imwrite("docs/%s.jpg" % b, cv2.imread("$SP/shots/%s.png" % a), [cv2.IMWRITE_JPEG_QUALITY, 86])
+EOF
+ls -la docs/*.jpg | awk '{print $5, $9}'
+```
+
+<details><summary>result</summary>
+
+```
+Ran 64 tests in 46.287s
+OK
+183765 docs/dark.jpg
+181621 docs/missing.jpg
+33913 docs/naming.jpg
+158196 docs/ok.jpg
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/docs/naming.jpg
+
+```
+{
+ "file_path": "~/Desktop/PCB/docs/naming.jpg"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "navigate",
+   "input": {
+    "url": "http://localhost:8377/#/26d16d53a31f/2"
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "window.addEventListener('error', e => (window.__errs ||= []).push(e.message)); window.addEventListener('unhandledrejection', e => (window.__errs ||= []).push(String(e.reason && e.reason.stack || e.reason))); location.hash = '#/26d16d53a31f/3'; await new Promise(r=>setTimeout(r,1500)); location.hash = '#/26d16d53a31f/2'; await new Promise(r=>setTimeout(r,1500)); JSON.stringify(window.__errs || []) + ' | children: ' + document.querySelector('#view').children.length"
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[navigate] navigated to http://localhost:8377/#/26d16d53a31f/2
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "[] | children: 1"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used mcp__Claude_Browser__browser_batch** 
+
+```
+{
+ "actions": [
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "location.reload(); 1"
+   }
+  },
+  {
+   "name": "computer",
+   "input": {
+    "action": "wait",
+    "duration": 2
+   }
+  },
+  {
+   "name": "javascript_tool",
+   "input": {
+    "action": "javascript_exec",
+    "text": "location.hash + ' | view children: ' + document.querySelector('#view').children.length + ' | list rows: ' + document.querySelectorAll('.list li').length"
+   }
+  },
+  {
+   "name": "read_console_messages",
+   "input": {
+    "limit": 6
+   }
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+[javascript_tool:javascript_exec] 1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[javascript_tool:javascript_exec] "#/26d16d53a31f/2 | view children: 1 | list rows: 30"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+[read_console_messages] [error] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "BoardCheck" ("http://localhost:8377/#/26d16d53a31f/2")
+- Viewport: emulating 1440x900 (you set this; reset it with preset "desktop" when you finish testing; the app also clears it when your turn ends or the pane's width changes)
+```
+
+</details>
+
+**AI used Bash** Retry the naming screenshot and dump the page to see what rendered
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; for i in 1 2 3; do "$CH" --headless=new --disable-gpu --hide-scrollbars --blink-settings=preferredColorScheme=1 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=7000 --screenshot=$SP/shots/n$i.png "http://127.0.0.1:8377/#/26d16d53a31f/2" >/dev/null 2>&1; ls -la $SP/shots/n$i.png | awk '{print $5}'; done; "$CH" --headless=new --disable-gpu --user-data-dir=$SP/chrome-prof --virtual-time-budget=7000 --dump-dom "http://127.0.0.1:8377/#/26d16d53a31f/2" 2>/dev/null | grep -o '<main id="view">.\{0,300\}' | head -3
+```
+
+<details><summary>result</summary>
+
+```
+39019
+39019
+39019
+<main id="view"><div class="split enter"><div class="stage edit" tabindex="0" aria-label="Photo of the good board"><div class="pan" style="transform: translate(248.667px, 12px) scale(0.455208);"><img alt="Photo of the good board" src="/api/boards/26d16d53a31f/reference.jpg" style="width: 1280px; height: 960px;"><sv
+```
+
+</details>
+
+**AI used Bash** Make entrance animations never fully hide content; retry the screenshot
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.css"); c = p.read_text()
+for a, b in (("@keyframes rise { from { opacity: 0; transform: translateY(6px); } }", "/* Entrances start part-visible: if a browser holds an animation at its first frame (a background tab), nothing is hidden. */\n@keyframes rise { from { opacity: .4; transform: translateY(6px); } }"),
+             ("@keyframes pop { from { transform: scale(.5); opacity: 0; } }", "@keyframes pop { from { transform: scale(.6); opacity: .4; } }")):
+    assert c.count(a) == 1, a
+    c = c.replace(a, b)
+p.write_text(c)
+EOF
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; rsync -a --delete --exclude __pycache__ boardcheck/ $SP/bc/boardcheck/; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; "$CH" --headless=new --disable-gpu --hide-scrollbars --blink-settings=preferredColorScheme=1 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=15000 --screenshot=$SP/shots/r-naming.png "http://127.0.0.1:8377/#/26d16d53a31f/2" >/dev/null 2>&1; ls -la $SP/shots/r-naming.png | awk '{print $5}'
+```
+
+<details><summary>result</summary>
+
+```
+646773
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-naming.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/r-naming.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+### AI (2026-11-30 13:41 UTC)
+
+The naming screenshot is fine now (it was a capture-timing artifact; I also made entrance animations never fully hide content, for safety). Saving screenshots and committing the review fixes.
+
+**AI used Bash** Save final screenshots and commit the review fixes in three commits
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; shot() { "$CH" --headless=new --disable-gpu --hide-scrollbars $3 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=15000 --screenshot=$SP/shots/$1.png "http://127.0.0.1:8377/$2" >/dev/null 2>&1; }; L=--blink-settings=preferredColorScheme=1; shot r-missing "#/26d16d53a31f/3/4e84983ac836" $L; shot r-ok "#/26d16d53a31f/3/de2b2e032a1c" $L; shot r-dark "#/26d16d53a31f/3/1d3db9a7c316"; .venv/bin/python - <<EOF
+import cv2
+for a, b in (("r-missing", "missing"), ("r-ok", "ok"), ("r-naming", "naming"), ("r-dark", "dark")):
+    cv2.imwrite("docs/%s.jpg" % b, cv2.imread("$SP/shots/%s.png" % a), [cv2.IMWRITE_JPEG_QUALITY, 86])
+EOF
+ls -la docs/*.jpg | awk '{print $5, $9}'; node --check boardcheck/static/app.js && git add boardcheck/pipeline.py boardcheck/server.py tests/test_server.py && git commit -q -m "Saving a crowded board no longer re-measures every part; how visible each part is stays with the board" && git add boardcheck/imaging.py tests/test_engine.py && git commit -q -m "16-bit grey photos keep their shades; the size message matches the real limit" && git add boardcheck/static docs/*.jpg && git commit -q -m "Fixes from the code review: one naming box at a time, outlines keep their thickness, results fit short windows, changed parts mean a recheck" && git log --oneline | head -4 && git status --short
+```
+
+<details><summary>result</summary>
+
+```
+183765 docs/dark.jpg
+181616 docs/missing.jpg
+184585 docs/naming.jpg
+158196 docs/ok.jpg
+de7ebd1 Fixes from the code review: one naming box at a time, outlines keep their thickness, results fit short windows, changed parts mean a recheck
+a406d2c 16-bit grey photos keep their shades; the size message matches the real limit
+5f55123 Saving a crowded board no longer re-measures every part; how visible each part is stays with the board
+73d0fc0 AI collaboration doc: ten decisions and three excerpts, as the brief asks; the review as decision 10
+```
+
+</details>
+
+**AI used Read** ~/Desktop/PCB/docs/missing.jpg
+
+```
+{
+ "file_path": "~/Desktop/PCB/docs/missing.jpg"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Measure how often a different board passes the line-up test
+
+```
+ls samples/boards/red samples/boards/blue | head -20 && .venv/bin/python - <<'EOF'
+import json, cv2
+from pathlib import Path
+from boardcheck.pipeline import Reference, check_photo
+from boardcheck.decide import Model
+m = Model.load(); root = Path("samples/boards")
+names = sorted(p.name for p in root.iterdir() if p.is_dir())
+res = {}
+for k in (1, 2, 3, 6):
+    passed = 0; tried = 0
+    for a in names:
+        parts = json.loads((root / a / "parts.json").read_text())["parts"]
+        ref_img = cv2.imread(str(root / a / "reference.jpg"))
+        for i in range(0, len(parts) - k + 1, max(1, len(parts) // 4)):
+            sub = [dict(id=f"p{j}", **{kk: p[kk] for kk in ("name", "x", "y", "w", "h")}) for j, p in enumerate(parts[i:i + k])]
+            ref = Reference(ref_img, sub)
+            for b in names:
+                if b == a: continue
+                other = cv2.imread(str(root / b / "reference.jpg"))
+                tried += 1; passed += check_photo(ref, other, m).status != "unreadable"
+    res[k] = (passed, tried)
+print(res)
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+samples/boards/blue:
+1-good.jpg
+2-one-missing.jpg
+3-three-missing.jpg
+4-good-harsh-light.jpg
+5-one-missing-harsh-light.jpg
+6-wrong-board.jpg
+parts.json
+reference.jpg
+
+samples/boards/red:
+1-good.jpg
+2-one-missing.jpg
+3-three-missing.jpg
+4-good-harsh-light.jpg
+5-one-missing-harsh-light.jpg
+6-wrong-board.jpg
+parts.json
+reference.jpg
+{1: (48, 80), 2: (5, 80), 3: (1, 80), 6: (0, 60)}
+```
+
+</details>
+
+**AI used Bash** Record the code review's findings and the measured limit in the docs
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+def patch(path, pairs):
+    p = Path(path); s = p.read_text()
+    for a, b in pairs:
+        assert s.count(a) == 1, (path, s.count(a), a[:70])
+        s = s.replace(a, b)
+    p.write_text(s)
+
+patch("AI_COLLAB.md", [
+("""- **Two more AI reviewers**, started by the AI with no knowledge of its reasoning, one for the code and one for these documents against the brief. The document reviewer found that this file had 14 decisions and 7 excerpts where the brief asks for 5 to 10 and 2 to 3, that RESEARCH.md still said "no training" after a trained network shipped, that the chat export had dropped one message of mine, and that the README screenshots dated from the first build. All fixed.
+""", """- **Two more AI reviewers**, started by the AI with no knowledge of its reasoning, one for the code and one for these documents against the brief.
+  - The document reviewer found that this file had 14 decisions and 7 excerpts where the brief asks for 5 to 10 and 2 to 3, that RESEARCH.md still said "no training" after a trained network shipped, that the chat export had dropped one message of mine, and that the README screenshots dated from the first build. All fixed.
+  - The code reviewer tried rotated, portrait, 12 to 108 megapixel, transparent, HEIC and non-photo files and found no wrong answer or crash in the checking engine. It found a dozen faults in the page. The worst: a second click while the first was still being answered left a naming box that could not be closed; the result screen did not fit a window under 870 px tall, which is most laptops; box outlines thinned to 1 px on phone-size photos; and photos could be checked against a parts list that had not been saved. Fixed, with tests where a test can reach.
+  - One limit it found is not fixed, only measured and written down: with a single part named, a photo of a different practice board passed the line-up test in 48 of 80 tries (2 parts: 5 of 80; 6 parts: 0 of 60).
+"""),
+("""- RESEARCH.md went on saying the method needs "no training" after a trained network had shipped.""",
+ """- RESEARCH.md went on saying the method needs "no training" after a trained network had shipped.
+- Every photo it tested the page with was 1,280 pixels wide, so it never saw that outlines thin out on a phone photo, or that the result screen needs a tall window. A reviewer measuring other sizes found both.
+- On a board with hundreds of parts, each rename made the app measure every part again, about 4 seconds for 223 parts. It now measures only new or moved boxes."""),
+])
+
+patch("README.md", [
+("""reload comes back to the same board and photo. *Save results* writes a CSV of every
+photo. The moon button in the top bar switches between light and dark.""",
+ """reload comes back to the same board and photo. *Save results* writes a CSV of every
+photo. If you change the parts after checking photos, the app says so and offers to
+check them again. The moon button in the top bar switches between light and dark."""),
+])
+
+patch("ARCHITECTURE.md", [
+("""5. **Show** (`static/app.js`). The boxes are mapped back on to the uploaded photo. A close call shows both crops side by side and the operator decides.""",
+ """5. **Show** (`static/app.js`). The boxes are mapped back on to the uploaded photo. Each part can be opened beside the good board, with a dial showing where its measurements fall between "in place" and "missing". A close call is the operator's to decide."""),
+("""- A part swappe
+[... 771 more characters cut]
+```
+
+<details><summary>result</summary>
+
+```
+## Where it will fail
+
+- A part nearly the same colour as the board, with its pads left behind, in poor light. The app warns while you name such a part ("Faint", "Hard to see").
+- A perfectly plain board on which every named part is missing. There is nothing left to align to, so the photo is refused.
+- A part swapped for a similar one, or fitted backwards. That is a different job from "missing".
+- A different board, when only one or two parts are named. The line-up test looks at the board around the named parts, and one part gives it little to go on: with one part named, a photo of another practice board passed it in 48 of 80 tries; with six named, 0 of 60. Name several parts spread over the board.
+- A real board with a part really removed has not been photographed and tested. The check is measured on drawn boards, and on real photos with parts painted out ([bench/RESULTS-real.md](bench/RESULTS-real.md)).
+- A camera moved far enough to see the sides of tall parts. The brief says the camera is fixed.
+
+## Safety of the local server
+
+It listens on 127.0.0.1 only and rejects any other Host header, so another website cannot talk to it. A content security policy lets the page load from this server and nowhere else. Board ids are checked before they become paths. Uploads are capped at 40 MB and 80 megapixels.
+```
+
+</details>
+
+**AI used Bash** Commit the doc updates and re-export the full chat
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+def patch(path, pairs):
+    p = Path(path); s = p.read_text()
+    for a, b in pairs:
+        assert s.count(a) == 1, (path, s.count(a), a[:70])
+        s = s.replace(a, b)
+    p.write_text(s)
+patch("ARCHITECTURE.md", [("Uploads are capped at 40 MB and 80 megapixels.", "Uploads are capped at 40 MB and 160 megapixels.")])
+patch("AI_COLLAB.md", [("Fixed, with tests where a test can reach.", "All fixed. The server-side fixes have tests; the page fixes were checked in a browser at 1280x720 and 1280x620.")])
+EOF
+git add README.md ARCHITECTURE.md AI_COLLAB.md && git commit -q -m "Docs: what the code review found, and the wrong-board limit it measured" && .venv/bin/python chat/export_chat.py ~/.claude/projects/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59.jsonl
+```
+
+<details><summary>result</summary>
+
+```
+~/Desktop/PCB/chat/full-chat.md 1675 KB 33 from me, 222 from the AI
+```
+
+</details>
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
