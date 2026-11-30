@@ -20,7 +20,7 @@ part counts as missing by comparing with the good photo.
 2. **Align** (`align.py`). Propose up to four alignments (as taken, feature match, feature match near the parts, fine-tuned), score each on the board right around the named parts, keep the best. Then remove small local bends. If the best score is below 0.30 the photo is refused, not judged.
 3. **Measure** (`evidence.py`). For each named part: shape, edges, the same two on the part's core, colour, outline, and whether the box now looks like bare board. The structural ones are divided by this photo's own noise floor, measured on board that should not have changed.
 4. **Decide** (`decide.py`). A logistic regression over those seven numbers gives 0 to 1. Two cut-offs make three answers: in place, check by eye, missing.
-5. **Show** (`static/app.js`). The boxes are mapped back on to the uploaded photo. A close call shows both crops side by side and the operator decides.
+5. **Show** (`static/app.js`). The boxes are mapped back on to the uploaded photo. Each part can be opened beside the good board, with a dial showing where its measurements fall between "in place" and "missing". A close call is the operator's to decide.
 
 ## Trade-offs
 
@@ -42,8 +42,10 @@ part counts as missing by comparing with the good photo.
 - A part nearly the same colour as the board, with its pads left behind, in poor light. The app warns while you name such a part ("Faint", "Hard to see").
 - A perfectly plain board on which every named part is missing. There is nothing left to align to, so the photo is refused.
 - A part swapped for a similar one, or fitted backwards. That is a different job from "missing".
+- A different board, when only one or two parts are named. The line-up test looks at the board around the named parts, and one part gives it little to go on: with one part named, a photo of another practice board passed it in 48 of 80 tries; with six named, 0 of 60. Name several parts spread over the board.
+- A real board with a part really removed has not been photographed and tested. The check is measured on drawn boards, and on real photos with parts painted out ([bench/RESULTS-real.md](bench/RESULTS-real.md)).
 - A camera moved far enough to see the sides of tall parts. The brief says the camera is fixed.
 
 ## Safety of the local server
 
-It listens on 127.0.0.1 only and rejects any other Host header, so another website cannot talk to it. A content security policy lets the page load from this server and nowhere else. Board ids are checked before they become paths. Uploads are capped at 40 MB and 80 megapixels.
+It listens on 127.0.0.1 only and rejects any other Host header, so another website cannot talk to it. A content security policy lets the page load from this server and nowhere else. Board ids are checked before they become paths. Uploads are capped at 40 MB and 160 megapixels.

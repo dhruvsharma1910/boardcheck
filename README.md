@@ -73,7 +73,8 @@ python3 tools/bundle.py
 Click a part in the list to zoom to it and see it beside the good board, with a dial
 showing how sure the app is. The left and right arrow keys move between photos. A
 reload comes back to the same board and photo. *Save results* writes a CSV of every
-photo. The moon button in the top bar switches between light and dark.
+photo. If you change the parts after checking photos, the app says so and offers to
+check them again. The moon button in the top bar switches between light and dark.
 
 Each practice board comes with six photos (*Use the 6 practice photos*): complete, one part
 missing, three missing, the same in harsh light, and a different board that should come
