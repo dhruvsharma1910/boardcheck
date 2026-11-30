@@ -43,13 +43,42 @@ function toast(text, { bad = false, action, run } = {}) {
 }
 const oops = (e) => toast(e.message, { bad: true });
 
+// Icons are drawn from these paths, not fetched: the app uses no files from outside.
+const ICO = {
+  upload: "M12 16V4M7 9l5-5 5 5M5 20h14", find: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15v4M17 17h4",
+  pins: "M4 9h16v6H4zM8 9V5M12 9V5M16 9V5M8 19v-4M12 19v-4M16 19v-4", undo: "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",
+  save: "M12 4v12M7 11l5 5 5-5M5 20h14", bin: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7",
+  board: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4", tag: "M3 12V4h8l10 10-8 8zM7.5 8.5h.01",
+  photos: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z", search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4",
+  moon: "M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z", arrow: "M5 12h14M13 6l6 6-6 6",
+  sun: "M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6L4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 17a5 5 0 100-10 5 5 0 000 10z",
+  ok: "M5 13l5 5L20 6", missing: "M6 6l12 12M18 6L6 18", check: "M12 5v9M12 18.5v.5", unreadable: "M5 12h14", busy: "M5 12h14" };
+const ico = (name, size = 18, width = 2) => {
+  const g = s("svg", { class: "ico", viewBox: "0 0 24 24", width: size, height: size, "stroke-width": width, "aria-hidden": "true" });
+  g.append(s("path", { d: ICO[name] })); return g;
+};
+
+// Light or dark: the computer's own setting at first, then whatever was last picked here.
+const kept = (() => { try { return localStorage.getItem("boardcheck-theme"); } catch { return null; } })();
+let dark = (kept ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+function showTheme() {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $("theme").replaceChildren(ico(dark ? "sun" : "moon", 20));
+}
+$("theme").onclick = () => { dark = !dark; try { localStorage.setItem("boardcheck-theme", dark ? "dark" : "light"); } catch { /* not kept */ } showTheme(); };
+showTheme();
+
 // ---------------------------------------------------------------- state
 const S = { step: 1, board: null, parts: [], sel: null, undo: [], checks: [], open: null, part: null, stage: null };
 
 function steps() {
   const items = [["Good board", true], ["Name parts", !!S.board], ["Check photos", !!S.board && S.parts.length > 0]];
-  $("steps").replaceChildren(...items.map(([t, on], i) =>
-    h("button", { disabled: !on, "aria-current": S.step === i + 1 ? "step" : null, onclick: () => go(i + 1) }, h("b", {}, String(i + 1)), t)));
+  $("steps").replaceChildren(...items.flatMap(([t, on], i) => {
+    const done = i + 1 < S.step;
+    return [i > 0 && h("i", { class: i < S.step ? "done" : "" }),
+      h("button", { class: done ? "done" : "", disabled: !on, "aria-current": S.step === i + 1 ? "step" : null, onclick: () => go(i + 1) },
+        h("b", {}, done ? ico("ok", 15, 3.2) : String(i + 1)), t)];
+  }).filter(Boolean));
   $("which").textContent = S.board ? S.board.name : "";
 }
 async function go(step) {
@@ -58,6 +87,24 @@ async function go(step) {
   if (step === 1) S.board = null;
   steps();
   ({ 1: viewStart, 2: viewName, 3: viewCheck })[step]();
+  $("view").firstElementChild?.classList.add("enter");
+  mark();
+}
+// The address keeps the board, the step and the open photo, so a reload comes back to the same place.
+function mark() {
+  const photo = S.step === 3 && S.open && !S.open.startsWith("busy") ? "/" + S.open : "";
+  const want = S.board ? `#/${S.board.id}/${S.step}${photo}` : "#/";
+  if (location.hash !== want) history.replaceState(null, "", want);
+}
+async function resume() {
+  const m = location.hash.match(/^#\/([\w-]+)\/([23])(?:\/([\w-]+))?$/);
+  if (m) {
+    try {
+      const board = await api(`/boards/${m[1]}`);
+      return await openBoard(board, m[2] === "3" && board.parts.length ? 3 : 2, m[3]);
+    } catch { /* that board is gone: start again */ }
+  }
+  go(1);
 }
 $("home").onclick = () => go(1);
 
@@ -92,19 +139,28 @@ async function viewStart() {
   };
   const input = picker(false, take);
   const zone = h("div", { class: "drop" },
-    h("strong", {}, "Drop a photo of a good board here"), h("span", {}, "or"),
+    h("div", { class: "glyph" }, ico("upload", 30)),
+    h("strong", {}, "Drop a photo of a good board here"),
     h("button", { class: "btn main", onclick: () => input.click() }, "Choose a photo"), input,
     h("span", {}, "Every part should be fitted. JPG, PNG, WebP or HEIC."));
   dropTarget(zone, take);
-  const saved = h("section", { class: "saved" }), practice = h("span", {});
-  $("view").replaceChildren(h("div", { class: "start" },
-    h("h1", {}, "Start with a good board"),
-    h("p", {}, "BoardCheck compares every photo with this one. You only name the parts once."),
-    zone, h("div", { class: "sample" }, "No photo to hand? ", h("button", { class: "link", onclick: () => loadSample() }, "Try the sample board"), practice), saved));
+  const saved = h("section", { class: "saved" });
+  const tryIt = h("div", { class: "try" }, "No photo to hand?", h("button", { class: "chip", onclick: () => loadSample() }, ico("board", 16), "Try the sample board"));
+  const how = [["board", "One good photo", "Every part fitted, the whole board in the frame."],
+    ["tag", "Name the parts once", "Click a part, drag a box, or let the app find and name them."],
+    ["photos", "Check every photo", "OK in green, or the missing parts named and marked."]];
+  $("view").replaceChildren(h("div", { class: "start" }, h("div", {},
+    h("div", { class: "eyebrow" }, "Step 1 of 3"),
+    h("h1", {}, "Start with a ", h("em", {}, "good board")),
+    h("p", { class: "lede" }, "BoardCheck compares every photo with this one and tells you which named parts are missing. You only name the parts once."),
+    zone,
+    h("ol", { class: "how" }, how.map(([i, t, d]) => h("li", {}, h("b", {}, ico(i, 20)), h("div", {}, h("strong", {}, t), h("span", {}, d))))),
+    tryIt, saved)));
   try {
     PRACTICE = await api("/practice");
-    if (PRACTICE.length) practice.append(h("br"), "Practice boards, parts already named: ",
-      ...PRACTICE.map((b) => h("button", { class: "link", onclick: () => loadSample(b) }, b.id)));
+    const tint = { black: "#1d2126", blue: "#1f4fa8", purple: "#5b2a86", red: "#b3261e", white: "#f1f1ec" };
+    if (PRACTICE.length) tryIt.append("Practice boards, parts already named:",
+      ...PRACTICE.map((b) => h("button", { class: "chip", title: b.name, onclick: () => loadSample(b) }, h("i", { style: `background:${tint[b.id] || "#888"}` }), b.id)));
   } catch (e) { oops(e); }
   try {
     const boards = await api("/boards");
@@ -119,8 +175,8 @@ async function viewStart() {
         } }, "×")))));
   } catch (e) { oops(e); }
 }
-async function openBoard(board, step) {
-  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = null; S.part = null;
+async function openBoard(board, step, open = null) {
+  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = open; S.part = null;
   S.checks = await api(`/boards/${board.id}/checks`);
   await go(step);
 }
@@ -145,7 +201,7 @@ class Stage {
     this.svg = s("svg");
     this.pan = h("div", { class: "pan" }, this.img, this.svg);
     this.el = h("div", { class: "stage" + (edit ? " edit" : ""), tabIndex: 0, "aria-label": label }, this.pan,
-      h("div", { class: "zoom", onpointerdown: (e) => e.stopPropagation() },
+      h("div", { class: "zoom glass", onpointerdown: (e) => e.stopPropagation() },
         h("button", { title: "Zoom out", "aria-label": "Zoom out", onclick: () => this.zoom(1 / 1.4) }, "−"),
         h("button", { onclick: () => { this.touched = false; this.fit(); } }, "Fit"),
         h("button", { title: "Zoom in", "aria-label": "Zoom in", onclick: () => this.zoom(1.4) }, "+")));
@@ -195,9 +251,10 @@ class Stage {
     for (const q of order) {
       const col = { part: "#ffd23f", present: "#ffffff", missing: "#ff3b30", check: "#ffb300", rubber: "#ffd23f" }[q.kind];
       const pts = q.pts.map((p) => p.join(",")).join(" "), quiet = q.kind === "present" && !q.selected;
+      if (q.kind === "missing" && !this.edit) out.push(s("polygon", { class: "halo", points: pts, stroke: col, "stroke-opacity": 0, "stroke-width": 16 }));
       if (!quiet) out.push(s("polygon", { points: pts, stroke: "#000", "stroke-opacity": .55, "stroke-width": q.kind === "missing" ? 7 : 5 }));
-      out.push(s("polygon", { points: pts, stroke: q.selected && this.edit ? "#5fa8ff" : col, "stroke-opacity": quiet ? .5 : 1,
-        "stroke-width": q.kind === "missing" ? 4 : quiet ? 1.5 : 2.5, "stroke-dasharray": q.kind === "check" ? "7 5" : null,
+      out.push(s("polygon", { class: q.hot ? "hot" : null, points: pts, stroke: q.selected && this.edit ? "#5fa8ff" : col, "stroke-opacity": quiet ? .5 : 1,
+        "stroke-width": q.kind === "missing" ? 4 : q.hot ? 4 : quiet ? 1.5 : 2.5, "stroke-dasharray": q.kind === "check" ? "7 5" : null,
         "data-id": q.id, style: "pointer-events:all;cursor:" + (this.edit ? "move" : "pointer") }));
       if (q.kind === "missing") {  // a cross as well as a colour
         const [a, b, c, d] = q.pts;
@@ -290,11 +347,17 @@ function viewName() {
   const st = new Stage({ edit: true, label: "Photo of the good board" });
   S.stage = st;
   ui = { hint: h("div", { class: "hint" }, "Click a part, or drag a box around it"), list: h("ul", { class: "list" }),
-    next: h("button", { class: "btn main", onclick: () => go(3) }, "Check photos"), count: h("p", {}),
-    find: h("button", { class: "btn small", onclick: findAll, title: "Box every part the app can see and name it by its kind (Resistor, Capacitor, Chip, Connector, ...). Remove any box that is not a part." }, "Find all parts"),
-    pins: h("button", { class: "btn small", onclick: () => labelPins(), title: "Split the selected connector into its pins, each named by what it means" }, "Label pins") };
-  st.el.append(ui.hint);
-  ui.head = h("header", {}, h("h2", {}, "Parts on this board"), ui.count, h("div", { class: "row tools" }, ui.find, ui.pins));
+    next: h("button", { class: "btn main", onclick: () => go(3) }, "Check photos", ico("arrow", 18, 2.4)), count: h("span", { class: "count" }),
+    find: h("button", { class: "btn small soft", onclick: findAll, title: "Box every part the app can see and name it by its kind (Resistor, Capacitor, Chip, Connector, ...). Remove any box that is not a part." }, ico("find", 17), "Find all parts"),
+    pins: h("button", { class: "btn small", onclick: () => labelPins(), title: "Split the selected connector into its pins, each named by what it means" }, ico("pins", 17), "Label pins"),
+    undo: h("button", { class: "btn small square", onclick: undo, title: "Undo (Ctrl+Z)", "aria-label": "Undo" }, ico("undo", 17)),
+    filter: h("input", { type: "search", placeholder: "Filter parts by name", "aria-label": "Filter parts by name", oninput: () => rows() }) };
+  ui.filterBox = h("div", { class: "filter", hidden: true }, ico("search", 16), ui.filter);
+  const key = (k, t) => h("span", {}, h("kbd", {}, k), t);
+  const keys = h("div", { class: "keys glass" }, key("Click", "a part"), key("Drag", "a box"), key("Del", "removes"), key("Shift + drag", "moves the photo"));
+  st.el.append(ui.hint, keys);
+  st.el.addEventListener("pointerdown", () => { keys.hidden = true; }, { once: true });  // it has been read; give the photo its corner back
+  ui.head = h("header", {}, h("h2", {}, "Parts on this board", ui.count), h("div", { class: "row tools" }, ui.find, ui.pins, ui.undo), ui.filterBox);
   ui.foot = h("footer", {}, h("small", { id: "saved" }), ui.next);
   ui.side = h("aside", { class: "side" }, ui.head, ui.list, ui.foot);
   S.preview = null;
@@ -344,39 +407,56 @@ function viewName() {
   });
   S.rubber = null; rows(); paint(); tags();
 }
+function undo() { if (S.undo.length) { S.parts = JSON.parse(S.undo.pop()); S.sel = null; rows(); changed(); } }
 addEventListener("keydown", (e) => {
-  if (S.step === 2 && (e.metaKey || e.ctrlKey) && e.key === "z" && !["INPUT"].includes(document.activeElement?.tagName) && S.undo.length) {
-    e.preventDefault(); S.parts = JSON.parse(S.undo.pop()); S.sel = null; rows(); changed();
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+  if (S.step === 2 && (e.metaKey || e.ctrlKey) && e.key === "z" && !typing) { e.preventDefault(); undo(); }
+  if (S.step === 3 && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    const next = S.checks[S.checks.findIndex((c) => c.id === S.open) + (e.key === "ArrowLeft" ? -1 : 1)];
+    if (next) { e.preventDefault(); S.open = next.id; S.part = null; drawCheck(); }
   }
 });
 function clampBox(b) {
   const x = Math.max(0, b.x), y = Math.max(0, b.y);
   return { x, y, w: Math.max(0, Math.min(S.board.width, b.x + b.w) - x), h: Math.max(0, Math.min(S.board.height, b.y + b.h) - y) };
 }
-function paint() {
-  if (S.step !== 2) return;
-  const shapes = S.parts.map((p) => ({ id: p.id, name: p.name, kind: "part", pts: corners(p), selected: p.id === S.sel }));
+function boxes() {
+  const shapes = S.parts.map((p) => ({ id: p.id, name: p.name, kind: "part", pts: corners(p), selected: p.id === S.sel, hot: p.id === S.hover && p.id !== S.sel }));
   if (S.rubber) shapes.push({ kind: "rubber", pts: corners(S.rubber) });
   const power = /^(gnd|ground|vcc|vdd|vss|vin|[0-9.]+ ?v[0-9]*)\b/i;
   if (S.preview) shapes.push(...S.preview.map((q, i) => ({ id: "preview" + i, kind: "check", pts: corners(q),
     name: i === 0 ? `1: ${q.pin}` : power.test(q.pin) || power.test(q.meaning || "") ? q.pin : "" })));
   S.stage.set(shapes);
+}
+function paint() {
+  if (S.step !== 2) return;
+  boxes();
   for (const li of ui.list.children) li.classList.toggle("sel", li.dataset.id === S.sel);
   const bad = badNames();
   for (const i of ui.list.querySelectorAll("input")) i.classList.toggle("bad", bad.has(i.dataset.id));
   ui.next.disabled = !S.parts.length || bad.size > 0;
-  ui.count.textContent = !S.parts.length ? "None named yet" : S.parts.length === 1 ? "1 part named" : `${S.parts.length} parts named`;
+  ui.count.textContent = String(S.parts.length);
+  ui.count.title = S.parts.length === 1 ? "1 part named" : `${S.parts.length} parts named`;
+  ui.undo.disabled = !S.undo.length;
+  ui.filterBox.hidden = S.parts.length < 9 && !ui.filter.value;
   if (bad.size) status("Each part needs its own name");
   ui.hint.hidden = S.parts.length > 3 || !!S.rubber;
   steps();
 }
 function rows() {
-  ui.list.replaceChildren(...(S.parts.length ? S.parts.map((p) => h("li", { "data-id": p.id, onclick: () => { S.sel = p.id; paint(); } },
+  const want = ui.filter.value.trim().toLowerCase(), hover = (id) => { if (S.hover !== id) { S.hover = id; boxes(); } };
+  const shown = S.parts.map((p, i) => [p, i]).filter(([p]) => !want || p.name.toLowerCase().includes(want));
+  ui.list.replaceChildren(...(shown.length ? shown.map(([p, i]) => h("li", { "data-id": p.id, onclick: () => { S.sel = p.id; paint(); }, onmouseenter: () => hover(p.id), onmouseleave: () => hover(null) },
+    h("span", { class: "n" }, String(i + 1)),
     h("input", { value: p.name, maxLength: 40, "aria-label": "Part name", "data-id": p.id, onfocus: () => { remember(); S.sel = p.id; paint(); },
       oninput: (e) => { p.name = e.target.value; changed(); }, onkeydown: (e) => { if (e.key === "Enter") e.target.blur(); } }),
     h("span", { class: "tag", hidden: true, "data-tag": p.id }),
     h("button", { class: "x", title: `Remove ${p.name}`, "aria-label": `Remove ${p.name}`, onclick: (e) => { e.stopPropagation(); removePart(p.id); } }, "×")))
-    : [h("div", { class: "empty" }, "Click the first part on the photo. A box appears around it and you type its name. Or press Find all parts and the app boxes them and names them by what they look like.")]));
+    : S.parts.length ? [h("div", { class: "empty" }, "No part has a name like that.")]
+    : [h("div", { class: "empty" }, "Three ways to name the parts:", h("ol", {},
+        h("li", {}, h("b", {}, "Find all parts. "), "The app boxes the parts it can see and names each by what it looks like."),
+        h("li", {}, h("b", {}, "Click a part. "), "A box appears around it and you type its name."),
+        h("li", {}, h("b", {}, "Drag a box "), "around anything the first two miss.")))]));
 }
 function tags() {
   for (const t of document.querySelectorAll("[data-tag]")) {
@@ -547,7 +627,7 @@ function closeNamer() { namer?.el.remove(); namer = null; S.rubber = null; if (S
 
 // ---------------------------------------------------------------- step 3
 const WORD = { ok: "OK", missing: "MISSING", check: "CHECK BY EYE", unreadable: "CAN'T CHECK", busy: "Checking…" };
-const ICON = { ok: "M5 13l5 5L20 6", missing: "M6 6l12 12M18 6L6 18", check: "M12 5v9M12 18.5v.5", unreadable: "M5 12h14" };
+const LABEL = { present: "In place", missing: "Missing", check: "Check by eye" };
 const final = (p) => p.answer || p.verdict;
 const named = (c, v) => c.parts.filter((p) => final(p) === v).map((p) => p.name);
 function summary(c) {
@@ -557,10 +637,6 @@ function summary(c) {
   if (c.status === "missing") return m.join(", ") + (q.length ? `. Check by eye: ${q.join(", ")}` : "");
   return c.status === "check" ? q.join(", ") : c.parts.length === 1 ? "The part is in place" : `All ${c.parts.length} parts are in place`;
 }
-const icon = (st, size) => {
-  const g = s("svg", { viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
-  g.append(s("path", { d: ICON[st] })); return g;
-};
 function viewCheck() { S.stage = null; S.part = null; if (!S.checks.some((c) => c.id === S.open)) S.open = S.checks.at(-1)?.id ?? null; drawCheck(); }
 
 async function takePhotos(files) {
@@ -588,26 +664,40 @@ function drawCheck() {
   const trySample = (S.board.name === "Sample board" || own) &&
     h("button", { class: "btn", onclick: () => sampleChecks(own) }, own ? `Use the ${own.photos.length} practice photos` : "Use the 3 sample photos");
   if (!S.checks.length) {
-    const zone = h("div", { class: "drop" }, h("strong", {}, "Drop photos of the same board here"), h("span", {}, "One or many, taken from the same camera position"),
+    const zone = h("div", { class: "drop" }, h("div", { class: "glyph" }, ico("photos", 30)),
+      h("strong", {}, "Drop photos of the same board here"), h("span", {}, "One or many, taken from the same camera position"),
       h("button", { class: "btn main", onclick: () => input.click() }, "Choose photos"), trySample, input);
     dropTarget(zone, takePhotos);
     return $("view").replaceChildren(h("div", { class: "big-empty" }, zone));
   }
-  const add = h("button", { class: "add", onclick: () => input.click() }, "Add photos", h("span", {}, "or drop them here"));
-  const tray = h("div", { class: "tray" }, add, input, S.checks.map((c) =>
+  const counts = ["ok", "missing", "check", "unreadable"].map((st) => [st, S.checks.filter((c) => c.status === st).length]).filter(([, n]) => n);
+  const tally = h("div", { class: "tally" }, h("b", {}, String(S.checks.length), h("small", {}, S.checks.length === 1 ? "photo" : "photos")),
+    h("div", {}, counts.map(([st, n]) => h("span", { class: `dot ${st}`, title: `${n} ${WORD[st]}` }, ico(st, 12, 3.4), String(n)))));
+  const add = h("button", { class: "add", onclick: () => input.click() }, ico("upload", 20), "Add photos", h("span", {}, "or drop them here"));
+  const tray = h("div", { class: "tray" }, tally, add, input, S.checks.map((c) =>
     h("button", { class: `tile ${c.status}`, "aria-pressed": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },
-      h("img", { src: photoUrl(c), alt: "" }), h("div", {}, h("b", {}, WORD[c.status]), h("span", {}, c.status === "busy" || c.status === "ok" ? c.file : summary(c))))));
+      h("div", { class: "thumb" }, h("img", { src: photoUrl(c), alt: "" }), c.status !== "busy" && h("i", { class: "badge" }, ico(c.status, 14, 3.4))),
+      h("div", { class: "txt" }, h("b", {}, WORD[c.status]), h("span", {}, c.status === "busy" || c.status === "ok" ? c.file : summary(c))))));
   dropTarget(tray, takePhotos);
   const c = S.checks.find((q) => q.id === S.open);
   const box = h("div", { class: "checks" }, tray);
   $("view").replaceChildren(box);
   if (c) drawOne(box, c);
+  mark();
   tray.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 function drawOne(box, c) {
-  const bannerIcon = c.status === "busy" ? h("div", { class: "spin" }) : icon(c.status, 40);
-  box.append(h("div", { class: `banner ${c.status}`, role: "status" }, bannerIcon, h("div", {}, h("b", {}, c.status === "missing" ? `MISSING: ${named(c, "missing").join(", ")}` : c.status === "check" ? `CHECK BY EYE: ${named(c, "check").join(", ")}` : WORD[c.status]),
-    h("br"), h("span", {}, c.status === "missing" ? (named(c, "check").length ? `Also check by eye: ${named(c, "check").join(", ")}` : c.file) : c.status === "check" ? "The app is not certain. Compare and decide." : summary(c)))));
+  const at = S.checks.indexOf(c), move = (d) => { const n = S.checks[at + d]; if (n) { S.open = n.id; S.part = null; drawCheck(); } };
+  const stats = ["present", "missing", "check"].map((v) => [v, c.parts.filter((p) => final(p) === v).length]).filter(([, n]) => n);
+  box.append(h("div", { class: `banner ${c.status}` },
+    h("div", { class: "mark" }, c.status === "busy" ? h("div", { class: "spin" }) : ico(c.status, 32, 3.4)),
+    h("div", { class: "say", role: "status" }, h("b", {}, c.status === "missing" ? `MISSING: ${named(c, "missing").join(", ")}` : c.status === "check" ? `CHECK BY EYE: ${named(c, "check").join(", ")}` : WORD[c.status]),
+      h("span", {}, c.status === "missing" ? (named(c, "check").length ? `Also check by eye: ${named(c, "check").join(", ")}` : c.file) : c.status === "check" ? "The app is not certain. Compare and decide." : summary(c))),
+    stats.length > 0 && h("div", { class: "stats" }, stats.map(([v, n]) => h("span", {}, `${n} ${LABEL[v].toLowerCase()}`))),
+    S.checks.length > 1 && h("div", { class: "nav" },
+      h("button", { title: "Previous photo (left arrow key)", "aria-label": "Previous photo", disabled: at === 0, onclick: () => move(-1) }, ico("left", 20, 2.6)),
+      `${at + 1} / ${S.checks.length}`,
+      h("button", { title: "Next photo (right arrow key)", "aria-label": "Next photo", disabled: at === S.checks.length - 1, onclick: () => move(1) }, ico("right", 20, 2.6)))));
   const st = new Stage({ label: "Checked photo" });
   S.stage = st;
   const split = h("div", { class: "split" }, st.el);
@@ -628,9 +718,19 @@ function drawOne(box, c) {
     detail.replaceChildren(...(p ? [compare(c, p)] : []));
     if (zoom && p) st.focusOn(p.quad);
   };
-  list.append(...parts.map((p) => h("li", {}, h("button", { "data-id": p.id, onclick: () => pick(p.id, true) }, h("code", {}, p.name),
-    h("span", { class: `pill ${final(p)}` }, { present: "In place", missing: "Missing", check: "Check by eye" }[final(p)] + (p.answer ? " (you)" : ""))))));
-  split.append(h("aside", { class: "side" }, list, detail, h("footer", {}, h("div", { class: "row", style: "margin:0" }, h("button", { class: "btn small", onclick: exportCsv }, "Save results (CSV)"), removeBtn(c)))));
+  // Show all the parts, or only those with one verdict.
+  const n = (v) => parts.filter((p) => final(p) === v).length;
+  const bar = h("div", { class: "pick", role: "group", "aria-label": "Show" }, [["all", "All", parts.length], ...Object.keys(LABEL).sort((a, b) => rank[a] - rank[b]).map((v) => [v, LABEL[v], n(v)])]
+    .filter(([v, , k]) => v === "all" || k).map(([v, t, k]) => h("button", { class: `dot ${v}`, "data-v": v, onclick: () => { S.only = v; fill(); } }, `${t} ${k}`)));
+  const fill = () => {
+    const only = S.only && S.only !== "all" && n(S.only) ? S.only : "all";
+    for (const b of bar.children) b.setAttribute("aria-pressed", String(b.dataset.v === only));
+    list.replaceChildren(...parts.filter((p) => only === "all" || final(p) === only).map((p) => h("li", {}, h("button", { "data-id": p.id, "aria-pressed": String(p.id === S.part), onclick: () => pick(p.id, true) }, h("code", {}, p.name),
+      h("span", { class: `pill ${final(p)}` }, LABEL[final(p)] + (p.answer ? " (you)" : ""))))));
+  };
+  fill();
+  split.append(h("aside", { class: "side" }, bar, list, detail, h("footer", {}, h("div", { class: "row", style: "margin:0" },
+    h("button", { class: "btn small", onclick: exportCsv, title: "Save the results of every photo as a spreadsheet file (CSV)" }, ico("save", 16), "Save results"), removeBtn(c)))));
   st.on.pick = (id) => pick(id, false);
   pick(S.part ?? parts.find((p) => final(p) !== "present")?.id ?? null, false);
 }
@@ -638,7 +738,7 @@ function removeBtn(c) {
   return h("button", { class: "btn small", onclick: async () => {
     try { if (!c.failed && !c.id.startsWith("busy")) await api(`/boards/${S.board.id}/checks/${c.id}`, { method: "DELETE" }); } catch (e) { return oops(e); }
     S.checks = S.checks.filter((q) => q !== c); S.open = S.checks.at(-1)?.id ?? null; S.part = null; drawCheck();
-  } }, "Remove photo");
+  } }, ico("bin", 16), "Remove photo");
 }
 function compare(c, p) {
   const good = h("canvas", { width: 320, height: 320 }), now = h("canvas", { width: 320, height: 320 });
@@ -658,9 +758,12 @@ function compare(c, p) {
     try { const done = await api(`/boards/${S.board.id}/checks/${c.id}`, { method: "PATCH", json: { part_id: p.id, answer } }); replaceCheck(c, done); drawCheck(); } catch (e) { oops(e); }
   };
   const f = final(p);
-  return h("div", { class: "compare" }, h("h3", {}, p.name, h("span", { class: `pill ${f}` }, { present: "In place", missing: "Missing", check: "Check by eye" }[f])),
+  return h("div", { class: "compare" }, h("h3", {}, p.name, h("span", { class: `pill ${f}` }, LABEL[f])),
     h("p", {}, p.answer ? "You decided this one." : p.reason),
     h("div", { class: "pair" }, h("figure", {}, good, h("figcaption", {}, "Good board")), h("figure", {}, now, h("figcaption", {}, "This photo"))),
+    p.gauge != null && h("div", { class: "gauge", role: "img", "aria-label": `The app's reading: ${LABEL[p.verdict]}` },
+      h("div", { class: "bar" }, h("i", { style: `left:${Math.round(Math.min(1, Math.max(0, p.gauge)) * 100)}%` })),
+      h("div", { class: "ends" }, h("span", {}, "In place"), h("span", {}, "Not sure"), h("span", {}, "Missing"))),
     h("div", { class: "row" },
       p.answer ? h("button", { class: "btn small", onclick: () => decide(null) }, "Undo my answer")
         : [f !== "present" && h("button", { class: "btn", onclick: () => decide("present") }, "It's there"), f !== "missing" && h("button", { class: "btn", onclick: () => decide("missing") }, "It's missing")]));
@@ -679,4 +782,4 @@ function exportCsv() {
   const a = h("a", { href: URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv" })), download: `${S.board.name}.csv` });
   a.click(); URL.revokeObjectURL(a.href);
 }
-go(1);
+resume();
