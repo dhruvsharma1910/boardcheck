@@ -1,6 +1,6 @@
 """Download the real, labelled board photos the part namer learns from.
 
-672 photos of 155 real boards (Arduino Mega, Raspberry Pi 3B, Arty, Spartan and
+672 photos of 193 real boards (Arduino Mega, Raspberry Pi 3B, Arty, Spartan and
 more), every part boxed and labelled: Roboflow 100 "printed-circuit-board",
 CC BY 4.0, https://universe.roboflow.com/roboflow-100/printed-circuit-board
 (copy at huggingface.co/datasets/LibreYOLO/printed-circuit-board). About 60 MB.

@@ -4,7 +4,7 @@ __pycache__/
 .DS_Store
 # boards and photos the user adds at runtime
 data/
-# generated benchmark images (recreated by bench/make_dataset.py)
+# generated benchmark images (recreated by bench/dataset.py)
 bench/out/
 # the assignment brief belongs to the company, not to this repo
 Task-B-PCB-Missing-Component.pdf
@@ -15,3 +15,5 @@ wheels/
 # real labelled board photos (bench/get_real_boards.py)
 bench/real/
 .venv-train/
+# a local backup of the history, never to be published
+*.bundle
