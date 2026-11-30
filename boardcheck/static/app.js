@@ -72,17 +72,25 @@ showTheme();
 const S = { step: 1, board: null, parts: [], sel: null, undo: [], checks: [], open: null, part: null, stage: null };
 
 function steps() {
-  const items = [["Good board", true], ["Name parts", !!S.board], ["Check photos", !!S.board && S.parts.length > 0]];
+  const items = [["Good board", true], ["Name parts", !!S.board], ["Check photos", !!S.board && S.parts.length > 0 && !badNames().size]];
+  const at = [...$("steps").querySelectorAll("button")].indexOf(document.activeElement);  // the pills are rebuilt: keep the keyboard's place
   $("steps").replaceChildren(...items.flatMap(([t, on], i) => {
     const done = i + 1 < S.step;
     return [i > 0 && h("i", { class: i < S.step ? "done" : "" }),
       h("button", { class: done ? "done" : "", disabled: !on, "aria-current": S.step === i + 1 ? "step" : null, onclick: () => go(i + 1) },
         h("b", {}, done ? ico("ok", 15, 3.2) : String(i + 1)), t)];
   }).filter(Boolean));
+  if (at >= 0) $("steps").querySelectorAll("button")[at]?.focus({ preventScroll: true });
   $("which").textContent = S.board ? S.board.name : "";
 }
 async function go(step) {
-  await flush();
+  const slow = setTimeout(() => document.body.classList.add("busy"), 150);
+  await flush(true);
+  clearTimeout(slow); document.body.classList.remove("busy");
+  if (step === 3 && S.step === 2 && S.board) {  // photos must be judged against the parts on screen, never an older list
+    if (badNames().size) return toast("Each part needs its own name before photos can be checked.", { bad: true });
+    if (S.unsaved) return toast("The parts could not be saved, so photos can't be checked yet. Change any part to try again.", { bad: true });
+  }
   S.step = step;
   if (step === 1) S.board = null;
   steps();
@@ -97,6 +105,7 @@ function mark() {
   if (location.hash !== want) history.replaceState(null, "", want);
 }
 async function resume() {
+  if (!PRACTICE.length) PRACTICE = await api("/practice").catch(() => []);
   const m = location.hash.match(/^#\/([\w-]+)\/([23])(?:\/([\w-]+))?$/);
   if (m) {
     try {
@@ -176,7 +185,7 @@ async function viewStart() {
   } catch (e) { oops(e); }
 }
 async function openBoard(board, step, open = null) {
-  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = open; S.part = null;
+  S.board = board; S.parts = board.parts; S.sel = null; S.undo = []; S.open = open; S.part = null; S.unsaved = false;
   S.checks = await api(`/boards/${board.id}/checks`);
   await go(step);
 }
@@ -254,18 +263,18 @@ class Stage {
     for (const q of order) {
       const col = colour(q);
       const pts = q.pts.map((p) => p.join(",")).join(" "), quiet = q.kind === "present" && !q.selected;
-      if (q.kind === "missing" && !this.edit) out.push(s("polygon", { class: "halo", points: pts, stroke: col, "stroke-opacity": 0, "stroke-width": 16 }));
-      if (!quiet) out.push(s("polygon", { points: pts, stroke: "#000", "stroke-opacity": .55, "stroke-width": q.kind === "missing" ? 7 : 5 }));
+      if (q.kind === "missing" && !this.edit) out.push(s("polygon", { class: "halo", points: pts, stroke: col, "stroke-opacity": 0, "stroke-width": 16 * u }));
+      if (!quiet) out.push(s("polygon", { points: pts, stroke: "#000", "stroke-opacity": .55, "stroke-width": (q.kind === "missing" ? 7 : 5) * u }));
       out.push(s("polygon", { class: q.hot ? "hot" : null, points: pts, stroke: q.selected && this.edit ? "#5fa8ff" : col, "stroke-opacity": quiet ? .5 : 1,
-        "stroke-width": q.kind === "missing" ? 4 : q.hot ? 4 : quiet ? 1.5 : 2.5, "stroke-dasharray": q.kind === "check" ? "7 5" : null,
+        "stroke-width": (q.kind === "missing" ? 4 : q.hot ? 4 : quiet ? 1.5 : 2.5) * u, "stroke-dasharray": q.kind === "check" ? `${7 * u} ${5 * u}` : null,
         "data-id": q.id, style: "pointer-events:all;cursor:" + (this.edit ? "move" : "pointer") }));
       if (q.kind === "missing") {  // a cross as well as a colour
         const [a, b, c, d] = q.pts;
-        for (const [m, n] of [[a, c], [b, d]]) out.push(s("line", { x1: m[0], y1: m[1], x2: n[0], y2: n[1], stroke: col, "stroke-width": 2, "stroke-opacity": .8, "vector-effect": "non-scaling-stroke", style: "pointer-events:none" }));
+        for (const [m, n] of [[a, c], [b, d]]) out.push(s("line", { x1: m[0], y1: m[1], x2: n[0], y2: n[1], stroke: col, "stroke-width": 2 * u, "stroke-opacity": .8, style: "pointer-events:none" }));
       }
       if (q.name && (!quiet || q.selected)) labels.push(q);
       if (q.selected && this.edit) q.pts.forEach((p, i) => grips.push(s("rect", { x: p[0] - 6 * u, y: p[1] - 6 * u, width: 12 * u, height: 12 * u, rx: 2 * u,
-        fill: "#fff", stroke: "#2340a8", "stroke-width": 2, "vector-effect": "non-scaling-stroke", "data-id": q.id, "data-corner": i,
+        fill: "#fff", stroke: "#2340a8", "stroke-width": 2 * u, "data-id": q.id, "data-corner": i,
         style: `pointer-events:all;cursor:${i % 2 ? "nesw" : "nwse"}-resize` })));
     }
     // Names: the ones that matter first. A name that would cover another is left out
@@ -325,18 +334,19 @@ const badNames = () => {
 };
 function remember() { S.undo.push(JSON.stringify(S.parts)); if (S.undo.length > 60) S.undo.shift(); }
 function changed() { paint(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 350); }
-async function flush() {
-  if (!saveTimer) return saving;
+async function flush(retry = false) {
+  if (!saveTimer && !(retry && S.unsaved)) return saving;
   clearTimeout(saveTimer); saveTimer = null;
-  if (!S.board || badNames().size) return;
+  if (!S.board || badNames().size) return saving;
+  status("Saving…");
   const id = S.board.id, body = S.parts.map(({ id, name, x, y, w, h }) => ({ id, name: name.trim(), x, y, w, h }));
   saving = saving.then(async () => {
     try {
       const b = await api(`/boards/${id}/parts`, { method: "PUT", json: body });
       if (S.board?.id !== id) return;
       for (const p of S.parts) p.visibility = b.parts.find((q) => q.id === p.id)?.visibility;
-      status("Saved on this computer"); tags();
-    } catch (e) { oops(e); status("Not saved"); }
+      S.unsaved = false; status("Saved on this computer"); tags();
+    } catch (e) { S.unsaved = true; oops(e); status("Not saved"); }
   });
   return saving;
 }
@@ -383,16 +393,19 @@ function viewName() {
     S.rubber = box; paint();
     if (done) { if (box.w >= 6 && box.h >= 6) { openNamer(box); guessKind(box); } else { S.rubber = null; paint(); toast("That box is too small. Drag a bigger one."); } }
   };
+  let waiting = 0;
   st.on.point = async ([x, y]) => {
     closeNamer();
     if (x < 0 || y < 0 || x > S.board.width || y > S.board.height) { S.sel = null; return paint(); }
+    const mine = asked;  // closeNamer moves this on, so a later click or drag makes this answer stale
+    waiting++; st.el.classList.add("wait");
     try {
       await flush();
       const { box, kind } = await api(`/boards/${S.board.id}/suggest`, { method: "POST", json: { x, y } });
-      if (S.stage !== st) return;
+      if (S.stage !== st || mine !== asked) return;
       if (!box) return toast("No clear part there. Drag a box around it instead.");
       S.rubber = clampBox(box); paint(); openNamer(S.rubber, kind);
-    } catch (e) { oops(e); }
+    } catch (e) { if (mine === asked) oops(e); } finally { if (!--waiting) st.el.classList.remove("wait"); }
   };
   let before = null;
   st.on.drag = (id, corner, from, to, done) => {
@@ -415,7 +428,7 @@ function viewName() {
     if (e.target !== st.el) return;
     const p = S.parts.find((q) => q.id === S.sel), n = e.shiftKey ? 10 : 1;
     const d = { ArrowLeft: [-n, 0], ArrowRight: [n, 0], ArrowUp: [0, -n], ArrowDown: [0, n] }[e.key];
-    if (p && d) { e.preventDefault(); remember(); p.x = Math.max(0, p.x + d[0]); p.y = Math.max(0, p.y + d[1]); changed(); }
+    if (p && d) { e.preventDefault(); remember(); p.x = Math.min(S.board.width - p.w, Math.max(0, p.x + d[0])); p.y = Math.min(S.board.height - p.h, Math.max(0, p.y + d[1])); changed(); }
     else if (p && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); removePart(p.id); }
   });
   S.rubber = null; rows(); paint(); tags();
@@ -451,7 +464,10 @@ function paint() {
   boxes();
   for (const li of ui.list.children) li.classList.toggle("sel", li.dataset.id === S.sel);
   const bad = badNames();
-  for (const i of ui.list.querySelectorAll("input")) i.classList.toggle("bad", bad.has(i.dataset.id));
+  for (const i of ui.list.querySelectorAll("input")) {
+    const wrong = bad.has(i.dataset.id);
+    i.classList.toggle("bad", wrong); i.setAttribute("aria-invalid", String(wrong)); i.title = wrong ? "This name is empty, or another part has it too" : "";
+  }
   ui.next.disabled = !S.parts.length || bad.size > 0;
   ui.count.textContent = String(S.parts.length);
   ui.count.title = S.parts.length === 1 ? "1 part named" : `${S.parts.length} parts named`;
@@ -493,7 +509,7 @@ async function findAll() {
     if (S.stage !== st) return;
     if (!boxes.length) { status(""); return toast(S.parts.length ? "No more parts found. Click or drag to add the rest." : "No parts found. Click a part, or drag a box around it."); }
     remember();
-    const used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()));
+    const back = undoThis(), used = new Set(S.parts.map((p) => p.name.trim().toLowerCase()));
     for (const { kind, ...box } of boxes) {
       const name = freshName(kind || "Part", used);
       used.add(name.toLowerCase());
@@ -502,8 +518,7 @@ async function findAll() {
     S.sel = null; rows(); changed(); status("Saving…");
     const typed = boxes.filter((b) => b.kind).length;
     toast(`Found ${boxes.length} parts${typed ? ` and named ${typed} by what they look like (a guess: click a name to change it)` : ""}. ` +
-      "Click any box that is not a part and press Delete.",
-      { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
+      "Click any box that is not a part and press Delete.", { action: "Undo", run: back });
   } catch (e) { oops(e); status(""); } finally { ui.find.disabled = false; }
 }
 let PINOUTS = null;
@@ -551,9 +566,10 @@ async function labelPins(want) {
     const clash = pins.find((q) => used.has(q.name.toLowerCase()));
     if (clash) return toast(`${clash.name} is already a part on this board. Rename or remove it first.`, { bad: true });
     remember();
+    const back = undoThis();
     S.parts.splice(S.parts.indexOf(p), 1, ...pins.map((q) => ({ id: "p" + Math.random().toString(36).slice(2, 10), name: q.name, x: q.x, y: q.y, w: q.w, h: q.h })));
     S.sel = null; sideBack(); rows(); changed();
-    toast(`${p.name} is now ${pins.length} pins, each named by what it means.`, { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
+    toast(`${p.name} is now ${pins.length} pins, each named by what it means.`, { action: "Undo", run: back });
   };
   board.onchange = fill; conn.onchange = preview;
   ui.side.replaceChildren(h("form", { class: "pins", onsubmit: (e) => { e.preventDefault(); apply(); } },
@@ -603,13 +619,19 @@ function teachBoard(part) {
     h("div", { class: "row" }, h("button", { class: "btn main" }, "Save board"), h("button", { type: "button", class: "btn", onclick: sideBack }, "Cancel"))));
   name.focus();
 }
-function removePart(id) {
-  remember(); const p = S.parts.find((q) => q.id === id);
-  S.parts = S.parts.filter((q) => q.id !== id); S.sel = null; rows(); changed();
-  toast(`${p.name} removed`, { action: "Undo", run: () => { S.parts = JSON.parse(S.undo.pop()); rows(); changed(); } });
+// Undo offered in a message goes back to the moment before that action, even if more was done since.
+function undoThis() {
+  const snap = S.undo.at(-1), board = S.board;
+  return () => { const i = S.undo.lastIndexOf(snap); if (i >= 0 && S.board === board && S.step === 2) { S.parts = JSON.parse(snap); S.undo.length = i; S.sel = null; rows(); changed(); } };
 }
-let namer = null;
+function removePart(id) {
+  remember(); const p = S.parts.find((q) => q.id === id), back = undoThis();
+  S.parts = S.parts.filter((q) => q.id !== id); S.sel = null; rows(); changed();
+  toast(`${p.name} removed`, { action: "Undo", run: back });
+}
+let namer = null, asked = 0;
 function openNamer(box, kind) {
+  namer?.el.remove();  // never two at once
   const input = h("input", { placeholder: "Part name, e.g. R1", maxLength: 40, "aria-label": "Part name", value: kind ? freshName(kind) : nextName() });
   const err = h("div", { class: "err", hidden: true });
   const ok = () => {
@@ -641,21 +663,52 @@ async function guessKind(box) {
     if (kind && namer?.box === box && namer.input.value === first) { namer.input.value = freshName(kind); namer.input.select(); }
   } catch { /* keep the typed name */ }
 }
-function closeNamer() { namer?.el.remove(); namer = null; S.rubber = null; if (S.step === 2) paint(); }
+function closeNamer() { asked++; namer?.el.remove(); namer = null; S.rubber = null; if (S.step === 2) paint(); }
 
 // ---------------------------------------------------------------- step 3
 const WORD = { ok: "OK", missing: "MISSING", check: "CHECK BY EYE", unreadable: "CAN'T CHECK", busy: "Checking…" };
 const LABEL = { present: "In place", missing: "Missing", check: "Check by eye" };
 const final = (p) => p.answer || p.verdict;
 const named = (c, v) => c.parts.filter((p) => final(p) === v).map((p) => p.name);
+const some = (names, most = 4) => names.length > most ? `${names.slice(0, most).join(", ")} and ${names.length - most} more` : names.join(", ");
 function summary(c) {
   if (c.status === "busy") return c.file;
   if (c.status === "unreadable") return c.note;
   const m = named(c, "missing"), q = named(c, "check");
-  if (c.status === "missing") return m.join(", ") + (q.length ? `. Check by eye: ${q.join(", ")}` : "");
-  return c.status === "check" ? q.join(", ") : c.parts.length === 1 ? "The part is in place" : `All ${c.parts.length} parts are in place`;
+  if (c.status === "missing") return some(m) + (q.length ? `. Check by eye: ${some(q)}` : "");
+  return c.status === "check" ? some(q) : c.parts.length === 1 ? "The part is in place" : `All ${c.parts.length} parts are in place`;
 }
-function viewCheck() { S.stage = null; S.part = null; if (!S.checks.some((c) => c.id === S.open)) S.open = S.checks.at(-1)?.id ?? null; drawCheck(); }
+function viewCheck() {
+  S.stage = null; S.part = null;
+  if (!S.checks.some((c) => c.id === S.open)) S.open = S.checks.at(-1)?.id ?? null;
+  drawCheck();
+  const old = S.checks.filter(stale);
+  if (old.length) toast(`${old.length === 1 ? "1 photo was" : old.length + " photos were"} checked before the parts were changed.`, { action: "Check again", run: () => recheck(old) });
+}
+// A result belongs to the parts list it was checked with. Has that list changed since?
+function stale(c) {
+  if (!c.parts.length || c.status === "busy") return false;
+  return c.parts.length !== S.parts.length || c.parts.some((p) => {
+    const q = S.parts.find((r) => r.id === p.id);
+    return !q || q.name.trim() !== p.name || ["x", "y", "w", "h"].some((k) => Math.abs(q[k] - p.box[k]) > .5);
+  });
+}
+async function recheck(list) {
+  const board = S.board;
+  for (const c of list) {
+    if (!S.checks.includes(c)) continue;
+    const busy = { ...c, id: "busy" + c.id, status: "busy", parts: [], url: photoUrl(c) };
+    replaceCheck(c, busy); if (S.step === 3) drawCheck();
+    try {
+      const f = new FormData(); f.append("photo", await (await fetch(busy.url)).blob(), c.file);
+      const done = await api(`/boards/${board.id}/checks`, { method: "POST", body: f });
+      await api(`/boards/${board.id}/checks/${c.id}`, { method: "DELETE" });
+      if (S.board !== board) return;
+      replaceCheck(busy, done);
+    } catch (e) { if (S.board !== board) return; replaceCheck(busy, c); oops(e); }
+    if (S.step === 3) drawCheck();
+  }
+}
 
 async function takePhotos(files) {
   const board = S.board, fresh = files.map((file, i) => ({ id: "busy" + Date.now() + i, status: "busy", file: file.name, parts: [], blob: file, url: URL.createObjectURL(file) }));
@@ -668,15 +721,16 @@ async function takePhotos(files) {
       replaceCheck(c, done);
       if (!firstBad && done.status !== "ok") firstBad = done.id;
     } catch (e) { replaceCheck(c, { ...c, status: "unreadable", note: e.message, failed: true }); if (!firstBad) firstBad = c.id; }
-    if (S.board !== board || S.step !== 3) return;
-    drawCheck();
+    if (S.board !== board) return;   // another board was opened: these photos belonged to the one left behind
+    if (S.step === 3) drawCheck();   // on another step the rest are still checked, and shown on return
   }
-  if (firstBad && fresh.length > 1) { S.open = firstBad; S.part = null; drawCheck(); }
+  if (firstBad && fresh.length > 1 && S.step === 3) { S.open = firstBad; S.part = null; drawCheck(); }
 }
 function replaceCheck(old, now) { const i = S.checks.indexOf(old); if (i >= 0) S.checks[i] = now; if (S.open === old.id) S.open = now.id; }
 const photoUrl = (c) => c.url || `/api/boards/${S.board.id}/checks/${c.id}/photo.jpg`;
 
 function drawCheck() {
+  const held = document.activeElement?.dataset?.k;  // the screen is rebuilt below: remember which control had the keyboard
   const input = picker(true, takePhotos);
   const own = PRACTICE.find((b) => b.name === S.board.name);
   const trySample = (S.board.name === "Sample board" || own) &&
@@ -691,10 +745,10 @@ function drawCheck() {
   const counts = ["ok", "missing", "check", "unreadable"].map((st) => [st, S.checks.filter((c) => c.status === st).length]).filter(([, n]) => n);
   const tally = h("div", { class: "tally" }, h("b", {}, String(S.checks.length), h("small", {}, S.checks.length === 1 ? "photo" : "photos")),
     h("div", {}, counts.map(([st, n]) => h("span", { class: `dot ${st}`, title: `${n} ${WORD[st]}` }, ico(st, 12, 3.4), String(n)))));
-  const add = h("button", { class: "add", onclick: () => input.click() }, ico("upload", 20), "Add photos", h("span", {}, "or drop them here"));
+  const add = h("button", { class: "add", "data-k": "add", onclick: () => input.click() }, ico("upload", 20), "Add photos", h("span", {}, "or drop them here"));
   const tray = h("div", { class: "tray" }, tally, add, input, S.checks.map((c) =>
-    h("button", { class: `tile ${c.status}`, "aria-pressed": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },
-      h("div", { class: "thumb" }, h("img", { src: photoUrl(c), alt: "" }), c.status !== "busy" && h("i", { class: "badge" }, ico(c.status, 14, 3.4))),
+    h("button", { class: `tile ${c.status}`, "data-k": "t" + c.id, "aria-pressed": String(c.id === S.open), onclick: () => { S.open = c.id; S.part = null; drawCheck(); } },
+      h("div", { class: "thumb" }, h("img", { src: photoUrl(c), alt: "", onerror: (e) => { e.target.style.visibility = "hidden"; } }), c.status !== "busy" && h("i", { class: "badge" }, ico(c.status, 14, 3.4))),
       h("div", { class: "txt" }, h("b", {}, WORD[c.status]), h("span", {}, c.status === "busy" || c.status === "ok" ? c.file : summary(c))))));
   dropTarget(tray, takePhotos);
   const c = S.checks.find((q) => q.id === S.open);
@@ -702,20 +756,23 @@ function drawCheck() {
   $("view").replaceChildren(box);
   if (c) drawOne(box, c);
   mark();
-  tray.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const now = tray.querySelector("[aria-pressed=true]");
+  now?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (held) ([...box.querySelectorAll("[data-k]")].find((el) => el.dataset.k === held && !el.disabled) ?? now)?.focus({ preventScroll: true });
 }
 function drawOne(box, c) {
   const at = S.checks.indexOf(c), move = (d) => { const n = S.checks[at + d]; if (n) { S.open = n.id; S.part = null; drawCheck(); } };
   const stats = ["present", "missing", "check"].map((v) => [v, c.parts.filter((p) => final(p) === v).length]).filter(([, n]) => n);
   box.append(h("div", { class: `banner ${c.status}` },
     h("div", { class: "mark" }, c.status === "busy" ? h("div", { class: "spin" }) : ico(c.status, 32, 3.4)),
-    h("div", { class: "say", role: "status" }, h("b", {}, c.status === "missing" ? `MISSING: ${named(c, "missing").join(", ")}` : c.status === "check" ? `CHECK BY EYE: ${named(c, "check").join(", ")}` : WORD[c.status]),
-      h("span", {}, c.status === "missing" ? (named(c, "check").length ? `Also check by eye: ${named(c, "check").join(", ")}` : c.file) : c.status === "check" ? "The app is not certain. Compare and decide." : summary(c))),
+    h("div", { class: "say", role: "status" }, h("b", {}, c.status === "missing" ? `MISSING: ${some(named(c, "missing"))}` : c.status === "check" ? `CHECK BY EYE: ${some(named(c, "check"))}` : WORD[c.status]),
+      h("span", {}, c.status === "missing" ? (named(c, "check").length ? `Also check by eye: ${some(named(c, "check"))}` : c.file) : c.status === "check" ? "The app is not certain. Compare and decide." : summary(c))),
     stats.length > 0 && h("div", { class: "stats" }, stats.map(([v, n]) => h("span", {}, `${n} ${LABEL[v].toLowerCase()}`))),
+    stale(c) && h("button", { class: "again", "data-k": "again", title: "The parts were changed after this photo was checked", onclick: () => recheck([c]) }, ico("undo", 16, 2.4), "Parts changed: check again"),
     S.checks.length > 1 && h("div", { class: "nav" },
-      h("button", { title: "Previous photo (left arrow key)", "aria-label": "Previous photo", disabled: at === 0, onclick: () => move(-1) }, ico("left", 20, 2.6)),
+      h("button", { "data-k": "prev", title: "Previous photo (left arrow key)", "aria-label": "Previous photo", disabled: at === 0, onclick: () => move(-1) }, ico("left", 20, 2.6)),
       `${at + 1} / ${S.checks.length}`,
-      h("button", { title: "Next photo (right arrow key)", "aria-label": "Next photo", disabled: at === S.checks.length - 1, onclick: () => move(1) }, ico("right", 20, 2.6)))));
+      h("button", { "data-k": "next", title: "Next photo (right arrow key)", "aria-label": "Next photo", disabled: at === S.checks.length - 1, onclick: () => move(1) }, ico("right", 20, 2.6)))));
   const st = new Stage({ label: "Checked photo" });
   S.stage = st;
   const split = h("div", { class: "split" }, st.el);

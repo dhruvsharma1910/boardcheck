@@ -57,7 +57,8 @@ svg.ico { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-
 .icon-btn:hover { background: rgba(255,255,255,.14); }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 main > .enter { animation: rise .22s ease-out; }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+/* Entrances start part-visible: if a browser holds an animation at its first frame (a background tab), nothing is hidden. */
+@keyframes rise { from { opacity: .4; transform: translateY(6px); } }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); font-weight: 650; white-space: nowrap; transition: transform .12s, box-shadow .15s, background .15s, border-color .15s; }
 .btn:hover { border-color: var(--muted); box-shadow: var(--shadow-1); }
@@ -116,7 +117,9 @@ main > .enter { animation: rise .22s ease-out; }
 .stage img, .stage svg { position: absolute; top: 0; left: 0; display: block; max-width: none; }
 .stage img { box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 18px 60px rgba(0,0,0,.55); }
 .stage svg { overflow: visible; }
-.stage polygon, .stage .rubber { fill: transparent; vector-effect: non-scaling-stroke; }
+.stage polygon, .stage .rubber { fill: transparent; }
+.stage.wait, .stage.wait polygon { cursor: progress !important; }
+body.busy, body.busy * { cursor: progress !important; }
 .stage polygon.hot { fill: rgba(255,210,63,.22); }
 .stage polygon.halo { animation: halo 1.5s ease-in-out 3; pointer-events: none; }
 @keyframes halo { 50% { stroke-opacity: .55; } }
@@ -134,7 +137,7 @@ main > .enter { animation: rise .22s ease-out; }
 
 /* 2. name parts */
 .split { flex: 1; min-height: 0; display: flex; }
-.side { width: 360px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); min-height: 0; }
+.side { width: 360px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); min-height: 0; overflow-y: auto; }
 .side header { padding: 18px 18px 12px; }
 .side header h2 { font-size: 20px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
 .count { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--action-soft); color: var(--action-dark); }
@@ -168,6 +171,7 @@ main > .enter { animation: rise .22s ease-out; }
 .empty { padding: 22px 18px; color: var(--muted); }
 .empty ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
 .empty b { color: var(--ink); }
+.list .empty li { display: list-item; padding: 0; border-radius: 0; background: none; }
 .side footer { padding: 14px 18px 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; background: var(--panel-2); }
 .side footer small { color: var(--muted); min-height: 1.4em; }
 .side footer .row { flex-wrap: nowrap; }
@@ -201,9 +205,12 @@ main > .enter { animation: rise .22s ease-out; }
 @keyframes breathe { 50% { opacity: .45; } }
 .banner { position: relative; flex: none; display: flex; align-items: center; gap: 16px; padding: 13px 20px; color: #fff; overflow: hidden; }
 .banner .mark { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,.18); animation: pop .32s cubic-bezier(.2,1.4,.4,1); }
-@keyframes pop { from { transform: scale(.5); opacity: 0; } }
+@keyframes pop { from { transform: scale(.6); opacity: .4; } }
 .banner .say { min-width: 0; flex: 1; }
-.banner b { display: block; font-size: 29px; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.banner b { font-size: 29px; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.banner .say span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.banner .again { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.2); color: inherit; font-weight: 700; white-space: nowrap; }
+.banner .again:hover { background: rgba(255,255,255,.34); }
 .banner .say span { font-size: 17px; opacity: .95; }
 .banner .stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .banner .stats span { font-size: 14px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.18); white-space: nowrap; }
@@ -219,7 +226,7 @@ main > .enter { animation: rise .22s ease-out; }
 .pick { display: flex; gap: 6px; padding: 12px 12px 6px; flex-wrap: wrap; }
 .pick button { border: 1px solid transparent; cursor: pointer; }
 .pick button[aria-pressed=true] { border-color: currentColor; box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px currentColor; }
-.found { list-style: none; margin: 0; padding: 6px 10px; overflow: auto; flex: 1; min-height: 120px; }
+.found { list-style: none; margin: 0; padding: 6px 10px; overflow: auto; flex: 1; min-height: 92px; }
 .found button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 10px; border: 0; background: none; border-radius: 10px; }
 .found button:hover { background: var(--panel-2); }
 .found button[aria-pressed=true] { background: var(--action-soft); box-shadow: inset 3px 0 0 var(--action); }
@@ -254,6 +261,18 @@ main > .enter { animation: rise .22s ease-out; }
   .spin { animation: s 3s linear infinite !important; }
 }
 @media (max-width: 1100px) { .banner .stats { display: none; } .offline { display: none; } }
+/* Short windows (a laptop at 125% or 150% scaling): everything on the result screen still fits without scrolling. */
+@media (max-height: 800px) and (min-width: 861px) {
+  .top { min-height: 52px; } .steps b { width: 24px; height: 24px; } .tray { padding: 8px 14px; } .add { min-height: 66px; } .tile img { width: 68px; height: 52px; } .tile b { font-size: 15px; }
+  .banner { padding: 8px 18px; } .banner .mark { width: 42px; height: 42px; } .banner b { font-size: 23px; } .banner .say span { font-size: 15px; }
+  .pick { padding: 8px 12px 2px; } .found button { padding: 6px 10px; } .compare { padding: 10px 16px 10px; } .compare p { margin: 2px 0 8px; }
+  .pair { grid-template-columns: 124px 124px; justify-content: center; gap: 14px; } .gauge { margin: 8px 0 0; } .row { margin-top: 8px; } .row .btn { min-height: 38px; }
+  .side footer { padding: 8px 16px 10px; } .side header { padding: 12px 16px 8px; }
+}
+@media (max-height: 640px) and (min-width: 861px) {
+  .tile img { width: 56px; height: 44px; } .add { min-height: 56px; } .add span { display: none; } .pair { grid-template-columns: 96px 96px; } .pair figcaption { font-size: 12px; margin-top: 2px; }
+  .gauge .ends { display: none; } .found { min-height: 64px; } .banner b { font-size: 20px; }
+}
 @media (max-width: 860px) {
   html, body { height: auto; min-height: 100%; } .banner b { font-size: 23px; } .banner .say span { font-size: 15px; } .banner .mark { width: 44px; height: 44px; } .stage { height: 46vh; flex: none; }
   .top { flex-wrap: wrap; gap: 6px 12px; padding: 8px 14px; } .which { display: none; } .right { min-width: 0; margin-left: auto; }
