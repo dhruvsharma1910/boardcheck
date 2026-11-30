@@ -74,10 +74,23 @@ def helper_reports(d):
     return out
 
 
+def typed_while_working(d):
+    """A message I typed while the AI was still working. The app stores it as a queued
+    command, not as an ordinary message, so it has to be picked up separately."""
+    a = d.get("attachment") or {}
+    if d.get("type") == "attachment" and a.get("type") == "queued_command" and (a.get("origin") or {}).get("kind") == "human":
+        return a.get("prompt") if isinstance(a.get("prompt"), str) else None
+    return None
+
+
 def main(path):
     out, me, ai, seen = [], 0, 0, set()
     for line in Path(path).read_text().splitlines():
         d = json.loads(line)
+        if typed_while_working(d):
+            me += 1
+            when = (d.get("timestamp") or "")[:16].replace("T", " ")
+            out.append(f"## Me ({when} UTC, typed while the AI was working)\n\n" + "\n".join("> " + x for x in clean(typed_while_working(d)).splitlines()) + "\n")
         for report in helper_reports(d):
             if report[:200] not in seen:
                 seen.add(report[:200])
