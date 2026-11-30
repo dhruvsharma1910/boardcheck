@@ -6,8 +6,10 @@ Every message I typed and everything the AI said or did is kept, in order.
 Removed, and marked where it happens: e-mail addresses, GitHub account names in
 login checks, the AI's searches of this file for private data (each one lists
 the private words it looks for), the AI's private notes about me from unrelated projects, the
-app's preview settings (they list my unrelated projects), and the home folder
-name. Reports from AI helpers the AI started (to look things up) are kept and
+app's preview settings and its list of my other chat sessions (they name my unrelated
+projects), the AI's searches of the raw chat record (they repeat earlier messages,
+private ones included), the company's assignment brief where I pasted it in full
+(it is theirs, and is not in this repo), and the home folder name. Reports from AI helpers the AI started (to look things up) are kept and
 marked as theirs. When a chat grows too long the app writes its own summary of
 it; that is marked as the app's, because I did not type it. Long tool output is
 cut at LIMIT characters and says so. The AI's hidden reasoning and the app's
@@ -20,12 +22,15 @@ from pathlib import Path
 
 LIMIT = 3500
 MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+BRIEF = re.compile(r"Hi,\s*\nHere is your take-home assignment.*?Good luck\. Have fun\.", re.S)
 OUT = Path(__file__).with_name("full-chat.md")
 hidden = set()  # tool calls whose content is private
 
 
 def clean(text):
     text = re.sub(r"<system-reminder.*?</system-reminder[^>]*>", "", text, flags=re.S)
+    text = BRIEF.sub("[the company's assignment brief, pasted here in full, is left out: it is theirs and is not in this repo]", text)
+    text = re.sub(r"</?pasted_content[^>]*>\n?", "", text)
     text = MAIL.sub(lambda m: m[0] if m[0].endswith((".py", ".jpg", "example")) or m[0].startswith("python@") else "[e-mail removed]", text)
     text = re.sub(r"(grep -[a-zA-Z]*Ei )(\"[^\"]*\"|'[^']*')", r"\1[private word list removed]", text)
     text = re.sub(r"(github\.com account )[A-Za-z0-9-]+", r"\1[account name removed]", text)
@@ -53,6 +58,10 @@ def private(block):
         return "a search of this file for private data, which lists the words searched for"
     if "Desktop/.claude/launch.json" in inp:
         return "the app's preview settings, which list unrelated projects"
+    if block.get("name") == "ListAgents":
+        return "the app's list of my other chat sessions, which names unrelated projects"
+    if ".claude/projects" in inp and ".jsonl" in inp and "export_chat.py" not in inp:
+        return "a search of the raw chat record, which repeats earlier messages, private ones included"
     return None
 
 
@@ -111,6 +120,10 @@ def main(path):
                     continue
                 if d["type"] == "user" and text.startswith(("[SYSTEM NOTIFICATION", "<task-notification", "Another Claude session")):
                     out.append(f"*(app notification, {when})*\n")
+                elif d["type"] == "user" and text.startswith(("<command-name>", "<local-command")):
+                    ran = re.search(r"<command-name>(.*?)</command-name>", text)  # an app command such as /model, not a message
+                    if ran:
+                        out.append(f"*(I ran the app's {ran[1]} command, {when})*\n")
                 elif d["type"] == "user":
                     me += 1
                     out.append(f"## Me ({when} UTC)\n\n" + "\n".join("> " + x for x in text.splitlines()) + "\n")
