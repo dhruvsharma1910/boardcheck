@@ -285,8 +285,13 @@ class Stage {
     const taken = [], names = [];
     for (const q of labels.sort((a, b) => weight(b) - weight(a) || area(b) - area(a))) {
       const size = (q.kind === "missing" ? 15 : 13) * u, x = span(q, Math.min), top = rise(q, Math.min);
-      const inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, hh = size * 1.5, y = inside ? rise(q, Math.max) + 3 * u : top - hh - 3 * u;
-      if (!weight(q) && taken.some((r) => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + hh)) continue;
+      const inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, hh = size * 1.5, above = top - hh - 3 * u, below = rise(q, Math.max) + 3 * u;
+      const hits = (at) => taken.some((r) => x < r[0] + r[2] && r[0] < x + w && at < r[1] + r[3] && r[1] < at + hh);
+      let y = inside ? below : above;
+      if (hits(y)) {
+        if (!weight(q)) continue;
+        if (!hits(inside ? above : below)) y = inside ? above : below;  // two missing neighbours: the second name goes on the other side of its box
+      }
       taken.push([x, y, w, hh]);
       const t = s("text", { x: x + size * .45, y: y + size * 1.08, "font-size": size, "font-family": "ui-monospace, SF Mono, Consolas, monospace", "font-weight": 700,
         fill: q.kind === "missing" ? "#fff" : "#14202b", style: "pointer-events:none" });
