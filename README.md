@@ -10,6 +10,18 @@ missing parts named and marked. Runs entirely on your own laptop.
 |---|---|---|
 | ![Naming parts on the good board](docs/naming.jpg) | ![OK in green](docs/ok.jpg) | ![The same screen in the dark theme](docs/dark.jpg) |
 
+**On a photo of a real board** (a ZedBoard, from the photo set in the [Credits](#credits), enlarged from 640 pixels):
+
+| Find all parts: 226 found and named by the app | The same board with three parts painted out of the photo |
+|---|---|
+| ![Find all parts on a photo of a real board](docs/real-naming.jpg) | ![Three missing parts named and marked on a real board](docs/real-missing.jpg) |
+
+The names are the network's own guesses, mistakes included: it calls the small display a
+Chip, one of the push buttons an Inductor, and a barcode sticker a Connector. For the second
+picture the photo was photographed again by the test's camera model with three parts
+painted out, the one it named Chip 5 and two push buttons
+([bench/real_check.py](bench/real_check.py)); the complete photo beside it came back OK.
+
 The other three documents: [ARCHITECTURE.md](ARCHITECTURE.md) (how it works, the
 diagram, the trade-offs), [RESEARCH.md](RESEARCH.md) (what was compared and why this
 was chosen), [AI_COLLAB.md](AI_COLLAB.md) (how the AI was used). The full AI chat is
@@ -212,5 +224,7 @@ Aniket Dhanotia, Tejasvi Singh, Garvita Vijay, Goku, Kavya Shukla, Aniket Choudh
 Ananya Kharayat, Monika Patel, Pearl Rathour, Devansh Shrivastava, Priyansh Urajput,
 Sejal, Roshni Ghai, Krishna Gambhir, Ayush Sahu, Ujjwal Sharma, Divyam Jha, Kanchan,
 Kartik Attri, Lav Naruka, Kas and Preeti Sharma. The photos are not in this repository;
-`bench/get_real_boards.py` downloads them. Only the network trained on them
-(`boardcheck/parts.onnx`) is included.
+`bench/get_real_boards.py` downloads them. The network trained on them
+(`boardcheck/parts.onnx`) is included, and one photo of the set, a ZedBoard, appears in the
+two real-board screenshots near the top of this page: enlarged, and in the second with
+three parts painted out.
