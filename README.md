@@ -4,29 +4,34 @@ Task B. Upload one photo of a good circuit board, name its parts once, then drop
 in photos of the same board. Each photo comes back as **OK** in green, or with the
 missing parts named and marked. Runs entirely on your own laptop.
 
-![A checked photo with three missing parts named and crossed out](docs/missing.jpg)
+![A checked photo: three missing parts named in the banner and crossed out on the board](docs/missing.jpg)
 
-| Naming parts | A complete board |
-|---|---|
-| ![Naming parts on the good board](docs/naming.jpg) | ![OK in green](docs/ok.jpg) |
+| Naming parts: found and named by the app | A complete board | Dark theme |
+|---|---|---|
+| ![Naming parts on the good board](docs/naming.jpg) | ![OK in green](docs/ok.jpg) | ![The same screen in the dark theme](docs/dark.jpg) |
+
+The other three documents: [ARCHITECTURE.md](ARCHITECTURE.md) (how it works, the
+diagram, the trade-offs), [RESEARCH.md](RESEARCH.md) (what was compared and why this
+was chosen), [AI_COLLAB.md](AI_COLLAB.md) (how the AI was used). The full AI chat is
+in [chat/full-chat.md](chat/full-chat.md).
 
 ## Install and run
 
 You need Python 3.12 or newer. The first run needs internet once, to install
 packages. After that it works with the network off.
 
-Mac or Linux:
-
 ```bash
+git clone https://github.com/dhruvsharma1910/boardcheck.git
+cd boardcheck
 ./run.sh
 ```
 
-Windows: double-click `run.bat`.
+On Windows, double-click `run.bat` instead of the last line (or type `.\run.bat`).
 
 The page opens at <http://127.0.0.1:8321>. Keep the terminal window open while you
 use it. If macOS asks whether Terminal may read the folder, allow it.
 
-By hand, if you prefer:
+By hand, if you prefer (Mac or Linux):
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m boardcheck
@@ -42,16 +47,20 @@ python3 tools/bundle.py
 
 ## Use it
 
-1. **Good board.** Drop in a photo with every part fitted. Or click *Try the sample board*, or one of the five *practice boards* whose parts are already named.
-2. **Name parts.** Press **Find all parts**: a small network trained on photos of real boards boxes every part it can see and names each one by its kind (Resistor 1, Capacitor 2, Chip 3, Connector 4, LED 5 and so on). The names are guesses: rename any you like, and remove any box that isn't a part. Or click a part: you get the network's box and name for it, or, where it found nothing, a box drawn from the edges around your click. Or drag a box yourself; it gets the name of the part it covers. Boxes move and resize, names are saved as you go.
-   **Label pins.** Select the box around a connector and press *Label pins*. Pick the board
-   and the connector, and the corner pin 1 is in. The box is split into pins, each named by
-   what it means (`D13 = SPI SCK, built-in LED`), so a missing or bent pin is reported by
-   name. Built in: Arduino Uno R3, ESP32-DevKitC V4, Basys 3, PYNQ-Z2, Boolean Board and the Intel 8085 CPU chip, with the pin tables copied from the makers' documents (each
-   file in `boardcheck/pinouts/` names its sources). For any other board, choose *Other: teach
-   a new board*: describe its connectors once and it is saved on this computer. Where a
-   maker's documents disagree (Boolean Board) or leave pin 1 unstated (ESP32-DevKitC), the
-   board's note in the panel says so. Pin-by-pin checking was measured on drawn headers only.
+1. **Good board.** Drop in a photo with every part fitted. No photo to hand? Click
+   *Try the sample board*, or one of the five *practice boards* whose parts are
+   already named.
+2. **Name parts.** Three ways, and you can mix them:
+   - **Find all parts.** A small network trained on photos of real boards boxes every
+     part it can see and names each by its kind (Resistor 1, Capacitor 2, Chip 3,
+     Connector 4, LED 5 and so on). The names are guesses: rename any you like, and
+     remove any box that isn't a part.
+   - **Click a part.** You get the network's box and name for it, or, where it found
+     nothing, a box drawn from the edges around your click.
+   - **Drag a box** yourself. It gets the name of the part it covers.
+
+   Boxes move and resize, names save as you type, and Ctrl+Z undoes. On a crowded board
+   a name is drawn only where it has room; point at any box to see its name.
 3. **Check photos.** Drop in one photo or many.
 
 | Result | Meaning |
@@ -61,6 +70,11 @@ python3 tools/bundle.py
 | **CHECK BY EYE** (amber) | The app is not certain. It shows both crops and you decide. |
 | **CAN'T CHECK** (grey) | The photo does not line up with the good board. |
 
+Click a part in the list to zoom to it and see it beside the good board, with a dial
+showing how sure the app is. The left and right arrow keys move between photos. A
+reload comes back to the same board and photo. *Save results* writes a CSV of every
+photo. The moon button in the top bar switches between light and dark.
+
 Each practice board comes with six photos (*Use the 6 practice photos*): complete, one part
 missing, three missing, the same in harsh light, and a different board that should come
 back CAN'T CHECK. They are also in `samples/boards/` to drag in by hand.
@@ -68,15 +82,54 @@ back CAN'T CHECK. They are also in `samples/boards/` to drag in by hand.
 Photos can be JPG, PNG, WebP or iPhone HEIC. They may differ a little in position,
 light and size. Good practice: same camera, whole board in frame, in focus.
 
+### Label pins
+
+Select the box around a connector and press *Label pins*. Pick the board and the
+connector, and the corner pin 1 is in. The box is split into pins, each named by what it
+means (`D13 = SPI SCK, built-in LED`), so a missing or bent pin is reported by name.
+
+Built in: Arduino Uno R3, ESP32-DevKitC V4, Basys 3, PYNQ-Z2, Boolean Board and the Intel
+8085 CPU chip, with the pin tables copied from the makers' documents (each file in
+`boardcheck/pinouts/` names its sources). For any other board, choose *Other: teach a new
+board*: describe its connectors once and it is saved on this computer. Where a maker's
+documents disagree (Boolean Board) or leave pin 1 unstated (ESP32-DevKitC), the board's
+note in the panel says so. Pin-by-pin checking was measured on drawn headers only.
+
 ## How well it works
 
-On 480 test photos of 60 boards never used for tuning, under four kinds of camera and light drift:
+### Checking photos for missing parts
+
+**Drawn boards.** 480 test photos of 60 boards never used for tuning, under four kinds of
+camera and light drift ([bench/RESULTS.md](bench/RESULTS.md)):
 
 - **436** photos (90.8%) were answered exactly right.
 - **42** (8.8%) were right but asked the operator to look at one or more parts.
 - **2** (0.4%) contained a wrong answer: one missing part called present, one present part called missing.
 
-Each photo takes about 0.4 seconds on an M2 Pro.
+Forced to answer present or missing for every part, with no "check by eye", the same
+method gets 98.1% of those photos fully right. That is the figure compared with the
+other methods in [RESEARCH.md](RESEARCH.md), where the best simple one scores 82.9%.
+
+**Real boards.** Nobody publishes photos of one real board with and without a part, so
+each real photo was checked against itself photographed again (moved, tilted, relit,
+blurred, recompressed), once complete and once with one to three named parts painted
+out. 38 photos of 19 real boards the app never saw, run once
+([bench/RESULTS-real.md](bench/RESULTS-real.md)):
+
+| Capture change | Complete photos shown green OK | Parts in place called missing | Painted-out parts called missing | sent to check by eye | called in place |
+|---|---|---|---|---|---|
+| Small, or a fixed camera's drift | 38 of 38 | 0 of 811 | 79 of 79 | 0 | 0 |
+| Harsh: tilt, shadow, glare, blur | 24 of 38 (the other 14 asked for a look) | 2 of 811 | 75 of 79 | 4 | 0 |
+
+A painted-out part is smoother than a real empty footprint, which keeps its pads, so the
+right-hand columns are kinder than real missing parts would be. The left-hand columns
+are the fair part: no false alarm on real board texture until the light turns harsh.
+Photos of a real board with a part really removed are still untested.
+
+A photo takes about 0.4 seconds with a few dozen parts named and about 1 second with 223
+(M2 Pro).
+
+### Finding and naming parts
 
 **Find all parts** is a small network (1.6 million weights, [boardcheck/detect.py](boardcheck/detect.py))
 trained on 554 photos of 134 real boards, every part boxed and labelled by people (see
@@ -86,7 +139,7 @@ boards, run once (`python -m bench.detect_eval final`):
 
 | | Real boards: parts 16 px and up that got a box | named right | Drawn boards: parts that got a box | named right |
 |---|---|---|---|---|
-| Previous finder (boxes from colour; names came from a second model) | 16% | – | 67% | – |
+| Previous finder (boxes from colour, no names) | 16% | – | 67% | – |
 | Trained network | **71%** | **78%** | **98%** | **98%** |
 
 - **Small parts.** The network sees the board at 640 pixels across. Most labelled parts
@@ -107,19 +160,11 @@ boards, run once (`python -m bench.detect_eval final`):
   knows, or no box.
 
 Names are only labels: the missing-part check compares each box with the good photo and
-does not use them. An earlier namer trained only on drawn boards scored 99% on drawings
-and left real boards as Part n; it was replaced.
+does not use them. So a wrong name never causes a wrong verdict.
 
-The missing-part check itself is measured on drawn boards only: the real photo set has no
-boards with parts missing. See [RESEARCH.md](RESEARCH.md) for the comparison and its limits.
+## Tests and CI
 
-## More
-
-- [ARCHITECTURE.md](ARCHITECTURE.md): how it works and the trade-offs
-- [RESEARCH.md](RESEARCH.md): what was compared and why this was chosen
-- [AI_COLLAB.md](AI_COLLAB.md): how the AI was used; the full chat is in [chat/](chat/)
-
-Run the tests (about 30 seconds). They include a full check with every connection
+Run the tests (about a minute). They include a full check with every connection
 outside this computer blocked:
 
 ```bash
@@ -134,6 +179,14 @@ network cut. The same start-to-finish check on your own machine:
 .venv/bin/python tests/smoke.py
 ```
 
+## Reproduce the numbers
+
+The benchmark on drawn boards (about 15 minutes):
+
+```bash
+.venv/bin/pip install -r requirements-bench.txt && .venv/bin/python -m bench.dataset train dev test && .venv/bin/python -m bench.fit test
+```
+
 Retrain the part finder (about 35 minutes on an M2 Pro; downloads 60 MB of photos and PyTorch):
 
 ```bash
@@ -142,10 +195,10 @@ python3 -m venv .venv-train && .venv-train/bin/pip install -r requirements-train
 .venv/bin/python -m bench.detect_eval dev
 ```
 
-Repeat the benchmark (about 15 minutes):
+The missing-part check on real boards (about 5 minutes, needs the photos from the step above):
 
 ```bash
-.venv/bin/pip install -r requirements-bench.txt && .venv/bin/python -m bench.dataset train dev test && .venv/bin/python -m bench.fit test
+.venv/bin/python -m bench.real_check dev
 ```
 
 ## Credits
