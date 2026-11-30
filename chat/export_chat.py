@@ -49,7 +49,7 @@ def private(block):
     inp = json.dumps(block.get("input", {}))
     if "/memory" in inp and ".claude/projects" in inp:
         return "private notes from other projects"
-    if "full-chat.md" in inp and "grep" in inp:
+    if "full-chat.md" in inp and ("grep" in inp or "findall" in inp):
         return "a search of this file for private data, which lists the words searched for"
     if "Desktop/.claude/launch.json" in inp:
         return "the app's preview settings, which list unrelated projects"
