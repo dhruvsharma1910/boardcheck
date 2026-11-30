@@ -37,6 +37,18 @@ class Model:
     def verdict(self, p: float) -> str:
         return MISSING if p >= self.high else CHECK if p >= self.low else PRESENT
 
+    def gauge(self, p: float) -> float:
+        """Where p sits on a 0 to 1 dial whose thirds are in place, not sure, missing.
+
+        The two cut-offs are far from one third and two thirds (a part is only called
+        missing when the model is very sure), so the dial is stretched to show them evenly.
+        """
+        if p < self.low:
+            return p / self.low / 3
+        if p < self.high:
+            return (1 + (p - self.low) / (self.high - self.low)) / 3
+        return (2 + (p - self.high) / (1 - self.high)) / 3
+
 
 def explain(raw, verdict: str) -> str:
     """One plain sentence for the operator."""

@@ -236,7 +236,8 @@ def create_app(data_dir: Path) -> FastAPI:
         result = dict(
             file=(photo.filename or "photo")[:120], status=res.status, note=res.note,
             quality=round(res.quality, 3), method=res.method, width=img.shape[1], height=img.shape[0],
-            parts=[dict(id=p.id, name=p.name, verdict=p.verdict, score=round(p.score, 4), reason=p.reason,
+            parts=[dict(id=p.id, name=p.name, verdict=p.verdict, score=round(p.score, 4),
+                        gauge=round(model.gauge(p.score), 3), reason=p.reason,
                         quad=[[round(v, 1) for v in c] for c in p.quad],
                         box={k: named[p.id][k] for k in "xywh"}, answer=None) for p in res.parts])
         return store.add_check(bid, result, jpeg(img, 92), jpeg(res.warped, 92))

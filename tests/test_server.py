@@ -84,6 +84,8 @@ class Server(unittest.TestCase):
         self.assertEqual(ok["status"], "ok")
         self.assertEqual(bad["status"], "missing")
         self.assertEqual([p["name"] for p in bad["parts"] if p["verdict"] == "missing"], [self.gone])
+        for p in bad["parts"]:  # the dial shown beside each part agrees with its verdict
+            self.assertEqual(p["gauge"] >= 2 / 3, p["verdict"] == "missing", p)
         # names survive: the board and its checks are read back from disk
         self.assertEqual(len(self.call("GET", f"/api/boards/{b['id']}")[1]["parts"]), len(self.board.parts))
         self.assertEqual(len(self.call("GET", f"/api/boards/{b['id']}/checks")[1]), 2)

@@ -52,6 +52,15 @@ class Engine(unittest.TestCase):
     def test_same_photo_is_ok(self):
         self.assertOk(self.good)
 
+    def test_dial_thirds_match_the_three_answers(self):
+        m, last = self.model, -1.0
+        for p in (0, m.low / 2, m.low, (m.low + m.high) / 2, m.high, (1 + m.high) / 2, 1):
+            g = m.gauge(p)
+            self.assertEqual(m.verdict(p), ("present", "check", "missing")[min(2, int(g * 3 + 1e-9))], p)
+            self.assertGreater(g, last)
+            last = g
+        self.assertEqual((m.gauge(0), m.gauge(1)), (0, 1))
+
     def test_missing_parts_are_named(self):
         self.assertGone(self.bad)
 
