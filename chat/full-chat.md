@@ -1,6 +1,6 @@
 # Full chat history
 
-Exported from Claude Code with chat/export_chat.py. 31 messages from me, 222 from the AI. What was removed is described in that script.
+Exported from Claude Code with chat/export_chat.py. 32 messages from me, 228 from the AI. What was removed is described in that script.
 
 ## Me (2026-11-24 13:49 UTC)
 
@@ -38900,5 +38900,763 @@ git add README.md ARCHITECTURE.md AI_COLLAB.md && git commit -q -m "Docs: what t
 **AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
 
 **AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+**AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
+
+### AI (2026-11-30 13:46 UTC)
+
+Everything is pushed. Waiting on the GitHub checks while I clean up the temporary preview and update my notes.
+
+**AI used Bash** Wait for the GitHub checks on the final push
+
+```
+R=dhruvsharma1910/boardcheck; sleep 8; ID=$(gh run list -R $R --workflow ci.yml -L 1 --json databaseId --jq '.[0].databaseId'); gh run watch $ID -R $R --exit-status >/dev/null 2>&1; echo "ci exit $?"; gh run view $ID -R $R --json conclusion,headSha,jobs --jq '.headSha[0:7] + " " + .conclusion + " " + ([.jobs[] | select(.conclusion=="success")] | length | tostring) + "/" + (.jobs | length | tostring)'
+```
+
+**AI used mcp__Claude_Browser__preview_stop** 
+
+```
+{
+ "serverId": "44cf0aa6-6dd0-4bd7-8c5b-dea44efcce6a"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Command running in background with ID: bf02zuxxv. Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bf02zuxxv.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+Server 44cf0aa6-6dd0-4bd7-8c5b-dea44efcce6a stopped
+```
+
+</details>
+
+**AI used Bash** [private notes from other projects, removed]
+
+**AI used SendUserFile** 
+
+```
+{
+ "files": [
+  "~/Desktop/PCB/docs/missing.jpg",
+  "~/Desktop/PCB/docs/naming.jpg",
+  "~/Desktop/PCB/docs/dark.jpg"
+ ],
+ "caption": "The new UI: a result with three missing parts, the naming screen after Find all parts, and the dark theme",
+ "status": "normal",
+ "display": "render"
+}
+```
+
+<details><summary>result</summary>
+
+```
+3 files delivered to user.
+```
+
+</details>
+
+**AI used Bash** Wait for the GitHub checks to finish
+
+```
+R=dhruvsharma1910/boardcheck; ID=$(gh run list -R $R --workflow ci.yml -L 1 --json databaseId --jq '.[0].databaseId'); gh run watch $ID -R $R --exit-status >/dev/null 2>&1; echo "exit $?"; gh run view $ID -R $R --json conclusion,headSha,jobs --jq '.headSha[0:7] + " " + .conclusion + " " + ([.jobs[] | select(.conclusion=="success")] | length | tostring) + "/" + (.jobs | length | tostring)'
+```
+
+<details><summary>result</summary>
+
+```
+Command did not complete within its 600s timeout and was moved to the background (ID: bcjxl2m36). Output is being written to: /private/tmp/claude-501/-Users-[me]-Desktop/9115581e-d264-4ecc-b67b-151200354a59/tasks/bcjxl2m36.output. You will be notified when it completes. It is running now: do not start a second copy while it runs. If it is no longer needed, stop it with TaskStop. No output had been read from it when it was moved. A program that buffers its output, or a pipe into one such as tail, can keep the output file empty until the command finishes. To check interim output, use Read on that file path.
+```
+
+</details>
+
+**AI used Bash** Check the state of the GitHub checks
+
+```
+R=dhruvsharma1910/boardcheck; gh run list -R $R -L 3 2>&1 | head -4; ID=$(gh run list -R $R --workflow ci.yml -L 1 --json databaseId --jq '.[0].databaseId'); gh run view $ID -R $R --json jobs --jq '.jobs[] | .name + ": " + .status + " " + (.conclusion // "")'
+```
+
+<details><summary>result</summary>
+
+```
+in_progress		Chat export up to the review and the new UI	CI	main	push	46431807229	10m36s	2026-11-30T13:46:27Z
+completed	success	Offline bundle	Offline bundle	main	workflow_dispatch	46429317341	1m5s	2026-11-30T13:31:50Z
+completed	success	AI collaboration doc: ten decisions and three excerpts, as the brief …	CI	main	push	46429282812	3m47s	2026-11-30T13:31:37Z
+install and check with the network cut: completed success
+tests (macos-latest, Python 3.13): completed success
+tests (ubuntu-latest, Python 3.13): completed success
+tests (ubuntu-latest, Python 3.12): completed success
+tests (macos-latest, Python 3.12): in_progress 
+tests (windows-latest, Python 3.12): completed success
+first run on a clean macos-latest: completed success
+tests (windows-latest, Python 3.13): completed success
+first run on a clean ubuntu-latest: completed success
+first run on a clean windows-latest: completed success
+```
+
+</details>
+
+### AI (2026-11-30 13:57 UTC)
+
+9 of 10 GitHub checks have passed; one macOS job is still running. Checking it once more.
+
+**AI used Bash** Poll the last macOS job until the run completes
+
+```
+R=dhruvsharma1910/boardcheck; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do S=$(gh run view 46431807229 -R $R --json status,conclusion --jq '.status + " " + (.conclusion // "")'); case "$S" in completed*) break;; esac; gh api rate_limit >/dev/null 2>&1; python3 -c "import time; time.sleep(20)"; done; echo "$S"; gh run view 46431807229 -R $R --json jobs --jq '[.jobs[] | select(.conclusion=="success")] | length'
+```
+
+<details><summary>result</summary>
+
+```
+completed success
+10
+```
+
+</details>
+
+**AI used mcp__ccd_turn__wrap_up** 
+
+```
+{
+ "recap": "The review is done and pushed: a new UI with light and dark themes, the missing-part check measured on real board photos, 13 faults fixed, and the four docs brought in line with the brief. All 10 GitHub checks pass. A real board with a part truly removed is still untested.",
+ "ask": "Add a real-board screenshot to the README? It would put one CC BY photo in the repo.",
+ "actions": [
+  {
+   "label": "Yes, add it"
+  },
+  {
+   "label": "Not now"
+  }
+ ]
+}
+```
+
+<details><summary>result</summary>
+
+```
+Shown in the next-step box. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box asks your question, so do not ask it again.
+```
+
+</details>
+
+### AI (2026-11-30 13:59 UTC)
+
+The review is done and everything is pushed: a redesigned UI, the missing-part check measured on real board photos for the first time, 13 faults fixed, and the four documents brought in line with the brief. All 10 GitHub checks pass on the final commit, and the three offline bundles were rebuilt and still pass.
+
+## The new UI
+
+I sent three screenshots above; the same ones are now in the README.
+
+- **Look:** a dark top bar with a step tracker and an "Offline" badge, light and dark themes (the moon button), and a start page that explains the three steps.
+- **Naming parts:** on a crowded board, names are drawn only where there is room, and pointing at a box shows its name. There is a filter for long part lists and an undo button.
+- **Results:**
+  - A count of photos by outcome sits beside the photo strip.
+  - The left and right arrow keys move between photos.
+  - Each part has a dial showing how sure the app is.
+  - If you change the parts after checking, the app offers to check the photos again.
+- **Reload:** refreshing the page returns to the same board and photo.
+
+## What the review found
+
+I reviewed it three ways: running a real board through the app myself, and two independent reviewers, one for the code and one for the documents against the brief.
+
+- **The check had never been run on a real photo.** I added that test (`bench/real_check.py`), using real photos with parts painted out. On 38 photos of 19 real boards held back and run once:
+
+  | Capture change | Parts in place wrongly called missing | Painted-out parts caught |
+  |---|---|---|
+  | Small, or a fixed camera's drift | 0 of 811 | 79 of 79 |
+  | Harsh (tilt, shadow, glare, blur) | 2 of 811 | 75 of 79, the other 4 sent to "check by eye" |
+
+  A painted-out part is easier to spot than a real empty footprint, so the right-hand column flatters the app. The left-hand column is the fair one.
+- **The code reviewer found no wrong answer or crash in the checking engine**, across rotated, portrait, 12 to 108 megapixel, HEIC and non-photo files. It found a dozen faults in the page, all fixed. The four worst:
+  - a second quick click left a naming box that could not be closed;
+  - the result screen did not fit a short laptop window;
+  - box outlines thinned to 1 pixel on phone-size photos;
+  - photos could be checked against an unsaved parts list.
+- **On a board with 223 parts, each rename took about 4 seconds to save.** The app now measures only new or moved boxes.
+
+## The documents
+
+- **AI_COLLAB.md** had 14 decisions and 7 excerpts; the brief asks for 5 to 10 and 2 to 3. It now has 10 and 3. No quote was reworded, and each was checked against the chat. Decision 10 is this request, quoted in your own words.
+- **RESEARCH.md** still said the method needs "no training". It now covers the part finder and the real-board check.
+- **README.md** has new screenshots, the real-board numbers and clearer sections.
+- **Chat export:** it had been dropping one message you typed while I was working; that is fixed. I left the company's brief out of the public export, with a note where you pasted it, because the repo has kept the brief out from the start.
+
+## Still open
+
+- No photo of a real board with a part really removed has been tested.
+- With only one part named, a photo of a different board can pass as the same board (48 of 80 tries; 0 of 60 with six parts named). It's written up in ARCHITECTURE.md, not fixed. For the demo, name several parts spread over the board.
+- Find all parts still misses most parts under about 10 pixels.
+- The chat export ends just before the final GitHub checks, so it needs one more export before you submit.
+
+On the Windows laptop there is nothing new to install:
+
+```powershell
+git pull
+```
+
+```powershell
+.\run.bat
+```
+
+## Me (2026-11-30 14:41 UTC)
+
+> Yes, add it
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "items": [
+  {
+   "content": "Start a scratch copy with a real board",
+   "status": "in_progress"
+  },
+  {
+   "content": "Capture real-board screenshots",
+   "status": "pending"
+  },
+  {
+   "content": "Add them to the README with credit",
+   "status": "pending"
+  },
+  {
+   "content": "Note the approval in AI_COLLAB",
+   "status": "pending"
+  },
+  {
+   "content": "Re-export chat, test, push, confirm CI",
+   "status": "pending"
+  }
+ ],
+ "scope": "continuation"
+}
+```
+
+<details><summary>result</summary>
+
+```
+Plan shown (5 steps).
+```
+
+</details>
+
+**AI used Bash** [the app's preview settings, which list unrelated projects, removed]
+
+**AI used mcp__Claude_Browser__preview_start** 
+
+```
+{
+ "name": "boardcheck-scratch"
+}
+```
+
+<details><summary>result</summary>
+
+```
+{
+  "serverId": "40ff7b7f-df37-4d1f-a1a2-d4b00ddbceb3",
+  "port": 8377,
+  "name": "boardcheck-scratch",
+  "reused": false,
+  "previewId": "preview-local_32173126-58f3-4b8f-9b87-79cb94f9edf7",
+  "tabId": "seed"
+}
+Server started on port 8377. Opened tab "seed" at http://localhost:8377. Use tabId "seed" with read_page / computer / navigate; serverId is for preview_stop and preview_logs only.
+```
+
+</details>
+
+**AI used Bash** Create the real board in the scratch app and find its parts
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd $SP/real && curl -s -F "photo=@ref.jpg;type=image/jpeg" --form-string "name=ZedBoard" http://127.0.0.1:8377/api/boards > board.json && python3 - <<'EOF'
+import json, urllib.request, collections
+b = json.load(open("board.json")); bid = b["id"]; print(bid, b["width"], b["height"])
+def call(method, path, body=None):
+    r = urllib.request.Request("http://127.0.0.1:8377/api" + path, method=method, data=None if body is None else json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(r))
+found = call("POST", f"/boards/{bid}/find")["boxes"]
+count, parts = collections.Counter(), []
+for i, f in enumerate(found):          # the page's own naming rule: Kind 1, Kind 2, ... in the order found
+    kind = f.get("kind") or "Part"; count[kind] += 1
+    parts.append(dict(id=f"p{i:03d}", name=f"{kind} {count[kind]}", x=f["x"], y=f["y"], w=f["w"], h=f["h"]))
+saved = call("PUT", f"/boards/{bid}/parts", parts)
+json.dump(saved["parts"], open("parts.json", "w"))
+print(len(saved["parts"]), dict(count))
+big = sorted(saved["parts"], key=lambda p: -p["w"] * p["h"])[:40]
+print([(p["name"], round(p["x"]), round(p["y"]), round(p["w"]), round(p["h"])) for p in big])
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+e4fd107c834b 1920 1920
+226 {'Capacitor': 97, 'Connector': 44, 'Crystal': 2, 'Resistor': 64, 'Chip': 8, 'Button': 8, 'LED': 2, 'Inductor': 1}
+[('Chip 8', 811, 1426, 365, 202), ('Connector 12', 1075, 101, 162, 335), ('Connector 10', 1470, 119, 237, 205), ('Connector 33', 371, 1430, 156, 294), ('Connector 29', 378, 1154, 163, 268), ('Connector 25', 390, 869, 138, 240), ('Chip 3', 1277, 299, 145, 226), ('Connector 44', 690, 1694, 147, 200), ('Connector 43', 493, 1700, 151, 189), ('Connector 16', 1074, 261, 147, 187), ('Connector 17', 1539, 373, 221, 110), ('Connector 1', 1458, 78, 288, 75), ('Chip 7', 751, 991, 141, 145), ('Connector 30', 451, 1177, 90, 224), ('Connector 6', 1081, 124, 133, 146), ('Chip 6', 754, 824, 134, 144), ('Connector 8', 506, 130, 104, 180), ('Connector 34', 447, 1470, 84, 215), ('Connector 26', 454, 886, 85, 203), ('Connector 28', 1371, 921, 198, 86), ('Capacitor 1', 1502, 14, 175, 86), ('Connector 40', 1178, 1661, 73, 194), ('Connector 5', 988, 112, 78, 176), ('Connector 2', 749, 107, 74, 185), ('Connector 7', 1297, 104, 112, 121), ('Resistor 63', 982, 1660, 69, 192), ('Connector 3', 834, 111, 74, 174), ('Connector 24', 1368, 728, 206, 63), ('Connector 4', 918, 115, 71, 167), ('Connector 38', 1050, 1670, 68, 175), ('Resistor 64', 1248, 1663, 62, 191), ('Connector 36', 856, 1654, 57, 205), ('Button 1', 497, 353, 126, 92), ('Connector 14', 434, 208, 56, 197), ('Button 3', 1220, 1459, 72, 141), ('Connector 37', 921, 1674, 61, 166), ('Connector 41', 1319, 1667, 54, 184), ('Connector 39', 1121, 1670, 54, 176), ('Connector 35', 517, 1694, 107, 85), ('Button 5', 1480, 1622, 81, 104)]
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+### AI (2026-11-30 14:42 UTC)
+
+The real board is loaded and 226 parts were found and named. Taking the naming screenshot, then I'll make the test photo with parts painted out.
+
+**AI used Bash** Screenshot the naming screen with the real board
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; mkdir -p $SP/shots; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; "$CH" --headless=new --disable-gpu --hide-scrollbars --blink-settings=preferredColorScheme=1 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=15000 --screenshot=$SP/shots/real-naming.png "http://127.0.0.1:8377/#/e4fd107c834b/2" >/dev/null 2>&1; ls -la $SP/shots/real-naming.png | awk '{print $5}'
+```
+
+<details><summary>result</summary>
+
+```
+824810
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/real-naming.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/real-naming.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Make a complete and a three-parts-gone photo of the real board and check them
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && .venv/bin/python - <<EOF
+import json, cv2
+from bench import synth
+from bench.real_check import painted_out
+parts = json.load(open("$SP/real/parts.json")); by = {p["name"]: p for p in parts}
+gone = [by[n] for n in ("Chip 7", "Button 5", "Capacitor 85")]
+def over(a, b): return not (a["x"] + a["w"] <= b["x"] or b["x"] + b["w"] <= a["x"] or a["y"] + a["h"] <= b["y"] or b["y"] + b["h"] <= a["y"])
+for g in gone:
+    print(g["name"], [round(g[k]) for k in "xywh"], "touches:", [p["name"] for p in parts if p is not g and over(p, g)])
+ref = cv2.imread("$SP/real/ref.jpg")
+ok, _ = synth.capture(ref, synth.LEVELS["line"], 11)
+bad, _ = synth.capture(painted_out(ref, gone), synth.LEVELS["line"], 12)
+cv2.imwrite("$SP/real/photo-1-complete.jpg", ok, [cv2.IMWRITE_JPEG_QUALITY, 90]); cv2.imwrite("$SP/real/photo-2-three-gone.jpg", bad, [cv2.IMWRITE_JPEG_QUALITY, 90])
+EOF
+cd $SP/real && for f in photo-1-complete.jpg photo-2-three-gone.jpg; do curl -s -F "photo=@$f;type=image/jpeg" http://127.0.0.1:8377/api/boards/e4fd107c834b/checks | python3 -c "import json,sys; c=json.load(sys.stdin); print(c['id'], c['status'], [(p['name'], p['verdict']) for p in c['parts'] if p['verdict'] != 'present'])"; done
+```
+
+<details><summary>result</summary>
+
+```
+Chip 7 [751, 991, 141, 145] touches: ['Capacitor 78', 'Capacitor 79']
+Button 5 [1480, 1622, 81, 104] touches: []
+Capacitor 85 [1594, 1083, 21, 36] touches: []
+d02e172c06de ok []
+8e89c41aff60 missing [('Capacitor 78', 'missing'), ('Capacitor 79', 'missing'), ('Chip 7', 'missing'), ('Capacitor 85', 'missing'), ('Button 5', 'missing')]
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+**AI used Bash** Find parts on the real board that no other box touches
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && .venv/bin/python - <<EOF
+import json
+parts = json.load(open("$SP/real/parts.json")); by = {p["name"]: p for p in parts}
+def over(a, b, m=3): return not (a["x"] + a["w"] + m <= b["x"] or b["x"] + b["w"] + m <= a["x"] or a["y"] + a["h"] + m <= b["y"] or b["y"] + b["h"] + m <= a["y"])
+for n in ("Chip 6", "Chip 3", "Chip 4", "Chip 5", "Button 1", "Button 3", "Button 7", "Button 8", "Crystal 2", "Inductor 1", "Connector 28", "Connector 24", "LED 1", "LED 2", "Capacitor 84"):
+    g = by[n]; print(n, [round(g[k]) for k in "xywh"], [p["name"] for p in parts if p is not g and over(p, g)])
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+Chip 6 [754, 824, 134, 144] ['Resistor 59']
+Chip 3 [1277, 299, 145, 226] ['Resistor 7', 'Resistor 8', 'Capacitor 17', 'Capacitor 44', 'Capacitor 45']
+Chip 4 [1110, 490, 87, 89] ['Capacitor 29', 'Capacitor 41', 'Resistor 38', 'Resistor 39', 'Capacitor 42', 'Resistor 40', 'Capacitor 52', 'Capacitor 54']
+Chip 5 [1197, 616, 47, 79] []
+Button 1 [497, 353, 126, 92] ['Capacitor 20', 'Resistor 20']
+Button 3 [1220, 1459, 72, 141] []
+Button 7 [1680, 1627, 77, 94] []
+Button 8 [1584, 1745, 76, 93] []
+Crystal 2 [773, 562, 69, 93] ['Capacitor 36']
+Inductor 1 [1582, 1511, 72, 93] []
+Connector 28 [1371, 921, 198, 86] []
+Connector 24 [1368, 728, 206, 63] []
+LED 1 [776, 506, 17, 13] ['Capacitor 36']
+LED 2 [504, 554, 19, 13] ['Resistor 30']
+Capacitor 84 [1295, 968, 14, 26] []
+```
+
+</details>
+
+**AI used Bash** Remake the test photo with three clean parts painted out and check it
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && .venv/bin/python - <<EOF
+import json, cv2
+from bench import synth
+from bench.real_check import painted_out
+by = {p["name"]: p for p in json.load(open("$SP/real/parts.json"))}
+ref = cv2.imread("$SP/real/ref.jpg")
+bad, _ = synth.capture(painted_out(ref, [by[n] for n in ("Chip 5", "Button 5", "Button 7")]), synth.LEVELS["line"], 12)
+cv2.imwrite("$SP/real/photo-2-three-gone.jpg", bad, [cv2.IMWRITE_JPEG_QUALITY, 90])
+EOF
+cd $SP/real && curl -s -X DELETE http://127.0.0.1:8377/api/boards/e4fd107c834b/checks/8e89c41aff60 && echo && curl -s -F "photo=@photo-2-three-gone.jpg;type=image/jpeg" http://127.0.0.1:8377/api/boards/e4fd107c834b/checks | python3 -c "import json,sys; c=json.load(sys.stdin); print(c['id'], c['status'], [(p['name'], p['verdict']) for p in c['parts'] if p['verdict'] != 'present'])"
+```
+
+<details><summary>result</summary>
+
+```
+{"ok":true}
+dbed11a65be9 missing [('Chip 5', 'missing'), ('Button 5', 'missing'), ('Button 7', 'missing')]
+Shell cwd was reset to ~/Desktop
+```
+
+</details>
+
+**AI used Bash** Screenshot the result screen for the real board
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; "$CH" --headless=new --disable-gpu --hide-scrollbars --blink-settings=preferredColorScheme=1 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=15000 --screenshot=$SP/shots/real-missing.png "http://127.0.0.1:8377/#/e4fd107c834b/3/dbed11a65be9" >/dev/null 2>&1; ls -la $SP/shots/real-missing.png | awk '{print $5}'
+```
+
+<details><summary>result</summary>
+
+```
+864148
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/real-missing.png
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/real-missing.png"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+### AI (2026-11-30 14:43 UTC)
+
+The real-board result reads well ("MISSING: Chip 5, Button 5, Button 7"), but two neighbouring labels overlap. Fixing that small thing before taking the final shot.
+
+**AI used Bash** Keep neighbouring missing-part names from overlapping; retake the screenshot
+
+```
+cd ~/Desktop/PCB && .venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("boardcheck/static/app.js"); s = p.read_text()
+a = """      const inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, hh = size * 1.5, y = inside ? rise(q, Math.max) + 3 * u : top - hh - 3 * u;
+      if (!weight(q) && taken.some((r) => x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + hh)) continue;
+      taken.push([x, y, w, hh]);"""
+assert s.count(a) == 1
+s = s.replace(a, """      const inside = top < size * 1.9, w = (q.name.length * .62 + .9) * size, hh = size * 1.5, above = top - hh - 3 * u, below = rise(q, Math.max) + 3 * u;
+      const hits = (at) => taken.some((r) => x < r[0] + r[2] && r[0] < x + w && at < r[1] + r[3] && r[1] < at + hh);
+      let y = inside ? below : above;
+      if (hits(y)) {
+        if (!weight(q)) continue;
+        if (!hits(inside ? above : below)) y = inside ? above : below;  // two missing neighbours: the second name goes on the other side of its box
+      }
+      taken.push([x, y, w, hh]);""")
+p.write_text(s)
+EOF
+node --check boardcheck/static/app.js && echo syntax-ok; SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; rsync -a --exclude __pycache__ boardcheck/static/ $SP/bc/boardcheck/static/; CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; "$CH" --headless=new --disable-gpu --hide-scrollbars --blink-settings=preferredColorScheme=1 --user-data-dir=$SP/chrome-prof --window-size=1440,900 --virtual-time-budget=15000 --screenshot=$SP/shots/real-missing.png "http://127.0.0.1:8377/#/e4fd107c834b/3/dbed11a65be9" >/dev/null 2>&1; .venv/bin/python - <<EOF
+import cv2
+im = cv2.imread("$SP/shots/real-missing.png"); cv2.imwrite("$SP/shots/real-missing-crop.jpg", im[640:900, 560:1080], [cv2.IMWRITE_JPEG_QUALITY, 92])
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+syntax-ok
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/real-missing-crop.jpg
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/real-missing-crop.jpg"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Add the real-board screenshots to the README with credit, and note the approval
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && .venv/bin/python - <<EOF
+import cv2
+from pathlib import Path
+for a, b in (("real-naming", "real-naming"), ("real-missing", "real-missing")):
+    cv2.imwrite("docs/%s.jpg" % b, cv2.imread("$SP/shots/%s.png" % a), [cv2.IMWRITE_JPEG_QUALITY, 86])
+
+def patch(path, pairs):
+    p = Path(path); s = p.read_text()
+    for a, b in pairs:
+        assert s.count(a) == 1, (path, s.count(a), a[:70])
+        s = s.replace(a, b)
+    p.write_text(s)
+
+patch("README.md", [
+("""The other three documents: [ARCHITECTURE.md](ARCHITECTURE.md)""",
+ """**On a photo of a real board** (a ZedBoard, from the photo set in the [Credits](#credits), enlarged from 640 pixels):
+
+| Find all parts: 226 found and named by the app | The same board with three parts painted out of the photo |
+|---|---|
+| ![Find all parts on a photo of a real board](docs/real-naming.jpg) | ![Three missing parts named and marked on a real board](docs/real-missing.jpg) |
+
+The names are the network's own guesses, mistakes included: it calls the small display a
+Chip and a sticker a Connector. For the second picture the photo was photographed again by
+the test's camera model with one chip and two push buttons painted out
+([bench/real_check.py](bench/real_check.py)); the complete photo beside it came back OK.
+
+The other three documents: [ARCHITECTURE.md](ARCHITECTURE.md)"""),
+("""Kartik Attri, Lav Naruka, Kas and Preeti Sharma. The photos are not in this repository;
+`bench/get_real_boards.py` downloads them. Only the network trained on them
+(`boardcheck/parts.onnx`) is included.""",
+ """Kartik Attri, Lav Naruka, Kas and Preeti Sharma. The photos are not in this repository;
+`bench/get_real_boards.py` downloads them. The network trained on them
+(`boardcheck/parts.onnx`) is included, and one photo of the set, a ZedBoard, appears in the
+two real-board screenshots near the top of this page: enlarged, and in the second with
+three parts painted out."""),
+])
+patch("AI_COLLAB.md", [
+("""- **The UI**: light and dark themes,""",
+ """- **A real board in the README.** The AI had promised that the downloaded photos would stay out of the repo, so it asked before showing one: "Add a real-board screenshot to the README? It would put one CC BY photo in the repo." I answered "Yes, add it".
+- **The UI**: light and dark themes,"""),
+])
+EOF
+ls -la docs/real-*.jpg | awk '{print $5, $9}'; grep -n "sticker\|display" README.md | head -5
+```
+
+<details><summary>result</summary>
+
+```
+(eval):1: permission denied: bench/get_real_boards.py
+(eval):1: permission denied: boardcheck/parts.onnx
+(eval):1: permission denied: bench/get_real_boards.py
+(eval):1: permission denied: boardcheck/parts.onnx
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "<stdin>", line 9, in patch
+AssertionError: ('README.md', 0, 'Kartik Attri, Lav Naruka, Kas and Preeti Sharma. The photos are not in')
+212172 docs/real-missing.jpg
+269892 docs/real-naming.jpg
+159:- **Not covered:** parts the labels have too few of to learn (displays, fuses,
+```
+
+</details>
+
+**AI used Bash** Apply the README and AI_COLLAB edits with a safely quoted script
+
+```
+git status --short && .venv/bin/python - <<'EOF'
+from pathlib import Path
+
+def patch(path, pairs):
+    p = Path(path); s = p.read_text()
+    for a, b in pairs:
+        assert s.count(a) == 1, (path, s.count(a), a[:70])
+        s = s.replace(a, b)
+    p.write_text(s)
+
+patch("README.md", [
+("""The other three documents: [ARCHITECTURE.md](ARCHITECTURE.md)""",
+ """**On a photo of a real board** (a ZedBoard, from the photo set in the [Credits](#credits), enlarged from 640 pixels):
+
+| Find all parts: 226 found and named by the app | The same board with three parts painted out of the photo |
+|---|---|
+| ![Find all parts on a photo of a real board](docs/real-naming.jpg) | ![Three missing parts named and marked on a real board](docs/real-missing.jpg) |
+
+The names are the network's own guesses, mistakes included: it calls the small display a
+Chip and a sticker a Connector. For the second picture the photo was photographed again by
+the test's camera model with one chip and two push buttons painted out
+([bench/real_check.py](bench/real_check.py)); the complete photo beside it came back OK.
+
+The other three documents: [ARCHITECTURE.md](ARCHITECTURE.md)"""),
+("""Kartik Attri, Lav Naruka, Kas and Preeti Sharma. The photos are not in this repository;
+`bench/get_real_boards.py` downloads them. Only the network trained on them
+(`boardcheck/parts.onnx`) is included.""",
+ """Kartik Attri, Lav Naruka, Kas and Preeti Sharma. The photos are not in this repository;
+`bench/get_real_boards.py` downloads them. The network trained on them
+(`boardcheck/parts.onnx`) is included, and one photo of the set, a ZedBoard, appears in the
+two real-board screenshots near the top of this page: enlarged, and in the second with
+three parts painted out."""),
+])
+patch("AI_COLLAB.md", [
+("""- **The UI**: light and dark themes,""",
+ """- **A real board in the README.** The AI had promised that the downloaded photos would stay out of the repo, so it asked before showing one: "Add a real-board screenshot to the README? It would put one CC BY photo in the repo." I answered "Yes, add it".
+- **The UI**: light and dark themes,"""),
+])
+EOF
+git status --short
+```
+
+<details><summary>result</summary>
+
+```
+M boardcheck/static/app.js
+?? docs/real-missing.jpg
+?? docs/real-naming.jpg
+ M AI_COLLAB.md
+ M README.md
+ M boardcheck/static/app.js
+?? docs/real-missing.jpg
+?? docs/real-naming.jpg
+```
+
+</details>
+
+**AI used Bash** Crop a few named parts to check the caption's claims
+
+```
+SP=/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad; cd ~/Desktop/PCB && .venv/bin/python - <<EOF
+import json, cv2, numpy as np
+by = {p["name"]: p for p in json.load(open("$SP/real/parts.json"))}
+ref = cv2.imread("$SP/real/ref.jpg"); tiles = []
+for n in ("Connector 28", "Connector 24", "Chip 8", "Chip 5", "Button 5", "Inductor 1"):
+    p = by[n]; m = 30
+    c = ref[max(0, int(p["y"]) - m):int(p["y"] + p["h"]) + m, max(0, int(p["x"]) - m):int(p["x"] + p["w"]) + m]
+    c = cv2.resize(c, (300, 220)); cv2.putText(c, n, (6, 20), cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 255, 255), 2); tiles.append(c)
+cv2.imwrite("$SP/shots/crops.jpg", np.vstack([np.hstack(tiles[:3]), np.hstack(tiles[3:])]))
+EOF
+```
+
+<details><summary>result</summary>
+
+```
+(Bash completed with no output)
+```
+
+</details>
+
+**AI used Read** /private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/crops.jpg
+
+```
+{
+ "file_path": "/private/tmp/claude-501/-Users-[me]--claude-spares-spare-xpGGuu/9115581e-d264-4ecc-b67b-151200354a59/scratchpad/shots/crops.jpg"
+}
+```
+
+<details><summary>result</summary>
+
+```
+[image]
+```
+
+</details>
+
+**AI used Bash** Correct the caption, run tests and commit the label fix and screenshots
+
+```
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+p = Path("README.md"); s = p.read_text()
+a = """The names are the network's own guesses, mistakes included: it calls the small display a
+Chip and a sticker a Connector. For the second picture the photo was photographed again by
+the test's camera model with one chip and two push buttons painted out
+([bench/real_check.py](bench/real_check.py)); the complete photo beside it came back OK."""
+assert s.count(a) == 1
+s = s.replace(a, """The names are the network's own guesses, mistakes included: it calls the small display a
+Chip, one of the push buttons an Inductor, and a barcode sticker a Connector. For the second
+picture the photo was photographed again by the test's camera model with three parts
+painted out, the one it named Chip 5 and two push buttons
+([bench/real_check.py](bench/real_check.py)); the complete photo beside it came back OK.""")
+p.write_text(s)
+EOF
+.venv/bin/python -m unittest discover -s tests 2>&1 | grep -E "^(Ran|OK|FAILED|ERROR|FAIL)"; node --check boardcheck/static/app.js && git add boardcheck/static/app.js && git commit -q -m "Names of two missing neighbours no longer overlap: the second goes on the other side of its box" && git add README.md AI_COLLAB.md docs/real-naming.jpg docs/real-missing.jpg && git commit -q -m "README: the app on a photo of a real board, with credit for the photo" && git log --oneline | head -3
+```
+
+<details><summary>result</summary>
+
+```
+Ran 64 tests in 46.203s
+OK
+aced6bc README: the app on a photo of a real board, with credit for the photo
+66107fb Names of two missing neighbours no longer overlap: the second goes on the other side of its box
+8cb9209 Chat export up to the review and the new UI
+```
+
+</details>
+
+### AI (2026-11-30 14:45 UTC)
+
+Real-board screenshots are in the README and committed. Cleaning up the temporary preview, then the final chat export and push.
+
+**AI used mcp__Claude_Browser__preview_stop** 
+
+```
+{
+ "serverId": "40ff7b7f-df37-4d1f-a1a2-d4b00ddbceb3"
+}
+```
+
+**AI used mcp__ccd_turn__update_plan** 
+
+```
+{
+ "done": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "start": 5
+}
+```
+
+<details><summary>result</summary>
+
+```
+Server 40ff7b7f-df37-4d1f-a1a2-d4b00ddbceb3 stopped
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+Plan updated: step 5 of 5 is in progress.
+```
+
+</details>
 
 **AI used Bash** [a search of this file for private data, which lists the words searched for, removed]
